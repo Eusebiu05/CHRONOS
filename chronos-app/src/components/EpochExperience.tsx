@@ -16,7 +16,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [sectionIndex, setSectionIndex] = useState(0);
   const [view, setView] = useState<"story" | "map" | "3d">("story");
   const [tab, setTab] = useState<"info" | "chat">("info");
-  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(true);
   const [transcript, setTranscript] = useState<{
     text: string;
     seq: number;
