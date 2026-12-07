@@ -15,23 +15,21 @@ describe("mock robot", () => {
     expect(robot.lastCommand?.name).toBe("stop");
   });
 
-  it("clamps speed into 0-255", () => {
+  it("rejects values outside the shared protocol", () => {
     const robot = createMockRobot();
-    robot.send("setSpeed", { value: 900 });
-    expect(robot.lastCommand?.args.value).toBe(255);
+    expect(robot.send("setSpeed", { value: 900 })).toBeNull();
+    expect(robot.lastCommand).toBeNull();
   });
 
-  it("delivers telemetry to subscribers and stops after unsubscribe", () => {
-    vi.useFakeTimers();
+  it("labels local acknowledgements as simulation and emits no hardware telemetry", () => {
     const robot = createMockRobot();
     const listener = vi.fn();
-    const unsubscribe = robot.onEvent(listener);
-    vi.advanceTimersByTime(2500);
-    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ name: "telemetry" }));
-    unsubscribe();
-    const calls = listener.mock.calls.length;
-    vi.advanceTimersByTime(2500);
-    expect(listener).toHaveBeenCalledTimes(calls);
-    vi.useRealTimers();
+    robot.onEvent(listener);
+    expect(robot.kind).toBe("simulator");
+    expect(robot.status).toBe("simulator");
+    const id = robot.send("stop");
+    expect(id).toMatch(/^sim-/);
+    expect(listener).toHaveBeenCalledWith({ name: "ack", args: { id } });
+    expect(listener).not.toHaveBeenCalledWith(expect.objectContaining({ name: "telemetry" }));
   });
 });

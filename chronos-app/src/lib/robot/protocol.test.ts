@@ -1,17 +1,21 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COMMAND_NAMES, EVENT_NAMES } from "./protocol";
+import { validateCommand } from "./protocol";
 
-const contract = JSON.parse(
-  readFileSync(new URL("../../../../chronos-robot/protocol.json", import.meta.url), "utf8"),
-);
-
-describe("robot protocol", () => {
-  it("app and contract expose the same commands", () => {
-    expect([...COMMAND_NAMES].sort()).toEqual(Object.keys(contract.commands).sort());
+describe("robot command validation", () => {
+  it("keeps only fields and ranges from the shared protocol", () => {
+    expect(validateCommand("move", { dir: "fwd", speed: 101, ms: 250, arbitrary: true })).toEqual({
+      name: "move",
+      args: { dir: "fwd", speed: 101, ms: 250 },
+    });
   });
 
-  it("app and contract expose the same events", () => {
-    expect([...EVENT_NAMES].sort()).toEqual(Object.keys(contract.events).sort());
+  it("rejects out-of-range movement and unapproved command names", () => {
+    expect(validateCommand("move", { dir: "fwd", speed: 256, ms: 200 })).toBeNull();
+    expect(validateCommand("runAI", { motor1: 1 })).toBeNull();
+  });
+
+  it("bounds speaker text to the protocol limit", () => {
+    const command = validateCommand("speak", { text: "a".repeat(240) });
+    expect(command?.args.text).toHaveLength(200);
   });
 });

@@ -1,16 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { RobotPanel } from "@/components/RobotPanel";
-import { createMockRobot } from "@/lib/robot/mock";
-import { createWebSocketRobot } from "@/lib/robot/ws";
+import { useRobot } from "@/lib/robot/useRobot";
 
 export default function RobotPage() {
-  const robot = useMemo(() => {
-    const url = process.env.NEXT_PUBLIC_ROBOT_WS;
-    return url ? createWebSocketRobot(url) : createMockRobot();
-  }, []);
+  const robot = useRobot();
 
   return (
     <main className="gallery-wall min-h-dvh px-5 py-6 sm:px-10">
@@ -25,7 +20,9 @@ export default function RobotPage() {
 
         <h1 className="mt-8 font-display text-3xl font-light text-plaster">Mișcare robot</h1>
         <p className="mt-1 text-xs text-plaster/45">
-          Comenzi trimise către ESP. Aplicația de patrimoniu rulează separat, în altă pagină.
+          {robot.kind === "simulator"
+            ? "Simulator local: comenzile nu ajung la motoare și nu produc telemetrie fizică."
+            : "Robot fizic prin WebSocket: comanda este trimisă doar când legătura este confirmată."}
         </p>
 
         <div className="mt-6 rounded-sm border border-plaster/12 bg-ink-soft/60">

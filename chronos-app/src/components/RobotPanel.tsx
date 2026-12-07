@@ -17,14 +17,17 @@ const DIRS = [
 
 export function RobotPanel({ robot, className }: RobotPanelProps) {
   const [speed, setSpeed] = useState(200);
+  const [status, setStatus] = useState(robot.status);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [open, setOpen] = useState(false);
   const logRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
-    return robot.onEvent((event) => {
+    const stopEvents = robot.onEvent((event) => {
       setLog((prev) => [...prev, { direction: "←" as const, text: JSON.stringify(event) }].slice(-20));
     });
+    const stopStatus = robot.onStatus(setStatus);
+    return () => { stopEvents(); stopStatus(); };
   }, [robot]);
 
   useEffect(() => {
@@ -33,16 +36,22 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
   }, [log, open]);
 
   const send = (name: Parameters<RobotClient["send"]>[0], args?: Record<string, unknown>) => {
-    robot.send(name, args);
+    const id = robot.send(name, args);
     setLog((prev) =>
-      [...prev, { direction: "→" as const, text: JSON.stringify({ name, args: args ?? {} }) }].slice(-20),
+      [...prev, { direction: "→" as const, text: id ? `${JSON.stringify({ name, args: args ?? {} })} · ${robot.kind === "simulator" ? "simulat local" : `id ${id}`}` : `${name} · netrimis; robot indisponibil sau comandă invalidă` }].slice(-20),
     );
   };
+  const canControl = robot.kind === "simulator" || status === "connected";
 
   return (
     <section className={cn("border-t border-ochre/20", className)} aria-label="Control robot">
       <div className="flex items-center justify-between px-4 py-2">
-        <h2 className="font-display text-sm text-plaster/70">Robot CHRONOS</h2>
+        <div>
+          <h2 className="font-display text-sm text-plaster/70">Robot CHRONOS</h2>
+          <p className="mt-1 text-[10px] text-plaster/55">
+            {robot.kind === "simulator" ? "SIMULATOR LOCAL · fără telemetrie fizică" : status === "connected" ? "ROBOT FIZIC · WebSocket activ" : status === "connecting" ? "ROBOT FIZIC · conectare…" : "ROBOT FIZIC · offline"}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -60,6 +69,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
               key={dir}
               type="button"
               aria-label={label}
+              disabled={!canControl}
               onClick={() => send("move", { dir, speed, ms: 400 })}
               className={cn(
                 "h-11 w-11 rounded-sm border border-ochre/30 text-plaster/80 transition-colors hover:border-ochre hover:text-plaster",
@@ -71,6 +81,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
           ))}
           <button
             type="button"
+            disabled={!canControl}
             onClick={() => send("stop")}
             className="col-start-2 row-start-2 h-11 w-11 rounded-sm bg-oxblood/80 text-xs text-plaster transition-colors hover:bg-oxblood"
           >
@@ -82,6 +93,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
           <div className="flex gap-2">
             <button
               type="button"
+              disabled={!canControl}
               onClick={() => send("spin", { deg: -90, speed })}
               className="min-h-11 flex-1 rounded-sm border border-ochre/30 text-sm text-plaster/80 hover:border-ochre hover:text-plaster"
             >
@@ -89,6 +101,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
             </button>
             <button
               type="button"
+              disabled={!canControl}
               onClick={() => send("spin", { deg: 90, speed })}
               className="min-h-11 flex-1 rounded-sm border border-ochre/30 text-sm text-plaster/80 hover:border-ochre hover:text-plaster"
             >
@@ -96,6 +109,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
             </button>
             <button
               type="button"
+              disabled={!canControl}
               onClick={() => send("spin", { deg: 360, speed })}
               className="min-h-11 flex-1 rounded-sm border border-ochre/30 text-sm text-plaster/80 hover:border-ochre hover:text-plaster"
             >
@@ -113,6 +127,7 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
               onChange={(event) => setSpeed(Number(event.target.value))}
               onPointerUp={() => send("setSpeed", { value: speed })}
               onKeyUp={() => send("setSpeed", { value: speed })}
+              disabled={!canControl}
               className="mt-1 block w-full accent-ochre"
             />
           </label>
