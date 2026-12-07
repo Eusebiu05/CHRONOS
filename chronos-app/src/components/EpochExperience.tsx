@@ -21,6 +21,10 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [voiceOn] = useState(true);
   const [scene, setScene] = useState<Scene | null>(null);
   const [liveImage, setLiveImage] = useState<SectionImage | null>(null);
+  const [announcement, setAnnouncement] = useState<{
+    text: string;
+    seq: number;
+  } | null>(null);
   const endResolver = useRef<(() => void) | null>(null);
   const autoRef = useRef(false);
   const [transcript, setTranscript] = useState<{
@@ -151,6 +155,14 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     }
     setLiveImage(null);
     autoRef.current = false;
+    // gata povestea: il pofteste la intrebari, ca sa nu ramana mut
+    setAnnouncement({
+      text: "Aici se termină povestea asediului. Dacă mai ai întrebări despre cetate, despre oștire sau despre Ștefan, întreabă-mă.",
+      seq: Date.now(),
+    });
+    void speech.speak(
+      "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
+    );
   }, [
     chapter,
     robot,
@@ -227,9 +239,6 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
                 alt={stageTitle}
               />
               <div className="story-shade" />
-              <button className="surprise-button" onClick={randomMoment}>
-                ↝ Surprinde-mă
-              </button>
               <div className="story-caption">
                 <h1>{stageTitle}</h1>
                 <p>{stageYear}</p>
@@ -264,6 +273,11 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           )}
         </section>
         <aside className="guide-panel">
+          <div className="guide-topbar">
+            <button type="button" onClick={randomMoment}>
+              ↝ Surprinde-mă
+            </button>
+          </div>
           <div className="chat-container">
             <ChatPanel
               key={chapter.id}
@@ -280,6 +294,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               voiceOn={voiceOn}
               pois={epoch.puncte}
               onScene={setScene}
+              announcement={announcement}
               story={{ titlu: section.titlu, text: section.text }}
               className="min-h-0 flex-1"
             />

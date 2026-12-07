@@ -862,6 +862,26 @@ button:disabled {
 .guide-heading {
   padding-bottom: 14px;
 }
+.guide-topbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid #ffffff12;
+}
+.guide-topbar button {
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #dfd6c0;
+  background: #ffffff0a;
+  transition: border-color 0.2s, color 0.2s;
+}
+.guide-topbar button:hover {
+  border-color: #d7bc87;
+  color: #f4ead9;
+}
 .chat-container {
   display: flex;
   flex: 1;
