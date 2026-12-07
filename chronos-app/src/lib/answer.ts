@@ -19,11 +19,8 @@ const sentences = (text: string) =>
 
 const MAX_SENTENCES = 3;
 
-/**
- * Stub for the LLM: answers only from the chapter documentation.
- * The LLM swap keeps this signature and passes `chapter.documentatie` as context.
- */
-export async function answer(question: string, chapter: Chapter): Promise<string> {
+/** Offline fallback: picks documentation sentences that match the question. */
+export function extractAnswer(question: string, chapter: Chapter): string {
   const words = tokens(question);
   const all = sentences(chapter.documentatie);
 
@@ -43,4 +40,25 @@ export async function answer(question: string, chapter: Chapter): Promise<string
 
   if (ranked.length === 0) return all[0] ?? "";
   return ranked.map((item) => item.sentence).join(" ");
+}
+
+/**
+ * Answers from the chapter documentation: the model when it is running,
+ * the extractive fallback when it is not.
+ */
+export async function answer(question: string, chapter: Chapter): Promise<string> {
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, documentation: chapter.documentatie }),
+    });
+    if (!response.ok) throw new Error(`chat ${response.status}`);
+    const data = (await response.json()) as { answer?: string };
+    const text = data.answer?.trim() ?? "";
+    if (!text) throw new Error("empty answer");
+    return text;
+  } catch {
+    return extractAnswer(question, chapter);
+  }
 }

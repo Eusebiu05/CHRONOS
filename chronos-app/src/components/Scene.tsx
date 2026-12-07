@@ -31,6 +31,13 @@ export function Scene({ chapter, speaking }: SceneProps) {
         )
       ) : null}
 
+      {chapter.media.src ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/10"
+        />
+      ) : null}
+
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[8%] h-[68%] w-[64%] -translate-x-1/2 rounded-t-full border border-ochre/40"

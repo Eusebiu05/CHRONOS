@@ -38,9 +38,26 @@ npm run start -- -H 0.0.0.0
 
 - `src/lib/robot/mock.ts` — clientul robot: loghează comenzile și emite telemetrie
   falsă la 2 secunde. Înlocuiește-l cu un client WebSocket fără să schimbi UI-ul.
-- `src/lib/answer.ts` — răspunsuri compuse din propozițiile relevante ale
-  documentației capitolului activ, cu aceeași semnătură pe care o va avea apelul
-  către LLM.
+- Robotul fizic nu e conectat în faza asta.
+
+## Răspunsuri (LLM local)
+
+Răspunsurile sunt formulate de un model local prin Ollama, folosind documentația
+capitolului ca singură sursă. Fără model, `src/lib/answer.ts` cade pe extragerea
+propozițiilor relevante, ca aplicația să rămână utilizabilă.
+
+```bash
+ollama pull qwen2.5:7b
+ollama serve
+```
+
+Variabile opționale: `OLLAMA_BASE_URL` (implicit `http://127.0.0.1:11434`),
+`OLLAMA_MODEL` (implicit `qwen2.5:7b`).
+
+## Imagini
+
+Imaginile din `public/media` vin de pe Wikimedia Commons, cu licențe libere.
+Atribuirea e în `public/media/CREDITS.md`.
 
 ## Conținut
 

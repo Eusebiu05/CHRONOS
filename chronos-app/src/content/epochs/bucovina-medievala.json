@@ -7,7 +7,11 @@
       "id": "manastirile-pictate",
       "titlu": "Mănăstirile pictate",
       "an": "1488–1585",
-      "media": { "type": "image", "src": "", "poster": "" },
+      "media": {
+        "type": "image",
+        "src": "/media/voronet-fresce.jpg",
+        "poster": ""
+      },
       "personaj": {
         "nume": "Cronicarul",
         "rol": "călugăr cronicar",
@@ -24,7 +28,11 @@
       "id": "curtea-lui-stefan",
       "titlu": "Curtea lui Ștefan cel Mare",
       "an": "1457–1504",
-      "media": { "type": "image", "src": "", "poster": "" },
+      "media": {
+        "type": "image",
+        "src": "/media/stefan-cel-mare.jpg",
+        "poster": ""
+      },
       "personaj": {
         "nume": "Curteanul",
         "rol": "dregător al curții",
