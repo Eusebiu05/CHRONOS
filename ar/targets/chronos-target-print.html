@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CHRONOS AR · printează cardul</title>
+    <style>
+      :root { --gold: #d8a64a; --ink: #f4ead4; --muted: #a9b0bd; --bg: #070b12; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(100% 80% at 50% 0%, #16202d, #070b12 60%);
+        color: var(--ink);
+        font: 14px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+      header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+      h1 { margin: 0; font: 500 30px/1.1 Georgia, "Times New Roman", serif; letter-spacing: .08em; }
+      h1 span { color: var(--gold); }
+      a { color: var(--gold); }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 24px; }
+      .button {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 12px 18px; border-radius: 999px;
+        background: linear-gradient(180deg, #f0c069, #d8a64a); color: #17110a;
+        font-weight: 700; text-decoration: none; border: 0; cursor: pointer;
+      }
+      .ghost {
+        background: rgba(7, 11, 17, .7); color: var(--ink);
+        border: 1px solid rgba(255, 255, 255, .16);
+      }
+      .instructions {
+        padding: 16px 18px; margin-bottom: 22px; border-radius: 16px;
+        background: rgba(255, 255, 255, .035); border: 1px solid rgba(216, 166, 74, .22);
+        color: #d8d2c4;
+      }
+      .instructions ol { margin: 8px 0 0; padding-left: 20px; }
+      .instructions li { margin-bottom: 6px; }
+      .card-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .card {
+        width: 148mm; height: 148mm; max-width: 100%; max-height: 148mm;
+        border: 1px solid rgba(216, 166, 74, .5); overflow: hidden;
+        background: #070b12;
+      }
+      .card img { width: 100%; height: 100%; display: block; }
+      .card-caption { color: var(--muted); font-size: 12px; text-align: center; }
+      .ruler { width: 100mm; margin-top: 18px; }
+      .ruler-line { height: 12px; border-left: 1px solid var(--gold); border-right: 1px solid var(--gold); position: relative; }
+      .ruler-line::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px solid var(--gold); }
+      .ruler-label { color: var(--muted); font-size: 11px; text-align: center; margin-top: 4px; letter-spacing: .08em; }
+      @media print {
+        @page { size: A4; margin: 12mm; }
+        body { background: #fff; color: #111; }
+        header, .toolbar, .instructions, .card-caption, .ruler-label { display: none !important; }
+        main { max-width: none; padding: 0; }
+        .card-wrap { display: block; }
+        .card {
+          width: 148mm; height: 148mm; max-width: none; max-height: none;
+          margin: 0 auto; border: 0; break-inside: avoid;
+        }
+        .ruler { margin: 8mm auto 0; }
+        .ruler-line { border-color: #111; }
+        .ruler-line::before { border-color: #111; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>CHRONOS <span>AR</span></h1>
+        <a href="../track.html">Deschide AR</a>
+      </header>
+
+      <p>
+        Cardul de mai jos este imaginea de tracking. Printează-l la <strong>100%</strong>,
+        pe hârtie mată, fără „fit to page”. Dimensiunea țintei este 148 × 148 mm.
+      </p>
+
+      <div class="toolbar">
+        <button class="button" type="button" onclick="window.print()">Printează</button>
+        <a class="button ghost" href="./chronos-target.png" download="chronos-target.png">Descarcă PNG</a>
+        <a class="button ghost" href="../track.html">Înapoi la AR</a>
+      </div>
+
+      <div class="instructions">
+        <strong>Cum îl folosești</strong>
+        <ol>
+          <li>Print pe A4 sau A5, la 100%, pe hârtie mată (fără luciu).</li>
+          <li>Așază cardul pe masă, cu lumina uniformă și fără reflexii.</li>
+          <li>Deschide <a href="../track.html">CHRONOS AR</a> în Safari pe iPhone.</li>
+          <li>Apasă „Începe AR cu cardul” și îndreaptă camera spre el, de la 30–50 cm.</li>
+          <li>Dacă macheta nu apare, apropie-te puțin și evită umbrele pe card.</li>
+        </ol>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card">
+          <img src="./chronos-target.png" alt="Cardul AR CHRONOS" />
+        </div>
+        <div class="card-caption">CHRONOS · card AR · 148 × 148 mm</div>
+        <div class="ruler">
+          <div class="ruler-line"></div>
+          <div class="ruler-label">100 mm · verifică scala printului</div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

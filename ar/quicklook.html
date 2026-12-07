@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b12" />
+    <title>CHRONOS AR · Quick Look</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #070b12;
+        --ink: #f4ead4;
+        --muted: #a9b0bd;
+        --gold: #d8a64a;
+        --gold-bright: #f0c069;
+        --teal: #7fc7c2;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: radial-gradient(110% 90% at 50% 0%, #172231 0%, #070b12 58%, #04060a 100%);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 900px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
+      header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      h1 { margin: 0; font: 500 clamp(34px, 7vw, 58px)/1 var(--serif); letter-spacing: .07em; }
+      h1 span { color: var(--gold); }
+      .kicker { color: var(--gold); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 12px; }
+      .lead { color: #cfcabb; font-size: 15px; line-height: 1.6; max-width: 62ch; margin: 18px 0 10px; }
+      .note { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0 0 26px; }
+      .note a { color: var(--teal); }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .ar-card {
+        border-radius: 22px;
+        overflow: hidden;
+        background: rgba(11, 17, 26, .9);
+        border: 1px solid rgba(216, 166, 74, .28);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        color: var(--ink);
+        position: relative;
+        transition: transform .18s ease, border-color .18s ease;
+      }
+      .ar-card:hover { transform: translateY(-2px); border-color: rgba(216, 166, 74, .6); }
+      .ar-card > a { display: block; cursor: pointer; }
+      .ar-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #0b111a; }
+      .ar-card .body { padding: 16px 18px 18px; }
+      .ar-card h2 { margin: 0 0 4px; font: 500 24px/1.1 var(--serif); }
+      .ar-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+      .badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(7, 11, 17, .82);
+        border: 1px solid rgba(216, 166, 74, .5);
+        color: var(--gold-bright);
+        font-size: 10px;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+      }
+      .badge::before { content: "◈ "; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+      .button, .ghost {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 12px 20px; border-radius: 999px;
+        font-weight: 700; font-size: 13px; text-decoration: none; border: 1px solid transparent;
+      }
+      .button { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #17110a; }
+      .ghost { background: rgba(7, 11, 17, .7); border-color: rgba(255, 255, 255, .14); color: var(--ink); }
+      .foot { margin-top: 24px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      @media (max-width: 700px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">iPhone 13 · ARKit nativ</div>
+      <header>
+        <h1>CHRONOS <span>AR</span></h1>
+        <a class="ghost" href="./track.html">AR cu card</a>
+      </header>
+
+      <p class="lead">
+        Varianta cea mai stabilă pe iPhone: <strong>AR Quick Look</strong> folosește
+        ARKit-ul Apple pentru plasare pe masă sau podea, cu tracking, lumină și
+        umbre reale. Nu are nevoie de WebXR, MindAR sau aplicație instalată.
+      </p>
+      <p class="note">
+        Apasă pe una dintre machete. Safari va deschide vizualizatorul AR nativ.
+        Dacă linkul s-a deschis într-o aplicație (Instagram, WhatsApp), alege
+        „Deschide în Safari”.
+      </p>
+
+      <div class="grid">
+        <div class="ar-card">
+          <a rel="ar" href="./models/dacia.usdz">
+            <img src="./models/dacia-poster.jpg" alt="Macheta Sarmizegetusa Regia" />
+          </a>
+          <span class="badge">Vezi în AR</span>
+          <div class="body">
+            <h2>Dacia Antică</h2>
+            <p>Sarmizegetusa Regia · sanctuar circular, turn de veghe, poartă regală.</p>
+          </div>
+        </div>
+
+        <div class="ar-card">
+          <a rel="ar" href="./models/medieval.usdz">
+            <img src="./models/medieval-poster.jpg" alt="Macheta Brașov medieval" />
+          </a>
+          <span class="badge">Vezi în AR</span>
+          <div class="body">
+            <h2>Brașov Medieval</h2>
+            <p>Biserica Neagră, turnul cu ceas, Piața Sfatului, case săsești.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="button" href="./track.html">AR cu card și hotspot-uri</a>
+        <a class="ghost" href="./targets/chronos-target-print.html">Printează cardul</a>
+        <a class="ghost" href="./index.html">Previzualizare 3D</a>
+      </div>
+
+      <p class="foot">
+        Quick Look este disponibil în Safari pe iPhone/iPad. Pe desktop, fișierele
+        USDZ se descarcă și pot fi deschise în Xcode, Reality Composer sau
+        previzualizate pe un dispozitiv Apple compatibil.
+      </p>
+    </main>
+  </body>
+</html>

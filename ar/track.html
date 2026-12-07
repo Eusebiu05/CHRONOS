@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b12" />
+    <meta
+      name="description"
+      content="CHRONOS AR cu card — urmărire de imagine în Safari pe iPhone."
+    />
+    <title>CHRONOS AR · card de patrimoniu</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/ar.css" />
+    <link rel="stylesheet" href="./css/track.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three-160/three.module.min.js",
+          "three/addons/": "./vendor/three-160/",
+          "mindar-image-three": "./vendor/mindar/mindar-image-three.prod.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="ar-container" aria-hidden="true"></div>
+    <canvas id="fallback-canvas" hidden></canvas>
+
+    <div id="track-ui">
+      <header id="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">CHRONOS <em>AR</em></span>
+        </div>
+        <nav class="epoch-tabs" aria-label="Alege epoca">
+          <button type="button" data-epoch="dacia" class="epoch-tab is-active">Dacia</button>
+          <button type="button" data-epoch="medieval" class="epoch-tab">Brașov</button>
+        </nav>
+        <div class="topbar-right">
+          <span id="mode-pill" class="pill">card AR</span>
+          <button id="help-button" type="button" class="icon-button" aria-label="Ajutor">?</button>
+        </div>
+      </header>
+
+      <div id="hint" class="hint" hidden>
+        <img src="./targets/chronos-target.png" alt="" class="hint-target" />
+        <span id="hint-text">Îndreaptă camera spre cardul CHRONOS.</span>
+      </div>
+
+      <div id="bottom-bar" class="bottom-bar" hidden>
+        <div class="control-group" aria-label="Rotire">
+          <button id="rotate-left" type="button" class="round-button" aria-label="Rotește la stânga">↺</button>
+          <button id="rotate-right" type="button" class="round-button" aria-label="Rotește la dreapta">↻</button>
+        </div>
+        <div class="control-group" aria-label="Scalare">
+          <button id="scale-down" type="button" class="round-button" aria-label="Micșorează">−</button>
+          <span id="scale-label" class="scale-label">130%</span>
+          <button id="scale-up" type="button" class="round-button" aria-label="Mărește">+</button>
+        </div>
+        <div class="control-group" aria-label="Opțiuni">
+          <button id="labels-toggle" type="button" class="round-button is-active" aria-label="Etichete">Aa</button>
+          <button id="autorotate-toggle" type="button" class="round-button" aria-label="Rotire automată">◎</button>
+          <button id="reset-button" type="button" class="round-button" aria-label="Resetează">⌂</button>
+        </div>
+        <button id="exit-button" type="button" class="ghost-button exit-button">Ieși</button>
+      </div>
+
+      <aside id="info-card" class="info-card" hidden>
+        <div class="info-accent" aria-hidden="true"></div>
+        <h2 id="info-title">Titlu</h2>
+        <p id="info-fact">Text</p>
+        <a id="info-source" class="source-link" href="#" target="_blank" rel="noopener">Sursă</a>
+        <div class="info-actions">
+          <button id="listen-button" type="button" class="ghost-button">Ascultă</button>
+          <button id="close-info" type="button" class="primary-button">Închide</button>
+        </div>
+      </aside>
+
+      <div id="plaque-note" class="plaque-note">
+        image tracking · machetă stilizată
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <section id="start-screen" class="start-screen">
+        <div class="start-card">
+          <div class="start-kicker">iPhone 13 · AR cu card · MindAR</div>
+          <h1>CHRONOS <span>AR</span></h1>
+          <p class="start-lead">
+            Printează cardul, îndreaptă camera spre el și macheta apare ancorată
+            pe masă. Întoarce telefonul în jurul cardului: diorama rămâne pe loc,
+            cu tot cu punctele patrimoniale.
+          </p>
+
+          <div class="target-preview">
+            <img src="./targets/chronos-target.png" alt="Cardul AR CHRONOS" />
+            <div class="target-copy">
+              <strong>Cardul AR CHRONOS</strong>
+              <span>15 × 15 cm · hârtie mată · tipar 100%</span>
+              <div class="target-links">
+                <a href="./targets/chronos-target-print.html" target="_blank" rel="noopener">
+                  Printează cardul
+                </a>
+                <a href="./targets/chronos-target.png" download="chronos-target.png">
+                  Descarcă PNG
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-actions">
+            <button id="start-button" type="button" class="primary-button big">
+              Începe AR cu cardul
+            </button>
+            <a id="quicklook-link" class="ghost-button big link-button" href="./quicklook.html">
+              AR nativ (Quick Look)
+            </a>
+            <a class="ghost-button big link-button" href="./index.html">
+              Previzualizare 3D
+            </a>
+          </div>
+
+          <p id="compat-note" class="compat-note">
+            Funcționează în Safari pe iPhone 13, prin HTTPS. Ține cardul la
+            30–50 cm, cu lumina uniformă.
+          </p>
+          <p id="secure-note" class="secure-note" hidden>
+            Pagina nu rulează pe HTTPS. Camera va fi blocată; deschide linkul
+            securizat din instrucțiuni.
+          </p>
+        </div>
+      </section>
+
+      <section id="help-sheet" class="help-sheet" hidden>
+        <div class="help-card">
+          <h2>AR cu card</h2>
+          <ol>
+            <li>Printează cardul CHRONOS pe hârtie mată, la 100%.</li>
+            <li>Așază cardul pe masă, cu lumina uniformă, fără reflexii.</li>
+            <li>Apasă <strong>Începe AR cu cardul</strong> și acceptă camera.</li>
+            <li>Îndreaptă camera spre card, de la 30–50 cm.</li>
+            <li>Atinge punctele luminoase pentru explicații și voce.</li>
+          </ol>
+          <p class="help-note">
+            MindAR urmărește imaginea cardului, nu planul mesei. Dacă pierzi
+            cardul din cadru, macheta se ascunde până când îl regăsești.
+            Funcționează în Safari pe iPhone 13; nu necesită ARKit sau aplicație.
+          </p>
+          <button id="close-help" type="button" class="primary-button">Am înțeles</button>
+        </div>
+      </section>
+
+      <div id="loading" class="loading" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Se pornește camera și tracker-ul…</p>
+      </div>
+    </div>
+
+    <script type="module" src="./js/track-app.js"></script>
+  </body>
+</html>

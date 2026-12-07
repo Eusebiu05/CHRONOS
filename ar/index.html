@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b12" />
+    <meta
+      name="description"
+      content="CHRONOS AR — machete 3D ale patrimoniului cultural, plasate în spațiul real."
+    />
+    <title>CHRONOS AR · patrimoniu augmentat</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/ar.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.min.js",
+          "three/addons/": "./vendor/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <video id="camera-feed" playsinline muted autoplay aria-hidden="true"></video>
+    <canvas id="ar-canvas" aria-label="Scenă 3D CHRONOS AR"></canvas>
+
+    <div id="ar-ui">
+      <header id="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">CHRONOS <em>AR</em></span>
+        </div>
+
+        <nav class="epoch-tabs" aria-label="Alege epoca">
+          <button type="button" data-epoch="dacia" class="epoch-tab is-active">Dacia</button>
+          <button type="button" data-epoch="medieval" class="epoch-tab">Brașov</button>
+        </nav>
+
+        <div class="topbar-right">
+          <span id="mode-pill" class="pill">pregătit</span>
+          <button id="help-button" type="button" class="icon-button" aria-label="Ajutor">?</button>
+        </div>
+      </header>
+
+      <div id="reticle-hint" class="hint" hidden>
+        <span class="hint-dot" aria-hidden="true"></span>
+        <span id="hint-text">Mișcă telefonul încet pentru a găsi o suprafață.</span>
+      </div>
+
+      <div id="placement-controls" class="placement-controls" hidden>
+        <button id="place-button" type="button" class="primary-button">Plasează macheta</button>
+        <button id="place-front-button" type="button" class="ghost-button" hidden>
+          Plasează în față
+        </button>
+      </div>
+
+      <div id="bottom-bar" class="bottom-bar" hidden>
+        <div class="control-group" aria-label="Rotire">
+          <button id="rotate-left" type="button" class="round-button" aria-label="Rotește la stânga">↺</button>
+          <button id="rotate-right" type="button" class="round-button" aria-label="Rotește la dreapta">↻</button>
+        </div>
+        <div class="control-group" aria-label="Scalare">
+          <button id="scale-down" type="button" class="round-button" aria-label="Micșorează">−</button>
+          <span id="scale-label" class="scale-label">100%</span>
+          <button id="scale-up" type="button" class="round-button" aria-label="Mărește">+</button>
+        </div>
+        <div class="control-group" aria-label="Opțiuni">
+          <button id="labels-toggle" type="button" class="round-button is-active" aria-label="Etichete">Aa</button>
+          <button id="autorotate-toggle" type="button" class="round-button is-active" aria-label="Rotire automată">◎</button>
+          <button id="reset-button" type="button" class="round-button" aria-label="Resetează">⌂</button>
+        </div>
+        <button id="exit-button" type="button" class="ghost-button exit-button">Ieși</button>
+      </div>
+
+      <aside id="info-card" class="info-card" hidden>
+        <div class="info-accent" aria-hidden="true"></div>
+        <h2 id="info-title">Titlu</h2>
+        <p id="info-fact">Text</p>
+        <a id="info-source" class="source-link" href="#" target="_blank" rel="noopener">Sursă</a>
+        <div class="info-actions">
+          <button id="listen-button" type="button" class="ghost-button">Ascultă</button>
+          <button id="close-info" type="button" class="primary-button">Închide</button>
+        </div>
+      </aside>
+
+      <div id="plaque-note" class="plaque-note">
+        machetă stilizată · nu este o reconstrucție la scară
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <section id="start-screen" class="start-screen">
+        <div class="start-card">
+          <div class="start-kicker">25h@USV · patrimoniu cultural</div>
+          <h1>CHRONOS <span>AR</span></h1>
+          <p class="start-lead">
+            Adu patrimoniul în camera ta. Alege o epocă, găsește o masă și plasează
+            o machetă 3D interactivă a Sarmizegetusei Regia sau a Brașovului medieval.
+          </p>
+
+          <div class="start-features">
+            <div><strong>Plasare pe suprafață</strong><span>WebXR hit-test, fără markere</span></div>
+            <div><strong>Ghid conversațional</strong><span>atinge punctele luminoase</span></div>
+            <div><strong>Fallback pe iPhone</strong><span>mod cameră + giroscop</span></div>
+          </div>
+
+          <div class="start-actions">
+            <button id="start-ar" type="button" class="primary-button big">
+              Începe AR imersiv
+            </button>
+            <button id="start-marker" type="button" class="ghost-button big">
+              AR cu card
+            </button>
+            <a id="start-quicklook" class="ghost-button big link-button" href="./quicklook.html" hidden>
+              AR nativ (Quick Look)
+            </a>
+            <button id="start-camera" type="button" class="ghost-button big">
+              Mod cameră
+            </button>
+            <button id="start-preview" type="button" class="ghost-button big">
+              Previzualizare 3D
+            </button>
+          </div>
+
+          <p id="compat-note" class="compat-note">
+            AR imersiv: Chrome pe Android cu ARCore, prin HTTPS. iPhone: folosește
+            modul cameră.
+          </p>
+          <p id="secure-note" class="secure-note" hidden>
+            Pagina nu rulează pe HTTPS. WebXR și camera pot fi blocate; deschide
+            linkul HTTPS din instrucțiuni.
+          </p>
+        </div>
+      </section>
+
+      <section id="help-sheet" class="help-sheet" hidden>
+        <div class="help-card">
+          <h2>Cum funcționează</h2>
+          <ol>
+            <li>Apasă <strong>Începe AR imersiv</strong> și acceptă accesul la cameră.</li>
+            <li>Mișcă telefonul până apare inelul auriu pe o suprafață plană.</li>
+            <li>Apasă <strong>Plasează macheta</strong>, apoi atinge punctele luminoase.</li>
+            <li>Rotește, scalează sau resetează macheta din bara de jos.</li>
+          </ol>
+          <p class="help-note">
+            WebXR funcționează pe Android Chrome cu ARCore. Pe iPhone, modul cameră
+            afișează macheta peste imagine, dar fără ancorare pe plan.
+          </p>
+          <button id="close-help" type="button" class="primary-button">Am înțeles</button>
+        </div>
+      </section>
+
+      <div id="loading" class="loading" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Se pregătește experiența AR…</p>
+      </div>
+    </div>
+
+    <script type="module" src="./js/ar-app.js"></script>
+  </body>
+</html>

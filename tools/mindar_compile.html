@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <title>CHRONOS · compilează target MindAR</title>
+    <style>
+      body { margin: 0; background: #070b12; color: #f4ead4; font: 14px/1.5 system-ui, sans-serif; }
+      main { max-width: 48rem; margin: 4rem auto; padding: 0 1.5rem; }
+      h1 { font-family: Georgia, serif; font-weight: 500; letter-spacing: .06em; }
+      code { color: #d8a64a; }
+      .row { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+      img { width: 180px; border: 1px solid #d8a64a; }
+      progress { width: 100%; height: 12px; accent-color: #d8a64a; }
+      #status { color: #a9b0bd; }
+      #error { color: #e07060; white-space: pre-wrap; }
+      a { color: #7fc7c2; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CHRONOS · MindAR target compiler</h1>
+      <p>
+        Transformă <code>ar/targets/chronos-target.png</code> în
+        <code>chronos-target.mind</code>. Rulează local, fără upload.
+      </p>
+      <div class="row">
+        <img src="../ar/targets/chronos-target.png" alt="CHRONOS target" />
+        <div>
+          <p id="status">Se inițializează compilatorul…</p>
+          <progress id="progress" max="100" value="0"></progress>
+          <p id="error"></p>
+        </div>
+      </div>
+      <p>
+        După compilare, fișierul se descarcă automat. Copiază-l în
+        <code>ar/targets/chronos-target.mind</code>.
+      </p>
+    </main>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../ar/vendor/three-160/three.module.min.js",
+          "three/addons/": "../ar/vendor/three-160/"
+        }
+      }
+    </script>
+    <script type="module">
+      import "../ar/vendor/mindar/mindar-image-three.prod.js";
+      import "../ar/vendor/mindar/mindar-image.prod.js";
+
+      const status = document.getElementById("status");
+      const progress = document.getElementById("progress");
+      const errorBox = document.getElementById("error");
+
+      function toBase64(bytes) {
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      async function compile() {
+        try {
+          status.textContent = "Se încarcă imaginea țintă…";
+          const image = new Image();
+          image.src = "../ar/targets/chronos-target.png";
+          await image.decode();
+
+          status.textContent = "Se inițializează backend-ul WebGL…";
+          const tf = window.MINDAR.IMAGE.tf;
+          if (tf) {
+            try {
+              await tf.setBackend("webgl");
+              await tf.ready();
+            } catch (backendError) {
+              console.warn("WebGL backend failed, trying default", backendError);
+            }
+          }
+
+          status.textContent = "Se compilează… poate dura 30–90 de secunde.";
+          const compiler = new window.MINDAR.IMAGE.Compiler();
+          const data = await compiler.compileImageTargets([image], (percent) => {
+            const value = Math.round(percent);
+            progress.value = value;
+            window.__mindProgress = value;
+            status.textContent = `Se compilează… ${value}%`;
+          });
+
+          const buffer = compiler.exportData();
+          const bytes = new Uint8Array(buffer);
+          window.__mindBase64 = toBase64(bytes);
+          window.__mindBytes = bytes.length;
+          window.__mindReady = true;
+
+          const blob = new Blob([bytes], { type: "application/octet-stream" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "chronos-target.mind";
+          link.textContent = "Descarcă din nou";
+          document.querySelector("main").appendChild(link);
+          link.click();
+
+          status.textContent = `Gata · ${bytes.length} bytes · descărcat.`;
+        } catch (error) {
+          console.error(error);
+          window.__mindError = String(error && error.stack ? error.stack : error);
+          errorBox.textContent = window.__mindError;
+          status.textContent = "Compilarea a eșuat.";
+        }
+      }
+
+      setTimeout(compile, 400);
+    </script>
+  </body>
+</html>

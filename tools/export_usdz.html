@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <title>CHRONOS · export USDZ pentru Quick Look</title>
+    <style>
+      body { margin: 0; background: #070b12; color: #f4ead4; font: 14px/1.6 system-ui, sans-serif; }
+      main { max-width: 42rem; margin: 4rem auto; padding: 0 1.5rem; }
+      h1 { font-family: Georgia, serif; font-weight: 500; letter-spacing: .06em; }
+      button { margin: 6px 8px 6px 0; padding: 12px 18px; border: 0; border-radius: 999px; background: #d8a64a; color: #17110a; font-weight: 700; cursor: pointer; }
+      code { color: #d8a64a; }
+      #status { color: #a9b0bd; }
+      #error { color: #e07060; white-space: pre-wrap; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../ar/vendor/three.module.min.js",
+          "three/addons/": "../ar/vendor/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>CHRONOS · USDZ export</h1>
+      <p>
+        Exportă dioramele pentru <strong>AR Quick Look</strong> (ARKit nativ pe
+        iPhone). Fișierele se descarcă în <code>ar/models/</code>.
+      </p>
+      <p id="status">Se pregătește…</p>
+      <p id="error"></p>
+      <button id="dacia" type="button">Descarcă dacia.usdz</button>
+      <button id="medieval" type="button">Descarcă medieval.usdz</button>
+    </main>
+    <script type="module">
+      import * as THREE from "three";
+      import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
+      import { buildDiorama } from "../ar/js/models.js";
+      import { AR_EPOCHS } from "../ar/js/ar-data.js";
+
+      const status = document.getElementById("status");
+      const errorBox = document.getElementById("error");
+
+      function prepare(group) {
+        const remove = [];
+        group.traverse((object) => {
+          if (object.isSprite || object.isPoints || object.isLine || object.isInstancedMesh) {
+            remove.push(object);
+            return;
+          }
+          if (object.isMesh) {
+            if (object.userData.contactShadow) {
+              remove.push(object);
+              return;
+            }
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            if (materials.some((material) => material && material.transparent && material.opacity === 0)) {
+              remove.push(object);
+            }
+          }
+        });
+        for (const object of remove) object.parent?.remove(object);
+      }
+
+      async function exportEpoch(id) {
+        const result = buildDiorama(id, AR_EPOCHS[id]);
+        const group = result.group;
+        prepare(group);
+        group.scale.setScalar(0.55);
+        group.position.set(0, 0, 0);
+        group.updateMatrixWorld(true);
+
+        const exporter = new USDZExporter();
+        const data = await exporter.parseAsync(group, { quickLookCompatible: true });
+        const blob = new Blob([data], { type: "model/vnd.usdz+zip" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${id}.usdz`;
+        link.textContent = `Descarcă ${id}.usdz`;
+        document.querySelector("main").appendChild(link);
+        link.click();
+        return new Uint8Array(data);
+      }
+
+      function toBase64(bytes) {
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      async function run(id) {
+        try {
+          status.textContent = `Se exportă ${id}…`;
+          const bytes = await exportEpoch(id);
+          window.__usdz = window.__usdz || {};
+          window.__usdz[id] = toBase64(bytes);
+          window.__usdzReady = window.__usdzReady || {};
+          window.__usdzReady[id] = bytes.length;
+          status.textContent = `Gata ${id}: ${bytes.length} bytes.`;
+        } catch (error) {
+          console.error(error);
+          window.__usdzError = String(error && error.stack ? error.stack : error);
+          errorBox.textContent = window.__usdzError;
+          status.textContent = `Export ${id} eșuat.`;
+        }
+      }
+
+      document.getElementById("dacia").addEventListener("click", () => run("dacia"));
+      document.getElementById("medieval").addEventListener("click", () => run("medieval"));
+      setTimeout(() => run("dacia").then(() => run("medieval")), 500);
+    </script>
+  </body>
+</html>

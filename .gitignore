@@ -2,3 +2,9 @@
 /firmware/build/
 /firmware/.pio/
 /firmware/.vscode/settings.local.json
+
+# AR development artifacts
+ar/certs/
+ar/qr-local.png
+tools/node_modules/
+*.log
