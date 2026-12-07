@@ -29,8 +29,8 @@ async function ask(provider: Provider, question: string, documentation: string) 
     signal: AbortSignal.timeout(30000),
     body: JSON.stringify({
       model: provider.model,
-      temperature: 0.2,
-      max_tokens: 110,
+      temperature: 0.3,
+      max_tokens: 400,
       messages: buildMessages(question, documentation),
     }),
   });

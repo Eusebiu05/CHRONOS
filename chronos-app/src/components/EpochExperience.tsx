@@ -2,22 +2,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
 import { ChronosMask } from "./ChronosMask";
-import { getPoiForSection, type Epoch, type Poi, type SectionImage } from "@/lib/content";
+import { getPoiForSection, type Epoch, type SectionImage } from "@/lib/content";
 import { createBridgeRobot } from "@/lib/robot/bridge";
 import { createMockRobot } from "@/lib/robot/mock";
 import { useSpeech } from "@/lib/voice/useSpeech";
+import { splitInTwo } from "@/lib/text";
+
+type Scene = SectionImage & { an?: number };
 
 export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [chapterId, setChapterId] = useState(epoch.capitole[0].id);
   const [sectionIndex, setSectionIndex] = useState(0);
   const [view, setView] = useState<"story" | "map" | "3d">("story");
   const [voiceOn] = useState(true);
-  const [answerPoi, setAnswerPoi] = useState<Poi | null>(null);
+  const [scene, setScene] = useState<Scene | null>(null);
   const [liveImage, setLiveImage] = useState<SectionImage | null>(null);
   const endResolver = useRef<(() => void) | null>(null);
   const autoRef = useRef(false);
@@ -37,18 +40,18 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const sectionImage = section.imagini?.[0];
   // imaginea urmeaza ce explica Chronos: locul din ultimul raspuns, apoi fragmentul
   const stageImage =
-    answerPoi?.imagine ??
     liveImage?.src ??
+    scene?.src ??
     sectionImage?.src ??
     poi?.imagine ??
     chapter.media.src;
   const stageTitle =
-    answerPoi?.titlu ??
     liveImage?.titlu ??
+    scene?.titlu ??
     sectionImage?.titlu ??
     poi?.titlu ??
     chapter.titlu;
-  const stageYear = answerPoi?.an ?? section.imagineAn ?? poi?.an ?? chapter.an;
+  const stageYear = section.imagineAn ?? scene?.an ?? poi?.an ?? chapter.an;
   const speech = useSpeech({
     onTranscript: (text) => {
       setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
@@ -60,6 +63,29 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     },
   });
   const { speak } = speech;
+
+  // Vocea fiecarei secvente se pregateste din timp, ca pornirea sa fie instant.
+  useEffect(() => {
+    let cancelled = false;
+    const texts = chapter.sectiuni.map((item) => item.text);
+    void (async () => {
+      for (const text of texts) {
+        if (cancelled) return;
+        try {
+          await fetch("/api/voice", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+        } catch {
+          return;
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [chapter]);
   const sayThroughRobot = useCallback(async (text: string) => {
     try {
       await fetch("/api/robot/say", {
@@ -112,7 +138,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       if (!autoRef.current) break;
       const current = chapter.sectiuni[i];
       setSectionIndex(i);
-      setAnswerPoi(null);
+      setScene(null);
       const imagini = current.imagini ?? [];
       // doua imagini: prima jumatate de paragraf, apoi a doua
       const [first, second] = imagini.length > 1 ? splitInTwo(current.text) : [current.text, ""];
@@ -140,7 +166,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     speech.stop();
     setChapterId(id);
     setSectionIndex(index);
-    setAnswerPoi(null);
+    setScene(null);
     setLiveImage(null);
     setTranscript(null);
   }
@@ -256,7 +282,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               }}
               voiceOn={voiceOn}
               pois={epoch.puncte}
-              onPoi={setAnswerPoi}
+              onScene={setScene}
               story={{ titlu: section.titlu, text: section.text }}
               className="min-h-0 flex-1"
             />
@@ -272,18 +298,4 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       </footer>
     </main>
   );
-}
-
-// Doua imagini pentru un fragment: textul se taie la mijloc, pe marginea de propozitie.
-export function splitInTwo(text: string): [string, string] {
-  const sentences = text.split(/(?<=\.)\s+/).filter(Boolean);
-  if (sentences.length < 2) return [text, ""];
-  const half = text.length / 2;
-  let first = "";
-  for (const sentence of sentences) {
-    if (first && first.length + sentence.length > half) break;
-    first = first ? `${first} ${sentence}` : sentence;
-  }
-  const rest = text.slice(first.length).trim();
-  return rest ? [first, rest] : [text, ""];
 }

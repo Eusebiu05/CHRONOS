@@ -3,8 +3,8 @@ import { SYSTEM_PROMPT, buildMessages } from "./prompt";
 
 describe("prompt", () => {
   it("pins the answer style and length", () => {
-    expect(SYSTEM_PROMPT).toMatch(/trei propoziții/);
-    expect(SYSTEM_PROMPT).toMatch(/60 de cuvinte/);
+    expect(SYSTEM_PROMPT).toMatch(/șase propoziții/);
+    expect(SYSTEM_PROMPT).toMatch(/120 de cuvinte/);
     expect(SYSTEM_PROMPT).toMatch(/doar fapte/i);
   });
 

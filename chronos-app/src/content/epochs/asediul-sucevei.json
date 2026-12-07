@@ -55,6 +55,21 @@
       ],
       "sectiuni": [
         {
+          "titlu": "Drumul oștii",
+          "text": "În vara lui 1476, oastea lui Mehmed al II-lea a intrat în Moldova pe drumurile de munte. Veneau încet, cu care, cu tunuri grele și cu steaguri. Vestea a ajuns înaintea lor la cetăți.",
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-mars-1.jpg",
+              "titlu": "Drumurile Moldovei"
+            },
+            {
+              "src": "/media/flow/asediu-mars-2.jpg",
+              "titlu": "Drumurile Moldovei"
+            }
+          ],
+          "imagineAn": 1476
+        },
+        {
           "titlu": "Vestea de la Valea Albă",
           "text": "În iulie 1476, oastea lui Mehmed al II-lea a intrat în Moldova. La Valea Albă, Ștefan a fost învins și și-a retras oamenii în ordine. Solii au plecat călare spre cetăți, iar satelor li s-a cerut să-și ascundă grânele.",
           "imagineAn": 1476,
@@ -82,11 +97,11 @@
           "imagineAn": 1476,
           "imagini": [
             {
-              "src": "/media/flow/asediu-mars-1.jpg",
-              "titlu": "Drumurile Moldovei"
+              "src": "/media/flow/asediu-tabara-1.jpg",
+              "titlu": "Cetatea Sucevei"
             },
             {
-              "src": "/media/flow/asediu-tabara-1.jpg",
+              "src": "/media/flow/asediu-tabara-2.jpg",
               "titlu": "Cetatea Sucevei"
             }
           ]

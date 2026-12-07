@@ -7,7 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEpoch } from "@/lib/content";
-import { EpochExperience, splitInTwo } from "./EpochExperience";
+import { splitInTwo } from "@/lib/text";
+import { EpochExperience } from "./EpochExperience";
 
 const { client } = vi.hoisted(() => {
   const client = {
@@ -113,9 +114,10 @@ describe("EpochExperience", () => {
         expect.objectContaining({ method: "POST" }),
       ),
     );
-    const body = JSON.parse(
-      (fetchMock.mock.calls[0][1] as { body: string }).body,
-    ) as { text: string };
+    const robotCall = fetchMock.mock.calls.find(
+      ([url]) => url === "/api/robot/say",
+    ) as [string, { body: string }] | undefined;
+    const body = JSON.parse(robotCall?.[1].body ?? "{}") as { text: string };
     const firstChapter = getEpoch("asediul-sucevei").capitole[0];
     expect(body.text).toBe(
       firstChapter.sectiuni.map((s) => s.text).join(" "),

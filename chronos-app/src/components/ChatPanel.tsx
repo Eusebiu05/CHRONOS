@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answer } from "@/lib/answer";
-import type { Chapter, Poi } from "@/lib/content";
-import { findMentionedPoi } from "@/lib/map";
+import type { Chapter, Poi, SectionImage } from "@/lib/content";
+import { findClosestSection, findMentionedPoi, sharedKeywords } from "@/lib/map";
+import { splitInTwo } from "@/lib/text";
 import { cn } from "@/lib/cn";
+
+type Scene = SectionImage & { an?: number };
 
 type Message = { role: "user" | "bot"; text: string };
 
@@ -28,7 +31,7 @@ type ChatPanelProps = {
   className?: string;
   /** Locurile din baza de date; locul amintit ajunge in scena din stanga. */
   pois?: Poi[];
-  onPoi?: (poi: Poi | null) => void;
+  onScene?: (scene: Scene | null) => void;
   /** Fragmentul care se aude acum, scris in capul conversatiei. */
   story?: { titlu: string; text: string };
 };
@@ -42,7 +45,7 @@ export function ChatPanel({
   announcement,
   className,
   pois = [],
-  onPoi,
+  onScene,
   story,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
@@ -101,9 +104,31 @@ export function ChatPanel({
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
       onAnswer?.(text);
       onSpeak(reply);
-      onPoi?.(findMentionedPoi(`${text} ${reply}`, pois));
+      // imaginea din stanga urmeaza subiectul: locul numit, altfel fragmentul cel mai apropiat
+      const poi = findMentionedPoi(`${text} ${reply}`, pois);
+      if (poi) {
+        onScene?.({ src: poi.imagine, titlu: poi.titlu, an: poi.an });
+      } else {
+        const section = findClosestSection(`${text} ${reply}`, chapter.sectiuni);
+        if (section?.imagini?.length) {
+          const images = section.imagini;
+          // la doua imagini, o alege pe cea a carei jumatati de text se potriveste
+          let index = 0;
+          if (images.length > 1) {
+            const [firstHalf, secondHalf] = splitInTwo(section.text);
+            index =
+              sharedKeywords(reply, secondHalf) > sharedKeywords(reply, firstHalf)
+                ? 1
+                : 0;
+          }
+          const image = images[index] ?? images[0];
+          onScene?.({ ...image, an: section.imagineAn });
+        } else {
+          onScene?.(null);
+        }
+      }
     },
-    [chapter, onSpeak, onAnswer, onPoi, pois],
+    [chapter, onSpeak, onAnswer, onScene, pois],
   );
 
   useEffect(() => {
