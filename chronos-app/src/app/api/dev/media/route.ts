@@ -11,6 +11,9 @@ const CORS = {
 };
 
 export async function GET(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return new Response("not available", { status: 404, headers: CORS });
+  }
   const name = new URL(request.url).searchParams.get("name") ?? "";
   if (!/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/.test(name)) {
     return new Response("bad name", { status: 400, headers: CORS });
