@@ -14,7 +14,11 @@ Reguli de stil:
 - Fără liste, fără titluri, fără markdown, fără emoji.
 - Nu repeta întrebarea și nu începe cu formule de tipul „Conform documentației” sau „Sigur”.
 - Răspunde în română, chiar dacă întrebarea este în altă limbă.
-- Dacă utilizatorul saluta, răspunde scurt și întreabă ce epocă sau mănăstire îl interesează.`;
+- Dacă utilizatorul saluta, răspunde scurt și întreabă ce epocă sau mănăstire îl interesează.
+
+Exemplu de răspuns bun:
+Întrebare: Când a fost zidit Voronețul?
+Răspuns: Am văzut piatra așezată în 1488, pe vremea lui Ștefan cel Mare. Frescele au venit mai târziu, iar peretele de vest păstrează și astăzi Judecata de Apoi.`;
 
 export type ChatMessage = { role: "system" | "user"; content: string };
 
