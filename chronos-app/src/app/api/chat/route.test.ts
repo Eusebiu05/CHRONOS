@@ -26,12 +26,17 @@ describe("POST /api/chat", () => {
     const llm = vi.fn().mockResolvedValue(reply("răspuns cloud"));
     vi.stubGlobal("fetch", llm);
 
-    const response = await call({ question: "Ce e Voronețul?", documentation: "DOC" });
+    const response = await call({
+      question: "Ce e Voronețul?",
+      documentation: "DOC",
+      context: { chapterTitle: "Mănăstirile pictate", placeTitle: "Mănăstirea Humor", modelTitle: "Studiu 3D" },
+    });
 
-    expect((await response.json()).answer).toBe("răspuns cloud");
+    expect(await response.json()).toMatchObject({ answer: "răspuns cloud", source: "model" });
     const [url, init] = llm.mock.calls[0];
     expect(String(url)).toBe("https://example.test/v1/chat/completions");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer secret-key");
+    expect(JSON.parse(String(init.body)).messages[0].content).toContain("Mănăstirea Humor");
   });
 
   it("falls back to the local model when the cloud fails", async () => {
@@ -45,7 +50,7 @@ describe("POST /api/chat", () => {
 
     const response = await call({ question: "Ce e Voronețul?", documentation: "DOC" });
 
-    expect((await response.json()).answer).toBe("răspuns local");
+    expect(await response.json()).toMatchObject({ answer: "răspuns local", source: "model" });
     expect(String(llm.mock.calls[1][0])).toMatch(/127\.0\.0\.1:8080/);
   });
 

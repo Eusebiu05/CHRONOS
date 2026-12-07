@@ -1,4 +1,5 @@
 import type { Chapter } from "./content";
+import type { AnswerContext } from "./experience";
 
 const normalize = (text: string) =>
   text
@@ -65,6 +66,29 @@ export function extractAnswer(question: string, chapter: Chapter): string {
   return ranked.map((item) => item.sentence).join(" ");
 }
 
+export type AnswerResult = {
+  text: string;
+  source: "model" | "extractive";
+};
+
+function extractContextualAnswer(
+  question: string,
+  chapter: Chapter,
+  context?: AnswerContext,
+): string {
+  const asksAboutModel = /\b(model|3d|vizual|arata|reprezinta)\b/i.test(normalize(question));
+  if (asksAboutModel && context?.modelTitle && context.modelDescription) {
+    return `${context.modelTitle}: ${context.modelDescription}${context.modelCredit ? ` Credit: ${context.modelCredit}` : ""}`;
+  }
+
+  const documentationAnswer = extractAnswer(question, chapter);
+  const asksAboutPlace = /\b(reper|loc|hart[ai])\b/i.test(normalize(question));
+  if (asksAboutPlace && context?.placeTitle) {
+    return `Reper selectat: ${context.placeTitle}. ${documentationAnswer}`;
+  }
+  return documentationAnswer;
+}
+
 /**
  * Answers from the chapter documentation: the model when it is running,
  * the extractive fallback when it is not.
@@ -72,20 +96,21 @@ export function extractAnswer(question: string, chapter: Chapter): string {
 export async function answer(
   question: string,
   chapter: Chapter,
-): Promise<string> {
+  context?: AnswerContext,
+): Promise<AnswerResult> {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       signal: AbortSignal.timeout(8000),
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question, documentation: chapter.documentatie }),
+      body: JSON.stringify({ question, documentation: chapter.documentatie, context }),
     });
     if (!response.ok) throw new Error(`chat ${response.status}`);
-    const data = (await response.json()) as { answer?: string };
+    const data = (await response.json()) as { answer?: string; source?: string };
     const text = data.answer?.trim() ?? "";
     if (!text) throw new Error("empty answer");
-    return text;
+    return { text, source: data.source === "model" ? "model" : "extractive" };
   } catch {
-    return extractAnswer(question, chapter);
+    return { text: extractContextualAnswer(question, chapter, context), source: "extractive" };
   }
 }

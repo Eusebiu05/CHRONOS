@@ -1,9 +1,25 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getChapters, getEpoch } from "./content";
 import { answer, extractAnswer } from "./answer";
+import { toAnswerContext } from "./experience";
 
 const chapters = getChapters(getEpoch("bucovina-medievala"));
 const chapter = chapters[0];
+const epoch = getEpoch("bucovina-medievala");
+const context = toAnswerContext({
+  epochTitle: epoch.titlu,
+  period: `${epoch.perioada} · ${chapter.an}`,
+  chapter,
+  section: chapter.sectiuni[0],
+  place: epoch.puncte[0],
+  model: {
+    id: "voronet-study",
+    title: "Studiu de mănăstire cu textură Voroneț",
+    src: "/models/manastire.glb",
+    description: "Nu este o reconstrucție documentată.",
+    credit: "Echipa CHRONOS",
+  },
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -53,14 +69,15 @@ describe("answer", () => {
         .fn()
         .mockResolvedValue(
           new Response(
-            JSON.stringify({ answer: "Răspuns formulat de model." }),
+      JSON.stringify({ answer: "Răspuns formulat de model.", source: "model" }),
             { status: 200 },
           ),
         ),
     );
-    expect(await answer("Ce este Voronețul?", chapter)).toBe(
-      "Răspuns formulat de model.",
-    );
+    expect(await answer("Ce este Voronețul?", chapter, context)).toEqual({
+      text: "Răspuns formulat de model.",
+      source: "model",
+    });
   });
 
   it("falls back to the documentation when the model is unreachable", async () => {
@@ -68,9 +85,10 @@ describe("answer", () => {
       "fetch",
       vi.fn().mockRejectedValue(new Error("ECONNREFUSED")),
     );
-    expect(await answer("Când a fost zidit Voronețul?", chapter)).toMatch(
-      /1488/,
-    );
+    expect(await answer("Când a fost zidit Voronețul?", chapter, context)).toMatchObject({
+      text: expect.stringMatching(/1488/),
+      source: "extractive",
+    });
   });
 
   it("falls back when the API answers with an error status", async () => {
@@ -78,8 +96,17 @@ describe("answer", () => {
       "fetch",
       vi.fn().mockResolvedValue(new Response("boom", { status: 500 })),
     );
-    expect(await answer("Când a fost zidit Voronețul?", chapter)).toMatch(
-      /1488/,
-    );
+    expect(await answer("Când a fost zidit Voronețul?", chapter, context)).toMatchObject({
+      text: expect.stringMatching(/1488/),
+      source: "extractive",
+    });
+  });
+
+  it("uses the selected visual metadata for an offline model question", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    expect(await answer("Ce reprezintă studiul 3D selectat?", chapter, context)).toEqual({
+      text: "Studiu de mănăstire cu textură Voroneț: Nu este o reconstrucție documentată. Credit: Echipa CHRONOS",
+      source: "extractive",
+    });
   });
 });

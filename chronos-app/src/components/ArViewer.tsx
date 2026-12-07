@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ElementType } from "react";
 import type { Section } from "@/lib/content";
+import type { ArAvailability } from "@/lib/experience";
+import { MODEL_CATALOG } from "@/lib/modelCatalog";
 
 const ModelViewer = "model-viewer" as unknown as ElementType;
 
@@ -11,51 +13,28 @@ type ViewerElement = HTMLElement & {
   activateAR?: () => void;
 };
 
-type ModelAsset = {
-  id: string;
-  title: string;
-  src: string;
-  credit: string;
-  description: string;
-};
-
-const MODEL_CATALOG: ModelAsset[] = [
-  {
-    id: "voronet-study",
-    title: "Studiu de mănăstire cu textură Voroneț",
-    src: "/models/manastire.glb",
-    credit: "Model generat local de echipa CHRONOS; pereți și acoperiș, textură Voroneț.",
-    description: "Un studiu vizual realizat de echipă. Nu este o reconstrucție documentată a unei mănăstiri anume.",
-  },
-  {
-    id: "church-study",
-    title: "Studiu generic de biserică",
-    src: "/models/biserica.glb",
-    credit: "CreativeTrio, Poly Pizza · CC0 1.0.",
-    description: "Model generic de biserică, folosit ca obiect demonstrativ; nu reprezintă un monument local identificat.",
-  },
-];
-
 type ArViewerProps = {
   chapterId: string;
   chapterTitle: string;
   sections: Section[];
+  modelId: string;
+  selectedSectionIndex: number;
+  onModelChange(modelId: string): void;
+  onSectionChange(index: number): void;
+  onArAvailabilityChange(availability: ArAvailability): void;
   onClose(): void;
   onSpeak(text: string): void;
   canNarrate: boolean;
   onStopNarration(): void;
 };
 
-export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, canNarrate, onStopNarration }: ArViewerProps) {
-  const defaultModelId = chapterId === "manastirile-pictate" ? "voronet-study" : "";
-  const [modelId, setModelId] = useState(defaultModelId);
+export function ArViewer({ chapterId, chapterTitle, sections, modelId, selectedSectionIndex, onModelChange, onSectionChange, onArAvailabilityChange, onClose, onSpeak, canNarrate, onStopNarration }: ArViewerProps) {
   const [loaded, setLoaded] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [arSupported, setArSupported] = useState(false);
   const [arMessage, setArMessage] = useState("");
   const [zoom, setZoom] = useState(45);
-  const [selectedSection, setSelectedSection] = useState(0);
   const viewerRef = useRef<ViewerElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const asset = useMemo(() => MODEL_CATALOG.find((model) => model.id === modelId) ?? null, [modelId]);
@@ -70,9 +49,17 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
       setLoaded(true);
       setLoadingProgress(1);
       setLoadError(false);
-      setArSupported(Boolean(node.canActivateAR));
+      const available = Boolean(node.canActivateAR);
+      setArSupported(available);
+      onArAvailabilityChange(available ? "available" : "unavailable");
     };
-    const errorHandler = () => { if (active) { setLoadError(true); setLoaded(false); setArSupported(false); } };
+    const errorHandler = () => {
+      if (!active) return;
+      setLoadError(true);
+      setLoaded(false);
+      setArSupported(false);
+      onArAvailabilityChange("unavailable");
+    };
     const progressHandler = (event: Event) => {
       const progress = (event as CustomEvent<{ totalProgress?: number }>).detail?.totalProgress;
       if (active && typeof progress === "number") setLoadingProgress(progress);
@@ -91,7 +78,12 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
       node.addEventListener("progress", progressHandler);
       node.addEventListener("ar-status", arHandler);
       if (node.loaded) loadedHandler();
-    }).catch(() => { if (active) setLoadError(true); });
+    }).catch(() => {
+      if (!active) return;
+      setLoadError(true);
+      setArSupported(false);
+      onArAvailabilityChange("unavailable");
+    });
     return () => {
       active = false;
       if (node) {
@@ -101,7 +93,7 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
         node.removeEventListener("ar-status", arHandler);
       }
     };
-  }, [asset]);
+  }, [asset, onArAvailabilityChange]);
 
   async function toggleFullscreen() {
     const frame = frameRef.current;
@@ -125,7 +117,7 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
     viewerRef.current?.setAttribute("field-of-view", `${value}deg`);
   }
 
-  const section = sections[selectedSection];
+  const section = sections[selectedSectionIndex];
 
   return (
     <div ref={frameRef} className="spatial-viewer">
@@ -141,7 +133,7 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
             <div className="spatial-error" role="alert">
               <h3>Modelul nu s-a încărcat</h3>
               <p>Poți reveni la poveste și folosi fotografiile locale. Verifică dacă acest fișier este disponibil offline.</p>
-              <button type="button" onClick={() => { setLoadError(false); setLoaded(false); setLoadingProgress(0); }}>Încearcă din nou</button>
+              <button type="button" onClick={() => { setLoadError(false); setLoaded(false); setLoadingProgress(0); onArAvailabilityChange("checking"); }}>Încearcă din nou</button>
             </div>
           ) : asset ? (
             <ModelViewer
@@ -179,12 +171,13 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
           <div className="spatial-viewer__selection">
             <label htmlFor="model-catalog">MODEL</label>
             <select id="model-catalog" value={modelId} onChange={(event) => {
-              setModelId(event.target.value);
+              onModelChange(event.target.value);
               setLoaded(false);
               setLoadingProgress(0);
               setLoadError(false);
               setArSupported(false);
               setArMessage("");
+              onArAvailabilityChange("checking");
             }}>
               <option value="">Alege un model demonstrativ</option>
               {MODEL_CATALOG.map((model) => <option value={model.id} key={model.id}>{model.title}</option>)}
@@ -206,11 +199,11 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
                 <button type="button" onClick={resetView} disabled={!loaded}>Resetează</button>
                 <button type="button" onClick={() => void toggleFullscreen()} disabled={!loaded}>Ecran complet</button>
                 <button type="button" className="spatial-ar" disabled={!loaded || !arSupported} onClick={() => { setArMessage(""); viewerRef.current?.activateAR?.(); }}>
-                  AR
+                  Deschide AR
                 </button>
               </div>
-              <span className="spatial-ar__support" role="status" aria-live="polite">
-                {loaded ? arSupported ? "AR este raportat ca disponibil pe acest dispozitiv." : "AR nu este disponibil aici · modelul 3D rămâne activ." : "Compatibilitatea AR se verifică după încărcarea modelului."}
+          <span className="spatial-ar__support" role="status" aria-live="polite">
+                {loaded ? arSupported ? "Plasează studiul 3D în spațiul tău." : "AR nu este disponibil aici · poți explora modelul 3D." : "Compatibilitatea AR se verifică după încărcarea modelului."}
               </span>
             </div>
           </>
@@ -225,6 +218,7 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
               <p className="spatial-viewer__eyebrow">DESPRE MODEL</p>
               <p>{asset.description}</p>
               <p>{asset.credit}</p>
+              <p>Scara din fișier nu a fost verificată față de un monument real; în AR o poți ajusta pe suprafața aleasă.</p>
               <p>Nu sunt documentate hotspoturi pentru acest fișier. Rotește modelul prin tragere și apropie cu gestul de zoom.</p>
               {arMessage ? <p role="status">{arMessage}</p> : null}
             </section>
@@ -232,7 +226,7 @@ export function ArViewer({ chapterId, chapterTitle, sections, onClose, onSpeak, 
           <section className="spatial-details__chapter" aria-label="Contextul locului">
             <p className="spatial-viewer__eyebrow">DIN ÎNSEMNĂRILE CAPITOLULUI</p>
           <label className="sr-only" htmlFor="spatial-section">Alege un fragment</label>
-          <select id="spatial-section" value={selectedSection} onChange={(event) => setSelectedSection(Number(event.target.value))}>
+          <select id="spatial-section" value={selectedSectionIndex} onChange={(event) => onSectionChange(Number(event.target.value))}>
             {sections.map((item, index) => <option key={item.titlu} value={index}>{item.titlu}</option>)}
           </select>
           <div className="spatial-narration__actions">

@@ -9,7 +9,7 @@ afterEach(cleanup);
 describe("RobotLinkStatus", () => {
   it("identifies local simulation and never implies a physical acknowledgement", () => {
     const robot = createMockRobot();
-    render(<RobotLinkStatus robot={robot} />);
+    render(<RobotLinkStatus robot={robot} status={robot.status} />);
     expect(screen.getByText("Simulator local")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "STOP" }));
     expect(screen.getByText("STOP simulat")).toBeTruthy();

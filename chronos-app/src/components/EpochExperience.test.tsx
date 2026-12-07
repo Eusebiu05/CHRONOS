@@ -13,13 +13,14 @@ import { EpochExperience } from "./EpochExperience";
 
 vi.mock("./LeafletMap", () => ({
   LeafletMap: ({ onSelect }: { onSelect(id: string): void }) => (
-    <button onClick={() => onSelect("cetatea-sucevei")}>
-      Selectează cetatea
+    <button onClick={() => onSelect("humor")}>
+      Selectează Humor
     </button>
   ),
 }));
+vi.mock("@google/model-viewer", () => ({}));
 vi.mock("@/lib/answer", () => ({
-  answer: vi.fn(async (_q, chapter) => chapter.titlu),
+  answer: vi.fn(async (_q, chapter) => ({ text: chapter.titlu, source: "model" })),
 }));
 import { answer } from "@/lib/answer";
 const epoch = getEpoch("bucovina-medievala");
@@ -77,7 +78,7 @@ describe("EpochExperience", () => {
     fireEvent.click(guideButton);
     expect(guideButton.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("textbox", { name: "Întrebarea ta pentru ghid" })).toBeTruthy();
-    expect(screen.getByText("Robot fizic indisponibil")).toBeTruthy();
+    expect(screen.getByText("Simulator local · fără acțiune fizică")).toBeTruthy();
   });
   it("opens the chapter reading panel from the story scene", () => {
     render(<EpochExperience epoch={epoch} />);
@@ -85,5 +86,23 @@ describe("EpochExperience", () => {
     const guideNavigation = screen.getByRole("navigation", { name: "Navigare experiență" });
     expect(within(guideNavigation).getByRole("button", { name: "Ghid" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByLabelText("ALEGE FRAGMENTUL")).toBeTruthy();
+  });
+  it("keeps one selected place, model, and fragment through the journey", async () => {
+    render(<EpochExperience epoch={epoch} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Hartă" })[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Selectează Humor" }));
+    expect(screen.getByText(/REPER · Mănăstirea Humor/, { selector: ".guide-context__place" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Întreabă despre Mănăstirea Humor/ }));
+    await waitFor(() => expect(answer).toHaveBeenCalledTimes(1));
+    expect(screen.getByText(/Context activ · Mănăstirile pictate · Mănăstirea Humor/)).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Spațiu" })[0]);
+    const modelSelect = screen.getByLabelText("MODEL") as HTMLSelectElement;
+    expect(modelSelect.value).toBe("voronet-study");
+    fireEvent.change(modelSelect, { target: { value: "church-study" } });
+    fireEvent.click(screen.getByRole("button", { name: "Înapoi la poveste" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Spațiu" })[0]);
+    expect((screen.getByLabelText("MODEL") as HTMLSelectElement).value).toBe("church-study");
+    expect(screen.getByText(/fără asociere documentară/i)).toBeTruthy();
   });
 });

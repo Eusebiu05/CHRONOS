@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answer } from "@/lib/answer";
 import type { Chapter } from "@/lib/content";
+import { answerContextLabel, toAnswerContext, type ArAvailability, type ExperienceContext } from "@/lib/experience";
 import { cn } from "@/lib/cn";
 
-type Message = { role: "user" | "bot"; text: string };
+type MessageSource = "model" | "extractive" | "scripted" | "unknown";
+type Message = { role: "user" | "bot"; text: string; source?: MessageSource };
 
 type SpeechControls = {
   supported: boolean;
@@ -17,6 +19,10 @@ type SpeechControls = {
 
 type ChatPanelProps = {
   chapter: Chapter;
+  context: ExperienceContext;
+  arAvailability: ArAvailability;
+  canSendToRobot: boolean;
+  onSendToRobot(text: string): boolean;
   onSpeak(text: string): void;
   stt: SpeechControls;
   transcript: { text: string; seq: number } | null;
@@ -30,6 +36,10 @@ type ChatPanelProps = {
 
 export function ChatPanel({
   chapter,
+  context,
+  arAvailability,
+  canSendToRobot,
+  onSendToRobot,
   onSpeak,
   stt,
   transcript,
@@ -40,15 +50,15 @@ export function ChatPanel({
   announcement,
   className,
 }: ChatPanelProps) {
-  const storageKey = `chronos:chat:${chapter.id}`;
+  const placeKey = context.place?.id ?? "fara-reper";
+  const modelKey = context.model?.id ?? "fara-model";
+  const storageKey = `chronos:chat:${chapter.id}:${placeKey}:${modelKey}`;
   const [messages, setMessages] = useState<Message[]>(() =>
-    chapter.replici[0] ? [{ role: "bot", text: chapter.replici[0] }] : [],
+    chapter.replici[0] ? [{ role: "bot", text: chapter.replici[0], source: "scripted" }] : [],
   );
-  const hydrated = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (hydrated.current) return;
-    hydrated.current = true;
     try {
       const raw = window.localStorage.getItem(storageKey);
       const parsed = raw ? (JSON.parse(raw) as unknown) : null;
@@ -67,10 +77,12 @@ export function ChatPanel({
     } catch {
       // ignore a broken stored conversation
     }
+    setHydrated(true);
   }, [storageKey]);
   const [input, setInput] = useState("");
   const sentSeq = useRef(0);
   const [pending, setPending] = useState(false);
+  const [robotFeedback, setRobotFeedback] = useState<{ index: number; text: string } | null>(null);
   const busy = useRef(false);
   const mounted = useRef(true);
   useEffect(() => {
@@ -91,11 +103,11 @@ export function ChatPanel({
       setInput("");
       setMessages((prev) => [...prev, { role: "user", text }]);
       try {
-        const reply = await answer(text, chapter);
+        const reply = await answer(text, chapter, toAnswerContext(context));
         if (!mounted.current) return;
-        setMessages((prev) => [...prev, { role: "bot", text: reply }]);
+        setMessages((prev) => [...prev, { role: "bot", text: reply.text, source: reply.source }]);
         onAnswer?.(text);
-        onSpeak(reply);
+        onSpeak(reply.text);
       } finally {
         busy.current = false;
         if (mounted.current) {
@@ -104,7 +116,7 @@ export function ChatPanel({
         }
       }
     },
-    [chapter, onSpeak, onAnswer, onBusyChange],
+    [chapter, context, onSpeak, onAnswer, onBusyChange],
   );
 
   useEffect(() => {
@@ -122,12 +134,13 @@ export function ChatPanel({
   }, [announcement]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(messages));
     } catch {
       // storage can be full or blocked; the conversation still works in memory
     }
-  }, [messages, storageKey]);
+  }, [messages, storageKey, hydrated]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -144,7 +157,7 @@ export function ChatPanel({
         className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
         {messages.map((message, index) => (
-          <p
+          <div
             key={`${message.role}-${index}`}
             className={cn(
               "conversation-message",
@@ -155,19 +168,46 @@ export function ChatPanel({
           >
             <span className="conversation-message__speaker">
               {message.role === "user" ? "Tu" : chapter.personaj.nume}
+              {message.role === "bot" ? <small>{sourceLabel(message.source)}</small> : null}
             </span>
-            {message.text}
-          </p>
+            <p>{message.text}</p>
+            {message.role === "bot" && canSendToRobot ? (
+              <button
+                type="button"
+                className="conversation-message__robot-action"
+                onClick={() => {
+                  const sent = onSendToRobot(message.text);
+                  setRobotFeedback({
+                    index,
+                    text: sent ? "Comandă trimisă; redarea fizică nu este confirmată aici." : "Comanda nu a fost trimisă. Verifică legătura cu robotul.",
+                  });
+                }}
+              >
+                Trimite acest răspuns la robot
+              </button>
+            ) : null}
+            {robotFeedback?.index === index ? <span className="conversation-message__robot-feedback" role="status">{robotFeedback.text}</span> : null}
+          </div>
         ))}
         {pending && (
           <p role="status" className="px-3 text-xs text-ochre">
-            Caut în povestea acestui capitol…
+            Caut în sursele acestui capitol…
           </p>
         )}
         {messages.length <= 1 && !pending ? (
           <div className="companion-prompts" aria-label="Întrebări din capitol">
-            <span className="companion-prompts__label">Fire din poveste</span>
-            {chapter.sectiuni.map((section) => (
+            <span className="companion-prompts__label">Fire din această privire</span>
+            {context.place ? (
+              <button type="button" disabled={pending} onClick={() => void send(`Ce spune capitolul despre ${context.place?.titlu}?`)}>
+                Despre {context.place.titlu}
+              </button>
+            ) : null}
+            {context.model ? (
+              <button type="button" disabled={pending} onClick={() => void send("Ce reprezintă studiul 3D selectat?")}>
+                Despre studiul 3D
+              </button>
+            ) : null}
+            {chapter.sectiuni.slice(0, 3).map((section) => (
               <button
                 key={section.titlu}
                 type="button"
@@ -189,6 +229,11 @@ export function ChatPanel({
           {stt.error}
         </p>
       ) : null}
+
+      <div className="chat-context-status" role="status">
+        <span>{answerContextLabel(context)}</span>
+        <span>{arAvailability === "available" ? "AR disponibil pe acest dispozitiv" : arAvailability === "unavailable" ? "AR indisponibil · vizualizarea 3D rămâne activă" : arAvailability === "checking" ? "Se verifică AR la încărcarea modelului" : "AR se verifică la prima încărcare a modelului"}</span>
+      </div>
 
       <form
         className="companion-composer"
@@ -254,4 +299,11 @@ export function ChatPanel({
       </form>
     </section>
   );
+}
+
+function sourceLabel(source?: MessageSource): string {
+  if (source === "model") return "Răspuns generat de model";
+  if (source === "extractive") return "Extras din textul capitolului";
+  if (source === "scripted") return "Text predefinit";
+  return "Sursa mesajului nu este cunoscută";
 }

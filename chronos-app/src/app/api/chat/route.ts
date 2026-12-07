@@ -1,4 +1,4 @@
-import { buildMessages } from "@/lib/prompt";
+import { buildMessages, type PromptContext } from "@/lib/prompt";
 
 type Provider = { baseUrl: string; model: string; apiKey?: string };
 
@@ -19,7 +19,19 @@ function providers(): Provider[] {
   return list;
 }
 
-async function ask(provider: Provider, question: string, documentation: string) {
+function promptContext(input: unknown): PromptContext | undefined {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) return undefined;
+  const value = input as Record<string, unknown>;
+  const fields: (keyof PromptContext)[] = ["epochTitle", "period", "chapterTitle", "sectionTitle", "placeTitle", "modelTitle", "modelDescription", "modelCredit"];
+  const result: PromptContext = {};
+  for (const field of fields) {
+    const raw = value[field];
+    if (typeof raw === "string") result[field] = raw.slice(0, field === "modelDescription" || field === "modelCredit" ? 400 : 120);
+  }
+  return result;
+}
+
+async function ask(provider: Provider, question: string, documentation: string, context?: PromptContext) {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (provider.apiKey) headers.authorization = `Bearer ${provider.apiKey}`;
 
@@ -31,7 +43,7 @@ async function ask(provider: Provider, question: string, documentation: string) 
       model: provider.model,
       temperature: 0.2,
       max_tokens: 110,
-      messages: buildMessages(question, documentation),
+      messages: buildMessages(question, documentation, context),
     }),
   });
 
@@ -44,7 +56,7 @@ async function ask(provider: Provider, question: string, documentation: string) 
 }
 
 export async function POST(request: Request) {
-  let body: { question?: unknown; documentation?: unknown };
+  let body: { question?: unknown; documentation?: unknown; context?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -53,12 +65,13 @@ export async function POST(request: Request) {
 
   const question = typeof body.question === "string" ? body.question.trim() : "";
   const documentation = typeof body.documentation === "string" ? body.documentation : "";
+  const context = promptContext(body.context);
   if (!question) return Response.json({ error: "missing question" }, { status: 400 });
 
   for (const provider of providers()) {
     try {
-      const answer = await ask(provider, question, documentation);
-      return Response.json({ answer, provider: provider.baseUrl });
+      const answer = await ask(provider, question, documentation, context);
+      return Response.json({ answer, source: "model" });
     } catch {
       // try the next provider: cloud first, then the local model
     }

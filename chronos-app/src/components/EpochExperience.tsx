@@ -7,9 +7,11 @@ import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
 import { RobotLinkStatus } from "./RobotLinkStatus";
-import { getPoiForSection, type Epoch } from "@/lib/content";
+import { getPoiForSection, type Epoch, type Poi } from "@/lib/content";
+import { answerContextLabel, type ArAvailability, type ExperienceContext } from "@/lib/experience";
+import { MODEL_CATALOG, getDefaultModelId } from "@/lib/modelCatalog";
 import { useReadingProgress } from "@/lib/useReadingProgress";
-import { useRobot } from "@/lib/robot/useRobot";
+import { useRobot, useRobotStatus } from "@/lib/robot/useRobot";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
 type View = "story" | "map" | "3d";
@@ -25,20 +27,41 @@ const STATE_LABEL: Record<CompanionState, string> = {
 };
 
 export function EpochExperience({ epoch }: { epoch: Epoch }) {
-  const [chapterId, setChapterId] = useState(epoch.capitole[0].id);
-  const [sectionIndex, setSectionIndex] = useState(0);
+  const firstChapter = epoch.capitole[0];
+  const latestYear = Math.max(...epoch.puncte.map((item) => item.an));
+  const [journey, setJourney] = useState(() => ({
+    chapterId: firstChapter.id,
+    sectionIndex: 0,
+    selectedPoiId: null as string | null,
+    mapYear: latestYear,
+    modelId: getDefaultModelId(firstChapter.id),
+  }));
+  const [arAvailability, setArAvailability] = useState<ArAvailability>("not-checked");
   const [view, setView] = useState<View>("story");
   const [mobileTab, setMobileTab] = useState<MobileTab>("story");
   const [tab, setTab] = useState<"info" | "chat">("info");
   const [voiceOn, setVoiceOn] = useState(false);
-  const [robotSpeakerOn, setRobotSpeakerOn] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
   const robot = useRobot();
+  const robotStatus = useRobotStatus(robot);
   const { completed, toggle } = useReadingProgress();
-  const chapter = epoch.capitole.find((item) => item.id === chapterId) ?? epoch.capitole[0];
+  const chapter = epoch.capitole.find((item) => item.id === journey.chapterId) ?? firstChapter;
+  const sectionIndex = Math.min(journey.sectionIndex, chapter.sectiuni.length - 1);
   const section = chapter.sectiuni[sectionIndex];
-  const poi = getPoiForSection(epoch, chapter.id, section.titlu);
+  const selectedPoi = epoch.puncte.find((item) => item.id === journey.selectedPoiId) ?? null;
+  const sectionPoi = getPoiForSection(epoch, chapter.id, section.titlu);
+  const poi = selectedPoi ?? (sectionPoi && sectionPoi.an <= journey.mapYear ? sectionPoi : null);
+  const model = MODEL_CATALOG.find((item) => item.id === journey.modelId) ?? null;
+  const context = useMemo<ExperienceContext>(() => ({
+    epochTitle: epoch.titlu,
+    period: `${epoch.perioada} · ${chapter.an}`,
+    chapter,
+    section,
+    place: poi,
+    model,
+  }), [epoch, chapter, section, poi, model]);
+  const conversationKey = `${chapter.id}:${poi?.id ?? "fara-reper"}:${model?.id ?? "fara-model"}`;
   const allFragmentKeys = useMemo(
     () => epoch.capitole.flatMap((item) => item.sectiuni.map((_, index) => `${epoch.id}:${item.id}:${index}`)),
     [epoch],
@@ -56,34 +79,66 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const { speak } = speech;
   const onSpeak = useCallback((text: string) => {
     if (voiceOn && speech.supported.tts) speak(text);
-    if (robotSpeakerOn && robot.kind === "physical" && robot.status === "connected") {
-      robot.send("speak", { text: text.slice(0, 200) });
-    }
-  }, [voiceOn, speech.supported.tts, speak, robotSpeakerOn, robot]);
+  }, [voiceOn, speech.supported.tts, speak]);
   const narrateFromViewer = useCallback((text: string) => {
     if (speech.supported.tts) {
       setVoiceOn(true);
       speak(text);
     }
-    if (robotSpeakerOn && robot.kind === "physical" && robot.status === "connected") {
-      robot.send("speak", { text: text.slice(0, 200) });
-    }
-  }, [speech.supported.tts, speak, robotSpeakerOn, robot]);
-  const canNarrate = speech.supported.tts || (robotSpeakerOn && robot.kind === "physical" && robot.status === "connected");
+  }, [speech.supported.tts, speak]);
+  const canNarrate = speech.supported.tts;
 
   function chooseChapter(id: string, index = 0) {
+    const nextChapter = epoch.capitole.find((item) => item.id === id) ?? firstChapter;
+    const nextSectionIndex = Math.max(0, Math.min(index, nextChapter.sectiuni.length - 1));
     speech.cancel();
     speech.stop();
-    setChapterId(id);
-    setSectionIndex(index);
+    setJourney((previous) => ({
+      ...previous,
+      chapterId: nextChapter.id,
+      sectionIndex: nextSectionIndex,
+      selectedPoiId: null,
+    }));
     setTranscript(null);
+  }
+  function chooseSection(index: number) {
+    const nextIndex = Math.max(0, Math.min(index, chapter.sectiuni.length - 1));
+    speech.cancel();
+    setJourney((previous) => ({ ...previous, sectionIndex: nextIndex, selectedPoiId: null }));
   }
   function selectView(next: View) {
     setView(next);
     setMobileTab(next);
+    if (next === "3d" && journey.modelId) setArAvailability("checking");
   }
-  function ask(text: string, targetChapterId?: string) {
-    if (targetChapterId && targetChapterId !== chapterId) chooseChapter(targetChapterId);
+  function choosePlace(nextPoi: Poi | null) {
+    if (!nextPoi) {
+      setJourney((previous) => ({ ...previous, selectedPoiId: null }));
+      return;
+    }
+    const nextChapter = epoch.capitole.find((item) => item.id === nextPoi.capitolId);
+    const nextIndex = nextChapter?.sectiuni.findIndex((item) => item.titlu === nextPoi.sectiune) ?? -1;
+    if (!nextChapter || nextIndex < 0) return;
+    setJourney((previous) => ({
+      ...previous,
+      chapterId: nextChapter.id,
+      sectionIndex: nextIndex,
+      selectedPoiId: nextPoi.id,
+      mapYear: Math.max(previous.mapYear, nextPoi.an),
+    }));
+  }
+  function changeMapYear(year: number) {
+    setJourney((previous) => {
+      const selectedPoi = epoch.puncte.find((item) => item.id === previous.selectedPoiId);
+      return {
+        ...previous,
+        mapYear: year,
+        selectedPoiId: selectedPoi && selectedPoi.an <= year ? selectedPoi.id : null,
+      };
+    });
+  }
+  function ask(text: string, targetPoi?: Poi) {
+    if (targetPoi) choosePlace(targetPoi);
     setView("story");
     setMobileTab("guide");
     setTab("chat");
@@ -96,6 +151,17 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setMobileTab("story");
     setTab("info");
   }
+  const changeModel = useCallback((modelId: string) => {
+    setJourney((previous) => ({ ...previous, modelId }));
+    setArAvailability(modelId ? "checking" : "unavailable");
+  }, []);
+  const reportArAvailability = useCallback((availability: ArAvailability) => {
+    setArAvailability(availability);
+  }, []);
+  const sendToRobot = useCallback((text: string) => {
+    if (robot.kind !== "physical" || robot.status !== "connected") return false;
+    return robot.send("speak", { text: text.slice(0, 200) }) !== null;
+  }, [robot]);
 
   const companionState: CompanionState = speech.listening
     ? "listening"
@@ -115,7 +181,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         </Link>
         <span className="explorer-breadcrumb">Colecția Bucovina <span>/</span> {epoch.titlu}</span>
         <div className="explorer-header__actions">
-          <RobotLinkStatus robot={robot} compact />
+          <RobotLinkStatus robot={robot} status={robotStatus} compact />
           <Link className="back-link" href="/">Atlas</Link>
         </div>
       </header>
@@ -156,13 +222,33 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               </div>
             </div>
           ) : view === "map" ? (
-            <BucovinaMap epoch={epoch} onAsk={ask} />
+            <BucovinaMap
+              epoch={epoch}
+              year={journey.mapYear}
+              selectedId={journey.selectedPoiId}
+              onYearChange={changeMapYear}
+              onSelect={choosePlace}
+              onAsk={ask}
+            />
           ) : (
-            <ArViewer key={chapter.id} chapterId={chapter.id} chapterTitle={chapter.titlu} onClose={() => selectView("story")} onSpeak={narrateFromViewer} canNarrate={canNarrate} onStopNarration={speech.cancel} sections={chapter.sectiuni} />
+            <ArViewer
+              chapterId={chapter.id}
+              chapterTitle={chapter.titlu}
+              sections={chapter.sectiuni}
+              modelId={journey.modelId}
+              selectedSectionIndex={sectionIndex}
+              onModelChange={changeModel}
+              onSectionChange={chooseSection}
+              onArAvailabilityChange={reportArAvailability}
+              onClose={() => selectView("story")}
+              onSpeak={narrateFromViewer}
+              canNarrate={canNarrate}
+              onStopNarration={speech.cancel}
+            />
           )}
           <nav className="chapter-rail" aria-label="Capitole">
             {epoch.capitole.map((item, index) => (
-              <button key={item.id} onClick={() => chooseChapter(item.id)} aria-pressed={chapterId === item.id}>
+              <button key={item.id} onClick={() => chooseChapter(item.id)} aria-pressed={journey.chapterId === item.id}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <span>{item.titlu}<small>{item.an}</small></span>
                 <span aria-hidden="true">↗</span>
@@ -183,8 +269,9 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
             {speech.speaking ? <button className="interrupt-voice" onClick={speech.cancel}>Oprește vocea</button> : null}
           </div>
           <p className="guide-context">
-            <span className="guide-context__chapter">ACUM · {chapter.titlu}</span>
+            <span className="guide-context__chapter">ACUM · {chapter.titlu} · {chapter.an}</span>
             <span>{chapter.personaj.descriere}. Răspunsurile rămân însoțite de transcriere.</span>
+            {poi ? <span className="guide-context__place">REPER · {poi.titlu}</span> : null}
           </p>
           <div className="guide-tabs">
             <button onClick={() => setTab("info")} aria-pressed={tab === "info"}>Povestea locului</button>
@@ -193,7 +280,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           <div className={tab === "info" ? "story-details" : "hidden"}>
             <div className="section-select">
               <label htmlFor="section">ALEGE FRAGMENTUL</label>
-              <select id="section" value={sectionIndex} onChange={(event) => { speech.cancel(); setSectionIndex(Number(event.target.value)); }}>
+              <select id="section" value={sectionIndex} onChange={(event) => chooseSection(Number(event.target.value))}>
                 {chapter.sectiuni.map((item, index) => <option value={index} key={item.titlu}>{item.titlu}</option>)}
               </select>
             </div>
@@ -210,9 +297,9 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
             </div>
             {speech.error ? <p className="speech-error" role="status">{speech.error}</p> : null}
             <div className="section-pagination">
-              <button disabled={sectionIndex === 0} onClick={() => { speech.cancel(); setSectionIndex((index) => index - 1); }}>← Înapoi</button>
+              <button disabled={sectionIndex === 0} onClick={() => chooseSection(sectionIndex - 1)}>← Înapoi</button>
               <span>{sectionIndex + 1} / {chapter.sectiuni.length}</span>
-              <button disabled={sectionIndex === chapter.sectiuni.length - 1} onClick={() => { speech.cancel(); setSectionIndex((index) => index + 1); }}>Următorul →</button>
+              <button disabled={sectionIndex === chapter.sectiuni.length - 1} onClick={() => chooseSection(sectionIndex + 1)}>Următorul →</button>
             </div>
             <button className="ask-section" onClick={() => ask(`Spune-mi despre ${section.titlu}.`)}>Hai să vorbim despre acest loc <span>↗</span></button>
             <details className="sources">
@@ -222,14 +309,26 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
             </details>
           </div>
           <div className={tab === "chat" ? "chat-container" : "hidden"}>
-            <p className="chat-note">Cronicarul caută în sursele capitolului. Dacă serviciul conversațional nu răspunde, îți oferă un rezumat local.</p>
+            <p className="chat-note">Context activ · {answerContextLabel(context)}. Modelul răspunde din textul capitolului; fără model disponibil, extrage propoziții din aceeași sursă.</p>
             <div className="speaker-output">
-              <span>Redare pe robot fizic</span>
-              <button type="button" disabled={robot.kind !== "physical" || robot.status !== "connected"} aria-pressed={robotSpeakerOn} onClick={() => setRobotSpeakerOn((value) => !value)}>
-                {robot.kind === "physical" && robot.status === "connected" ? robotSpeakerOn ? "Voce activă" : "Trimite răspunsurile" : "Robot fizic indisponibil"}
-              </button>
+              <span>Acțiune opțională · robot</span>
+              <span>{robot.kind === "simulator" ? "Simulator local · fără acțiune fizică" : robotStatus === "connected" ? "Fiecare trimitere cere apăsarea butonului din răspuns" : "Robot fizic offline · povestea rămâne disponibilă aici"}</span>
             </div>
-            <ChatPanel key={chapter.id} chapter={chapter} onSpeak={onSpeak} onBusyChange={setThinking} transcript={transcript} stt={{ supported: speech.supported.stt, listening: speech.listening, error: speech.error, start: speech.start, stop: speech.stop }} voiceOn={voiceOn} onToggleVoice={() => { speech.cancel(); setVoiceOn((value) => !value); }} className="min-h-0 flex-1" />
+            <ChatPanel
+              key={conversationKey}
+              chapter={chapter}
+              context={context}
+              arAvailability={arAvailability}
+              canSendToRobot={robot.kind === "physical" && robotStatus === "connected"}
+              onSendToRobot={sendToRobot}
+              onSpeak={onSpeak}
+              onBusyChange={setThinking}
+              transcript={transcript}
+              stt={{ supported: speech.supported.stt, listening: speech.listening, error: speech.error, start: speech.start, stop: speech.stop }}
+              voiceOn={voiceOn}
+              onToggleVoice={() => { speech.cancel(); setVoiceOn((value) => !value); }}
+              className="min-h-0 flex-1"
+            />
           </div>
         </aside>
       </div>
@@ -244,7 +343,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         {([ ["story", "Poveste", "◉"], ["map", "Hartă", "⌖"], ["3d", "Spațiu", "◇"], ["guide", "Ghid", "✦"] ] as const).map(([id, label, icon]) => (
           <button key={id} type="button" aria-pressed={mobileTab === id} onClick={() => {
             if (id === "guide") setTab("chat");
-            else setView(id);
+            else selectView(id);
             setMobileTab(id);
           }}>
             <span aria-hidden="true">{icon}</span><small>{label}</small>

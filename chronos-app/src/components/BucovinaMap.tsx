@@ -16,10 +16,14 @@ const LeafletMap = dynamic(
 
 type BucovinaMapProps = {
   epoch: Epoch;
-  onAsk(question: string, chapterId?: string): void;
+  year: number;
+  selectedId: string | null;
+  onYearChange(year: number): void;
+  onSelect(poi: Poi | null): void;
+  onAsk(question: string, poi: Poi): void;
 };
 
-export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
+export function BucovinaMap({ epoch, year, selectedId, onYearChange, onSelect, onAsk }: BucovinaMapProps) {
   const years = useMemo(
     () => epoch.puncte.map((poi) => poi.an),
     [epoch.puncte],
@@ -27,8 +31,6 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
   const minYear = years.length ? Math.min(...years) : MIN_YEAR;
   const maxYear = years.length ? Math.max(...years) : MAX_YEAR;
 
-  const [year, setYear] = useState(maxYear);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const online = useOnlineStatus();
   const [tileUnavailable, setTileUnavailable] = useState(false);
 
@@ -52,8 +54,7 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
     };
   }, [visible]);
 
-  const selected: Poi | null =
-    visible.find((poi) => poi.id === selectedId) ?? null;
+  const selected: Poi | null = visible.find((poi) => poi.id === selectedId) ?? null;
   const chapter = selected
     ? (epoch.capitole.find((item) => item.id === selected.capitolId) ?? null)
     : null;
@@ -66,7 +67,12 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
       className="relative h-full min-h-0 overflow-hidden"
     >
       {online && !tileUnavailable ? (
-        <LeafletMap puncte={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} onTileError={() => setTileUnavailable(true)} />
+        <LeafletMap
+          puncte={visible}
+          selectedId={selected?.id ?? null}
+          onSelect={(id) => onSelect(epoch.puncte.find((poi) => poi.id === id) ?? null)}
+          onTileError={() => setTileUnavailable(true)}
+        />
       ) : (
         <div className="offline-map" aria-label="Hartă schematică offline cu reperele Bucovinei">
           <div className="offline-map__grid" />
@@ -82,7 +88,7 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
                 style={{ top: `${top}%`, left: `${left}%` }}
                 aria-label={`${poi.titlu}, ${poi.an}`}
                 aria-pressed={selectedId === poi.id}
-                onClick={() => setSelectedId(poi.id)}
+                onClick={() => onSelect(poi)}
               >
                 <span aria-hidden="true" />
               </button>
@@ -105,7 +111,7 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           max={maxYear}
           step={1}
           value={year}
-          onChange={(event) => setYear(Number(event.target.value))}
+          onChange={(event) => onYearChange(Number(event.target.value))}
           className="flex-1 accent-ochre"
         />
         <span className="w-12 text-right font-display text-base text-ochre">
@@ -137,9 +143,7 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           </div>
           <button
             type="button"
-            onClick={() =>
-              onAsk(`Spune-mi despre ${selected.titlu}.`, selected.capitolId)
-            }
+            onClick={() => onAsk(`Spune-mi despre ${selected.titlu}.`, selected)}
             className="mt-3 min-h-11 w-full rounded-sm border border-ochre/40 text-sm text-ochre transition-colors hover:bg-ochre/10"
           >
             Întreabă despre {selected.titlu}

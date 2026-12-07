@@ -10,22 +10,12 @@ const STATUS_TEXT: Record<RobotStatus, string> = {
   offline: "Robot indisponibil",
 };
 
-export function RobotLinkStatus({ robot, compact = false }: { robot: RobotClient; compact?: boolean }) {
-  const [status, setStatus] = useState(robot.status);
+export function RobotLinkStatus({ robot, status, compact = false }: { robot: RobotClient; status: RobotStatus; compact?: boolean }) {
   const [feedback, setFeedback] = useState("");
   const pendingId = useRef<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const stopStatus = robot.onStatus((next) => {
-      setStatus(next);
-      if (next === "offline" && pendingId.current) {
-        pendingId.current = null;
-        if (pendingTimer.current) clearTimeout(pendingTimer.current);
-        pendingTimer.current = null;
-        setFeedback("Conexiunea s-a pierdut înainte de confirmarea STOP.");
-      }
-    });
     const stopEvents = robot.onEvent((event) => {
       if (event.name === "ack" && event.args.id === pendingId.current) {
         pendingId.current = null;
@@ -35,10 +25,18 @@ export function RobotLinkStatus({ robot, compact = false }: { robot: RobotClient
       }
     });
     return () => {
-      stopStatus(); stopEvents();
+      stopEvents();
       if (pendingTimer.current) clearTimeout(pendingTimer.current);
     };
   }, [robot]);
+
+  useEffect(() => {
+    if (status !== "offline" || !pendingId.current) return;
+    pendingId.current = null;
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    setFeedback("Conexiunea s-a pierdut înainte de confirmarea STOP.");
+  }, [status]);
 
   function stop() {
     setFeedback("");
