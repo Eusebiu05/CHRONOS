@@ -19,7 +19,7 @@ type CompanionState = "idle" | "listening" | "thinking" | "speaking" | "unavaila
 const STATE_LABEL: Record<CompanionState, string> = {
   idle: "Ghid pregătit",
   listening: "Te ascultă",
-  thinking: "Caută în documentație",
+  thinking: "Răsfoiește sursele",
   speaking: "Citește răspunsul",
   unavailable: "Vocea nu este disponibilă · poți scrie",
 };
@@ -126,7 +126,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           <h1 className="toolbar-title">{epoch.titlu}</h1>
         </div>
         <div className="view-tabs" aria-label="Mod de explorare">
-          {([ ["story", "Poveste"], ["map", "Hartă"], ["3d", "Obiect 3D"] ] as const).map(([id, label]) => (
+          {([ ["story", "Poveste"], ["map", "Hartă"], ["3d", "Spațiu"] ] as const).map(([id, label]) => (
             <button key={id} onClick={() => selectView(id)} aria-pressed={view === id}>{label}</button>
           ))}
         </div>
@@ -138,7 +138,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         </div>
       </div>
 
-      <div className={`explorer-grid explorer-grid--${mobileTab}`}>
+      <div className={`explorer-grid explorer-grid--${mobileTab} explorer-grid--view-${view}`}>
         <section className="explorer-stage" aria-label="Explorare vizuală">
           {view === "story" ? (
             <div className="story-art">
@@ -150,6 +150,9 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
                 <p className="eyebrow">CAPITOLUL {String(epoch.capitole.indexOf(chapter) + 1).padStart(2, "0")} / {String(epoch.capitole.length).padStart(2, "0")}</p>
                 <h2>{chapter.titlu}</h2>
                 <p>{chapter.personaj.rol} · {chapter.personaj.nume}</p>
+                <button className="story-read-link" onClick={() => { setTab("info"); setMobileTab("guide"); }}>
+                  Citește fragmentul <span aria-hidden="true">↓</span>
+                </button>
               </div>
             </div>
           ) : view === "map" ? (
@@ -172,20 +175,24 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           <div className={`guide-heading companion-state--${companionState}`}>
             <div className="guide-avatar" aria-hidden="true"><span>✦</span></div>
             <div className="guide-heading__copy">
+              <span className="guide-heading__eyebrow">CRONICAR DE CĂLĂTORIE</span>
               <h2>{chapter.personaj.nume}</h2>
               <p>{chapter.personaj.rol} · {STATE_LABEL[companionState]}</p>
             </div>
             <span className="companion-indicator" aria-hidden="true" />
             {speech.speaking ? <button className="interrupt-voice" onClick={speech.cancel}>Oprește vocea</button> : null}
           </div>
-          <p className="guide-context">Ghidul urmărește capitolul „{chapter.titlu}”. Răspunsurile rămân însoțite de transcriere.</p>
+          <p className="guide-context">
+            <span className="guide-context__chapter">ACUM · {chapter.titlu}</span>
+            <span>{chapter.personaj.descriere}. Răspunsurile rămân însoțite de transcriere.</span>
+          </p>
           <div className="guide-tabs">
-            <button onClick={() => { setTab("info"); setMobileTab("guide"); }} aria-pressed={tab === "info"}>Povestea locului</button>
+            <button onClick={() => setTab("info")} aria-pressed={tab === "info"}>Povestea locului</button>
             <button onClick={() => { setTab("chat"); setMobileTab("guide"); }} aria-pressed={tab === "chat"}>Întreabă ghidul</button>
           </div>
           <div className={tab === "info" ? "story-details" : "hidden"}>
             <div className="section-select">
-              <label htmlFor="section">EXPLOREAZĂ CAPITOLUL</label>
+              <label htmlFor="section">ALEGE FRAGMENTUL</label>
               <select id="section" value={sectionIndex} onChange={(event) => { speech.cancel(); setSectionIndex(Number(event.target.value)); }}>
                 {chapter.sectiuni.map((item, index) => <option value={index} key={item.titlu}>{item.titlu}</option>)}
               </select>
@@ -215,11 +222,11 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
             </details>
           </div>
           <div className={tab === "chat" ? "chat-container" : "hidden"}>
-            <p className="chat-note">Ghidul caută mai întâi în documentația capitolului. Dacă serviciul conversațional nu răspunde, folosește un rezumat local.</p>
+            <p className="chat-note">Cronicarul caută în sursele capitolului. Dacă serviciul conversațional nu răspunde, îți oferă un rezumat local.</p>
             <div className="speaker-output">
-              <span>Difuzor robot</span>
+              <span>Redare pe robot fizic</span>
               <button type="button" disabled={robot.kind !== "physical" || robot.status !== "connected"} aria-pressed={robotSpeakerOn} onClick={() => setRobotSpeakerOn((value) => !value)}>
-                {robotSpeakerOn ? "Activ" : robot.status === "connected" ? "Trimite răspunsurile" : "Robot neconectat"}
+                {robot.kind === "physical" && robot.status === "connected" ? robotSpeakerOn ? "Voce activă" : "Trimite răspunsurile" : "Robot fizic indisponibil"}
               </button>
             </div>
             <ChatPanel key={chapter.id} chapter={chapter} onSpeak={onSpeak} onBusyChange={setThinking} transcript={transcript} stt={{ supported: speech.supported.stt, listening: speech.listening, error: speech.error, start: speech.start, stop: speech.stop }} voiceOn={voiceOn} onToggleVoice={() => { speech.cancel(); setVoiceOn((value) => !value); }} className="min-h-0 flex-1" />
@@ -236,7 +243,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       <nav className="mobile-experience-nav" aria-label="Navigare experiență">
         {([ ["story", "Poveste", "◉"], ["map", "Hartă", "⌖"], ["3d", "Spațiu", "◇"], ["guide", "Ghid", "✦"] ] as const).map(([id, label, icon]) => (
           <button key={id} type="button" aria-pressed={mobileTab === id} onClick={() => {
-            if (id === "guide") setTab("info");
+            if (id === "guide") setTab("chat");
             else setView(id);
             setMobileTab(id);
           }}>

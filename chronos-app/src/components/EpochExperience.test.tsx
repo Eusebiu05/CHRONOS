@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,14 +37,14 @@ describe("EpochExperience", () => {
   });
   it("resets the section when changing chapters", () => {
     render(<EpochExperience epoch={epoch} />);
-    fireEvent.change(screen.getByLabelText("EXPLOREAZĂ CAPITOLUL"), {
+    fireEvent.change(screen.getByLabelText("ALEGE FRAGMENTUL"), {
       target: { value: "1" },
     });
     fireEvent.click(
       screen.getByRole("button", { name: /Curtea lui Ștefan cel Mare/ }),
     );
     expect(
-      (screen.getByLabelText("EXPLOREAZĂ CAPITOLUL") as HTMLSelectElement)
+      (screen.getByLabelText("ALEGE FRAGMENTUL") as HTMLSelectElement)
         .value,
     ).toBe("0");
     expect(screen.getByRole("heading", { name: epoch.capitole[1].titlu }).textContent).toBe(epoch.capitole[1].titlu);
@@ -68,5 +69,21 @@ describe("EpochExperience", () => {
     render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);
     expect(screen.getByRole("button", { name: "STOP" })).toBeTruthy();
     expect(screen.getByText(/Comenzile sunt doar simulate local/)).toBeTruthy();
+  });
+  it("opens the chronicler companion from mobile navigation", () => {
+    render(<EpochExperience epoch={epoch} />);
+    const guideNavigation = screen.getByRole("navigation", { name: "Navigare experiență" });
+    const guideButton = within(guideNavigation).getByRole("button", { name: "Ghid" });
+    fireEvent.click(guideButton);
+    expect(guideButton.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("textbox", { name: "Întrebarea ta pentru ghid" })).toBeTruthy();
+    expect(screen.getByText("Robot fizic indisponibil")).toBeTruthy();
+  });
+  it("opens the chapter reading panel from the story scene", () => {
+    render(<EpochExperience epoch={epoch} />);
+    fireEvent.click(screen.getByRole("button", { name: /Citește fragmentul/ }));
+    const guideNavigation = screen.getByRole("navigation", { name: "Navigare experiență" });
+    expect(within(guideNavigation).getByRole("button", { name: "Ghid" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByLabelText("ALEGE FRAGMENTUL")).toBeTruthy();
   });
 });

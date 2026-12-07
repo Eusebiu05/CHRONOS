@@ -147,13 +147,13 @@ export function ChatPanel({
           <p
             key={`${message.role}-${index}`}
             className={cn(
-              "max-w-[92%] border-l-2 py-1 pl-3 text-[0.95rem] leading-relaxed",
+              "conversation-message",
               message.role === "user"
-                ? "ml-auto border-oxblood text-plaster"
-                : "border-ochre text-plaster/85",
+                ? "conversation-message--user"
+                : "conversation-message--chronicler",
             )}
           >
-            <span className="mb-1 block text-xs text-plaster/45">
+            <span className="conversation-message__speaker">
               {message.role === "user" ? "Tu" : chapter.personaj.nume}
             </span>
             {message.text}
@@ -164,20 +164,21 @@ export function ChatPanel({
             Caut în povestea acestui capitol…
           </p>
         )}
-      </div>
-
-      <div className="thin-scroll flex flex-wrap gap-1.5 border-t border-plaster/10 px-4 py-2.5">
-        {chapter.sectiuni.map((section) => (
-          <button
-            key={section.titlu}
-            type="button"
-            disabled={pending}
-            onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
-            className="min-h-8 rounded-full border border-plaster/12 px-3 text-[11px] text-plaster/55 transition-colors hover:border-ochre/60 hover:text-plaster"
-          >
-            {section.titlu}
-          </button>
-        ))}
+        {messages.length <= 1 && !pending ? (
+          <div className="companion-prompts" aria-label="Întrebări din capitol">
+            <span className="companion-prompts__label">Fire din poveste</span>
+            {chapter.sectiuni.map((section) => (
+              <button
+                key={section.titlu}
+                type="button"
+                disabled={pending}
+                onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
+              >
+                {section.titlu}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {stt.error ? (
@@ -190,7 +191,7 @@ export function ChatPanel({
       ) : null}
 
       <form
-        className="flex items-end gap-2 border-t border-ochre/20 px-3 py-3"
+        className="companion-composer"
         onSubmit={(event) => {
           event.preventDefault();
           void send(input);
@@ -208,7 +209,7 @@ export function ChatPanel({
           }}
           rows={2}
           placeholder={`Întreabă despre ${chapter.titlu.toLowerCase()}…`}
-          className="thin-scroll max-h-28 min-h-11 flex-1 resize-none rounded-sm border border-ochre/25 bg-plaster/5 px-3 py-2 text-sm text-plaster placeholder:text-plaster/35 focus:border-ochre focus:outline-none"
+          className="companion-composer__input thin-scroll"
         />
         {stt.supported ? (
           <button
@@ -219,7 +220,7 @@ export function ChatPanel({
               stt.listening ? "Oprește microfonul" : "Pornește microfonul"
             }
             className={cn(
-              "min-h-11 min-w-11 rounded-sm border px-3 text-sm transition-colors",
+              "companion-composer__tool",
               stt.listening
                 ? "border-ochre bg-ochre/20 text-plaster"
                 : "border-ochre/30 text-plaster/70 hover:border-ochre hover:text-plaster",
@@ -234,7 +235,7 @@ export function ChatPanel({
             onClick={onToggleVoice}
             aria-label={voiceOn ? "Oprește vocea" : "Pornește vocea"}
             className={cn(
-              "min-h-11 rounded-sm border px-3 text-sm transition-colors",
+              "companion-composer__tool",
               voiceOn
                 ? "border-ochre/40 text-plaster/80"
                 : "border-oxblood/50 text-plaster/45",
@@ -246,7 +247,7 @@ export function ChatPanel({
         <button
           type="submit"
           disabled={pending || !input.trim()}
-          className="min-h-11 rounded-sm bg-ochre px-4 text-sm font-medium text-ink transition-colors hover:bg-ochre/85"
+          className="companion-composer__send"
         >
           Trimite
         </button>
