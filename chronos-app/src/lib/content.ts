@@ -5,6 +5,7 @@ export type Section = { titlu: string; text: string };
 export type Poi = {
   id: string;
   titlu: string;
+  an: number;
   lat: number;
   lon: number;
   imagine: string;

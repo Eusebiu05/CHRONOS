@@ -1,91 +1,55 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { Epoch, Poi } from "@/lib/content";
-import { cn } from "@/lib/cn";
+import { MAX_YEAR, MIN_YEAR, poisUpToYear } from "@/lib/map";
+
+const LeafletMap = dynamic(() => import("./LeafletMap").then((mod) => mod.LeafletMap), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-voronet" />,
+});
 
 type BucovinaMapProps = { epoch: Epoch; onAsk(question: string): void };
 
 export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(epoch.puncte[0]?.id ?? null);
+  const [year, setYear] = useState(MAX_YEAR);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const positions = useMemo(() => {
-    const lats = epoch.puncte.map((poi) => poi.lat);
-    const lons = epoch.puncte.map((poi) => poi.lon);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLon = Math.min(...lons);
-    const maxLon = Math.max(...lons);
-    const spanLat = maxLat - minLat || 1;
-    const spanLon = maxLon - minLon || 1;
+  const visible = useMemo(() => poisUpToYear(epoch.puncte, year), [epoch.puncte, year]);
 
-    return new Map<string, { x: number; y: number }>(
-      epoch.puncte.map((poi) => [
-        poi.id,
-        {
-          x: 16 + ((poi.lon - minLon) / spanLon) * 68,
-          y: 16 + ((maxLat - poi.lat) / spanLat) * 54,
-        },
-      ]),
-    );
-  }, [epoch.puncte]);
-
-  const selected: Poi | null = epoch.puncte.find((poi) => poi.id === selectedId) ?? null;
+  const selected: Poi | null = visible.find((poi) => poi.id === selectedId) ?? null;
   const chapter = selected
     ? epoch.capitole.find((item) => item.id === selected.capitolId) ?? null
     : null;
   const section = chapter?.sectiuni.find((item) => item.titlu === selected?.sectiune) ?? null;
 
   return (
-    <section aria-label="Hartă" className="relative flex h-full min-h-0 flex-col">
-      <div className="scene-field relative min-h-0 flex-1 overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.18]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(240,231,214,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(240,231,214,0.4) 1px, transparent 1px)",
-            backgroundSize: "10% 10%",
-          }}
-        />
+    <section aria-label="Hartă" className="relative h-full min-h-0 overflow-hidden">
+      <LeafletMap puncte={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
 
-        {epoch.puncte.map((poi) => {
-          const position = positions.get(poi.id);
-          if (!position) return null;
-          const active = poi.id === selectedId;
-          return (
-            <button
-              key={poi.id}
-              type="button"
-              onClick={() => setSelectedId(poi.id)}
-              aria-pressed={active}
-              aria-label={poi.titlu}
-              style={{ left: `${position.x}%`, top: `${position.y}%` }}
-              className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
-            >
-              <span
-                className={cn(
-                  "block h-4 w-4 rounded-full border-2 transition-colors",
-                  active
-                    ? "border-ochre bg-ochre"
-                    : "border-ochre/60 bg-ink group-hover:border-ochre group-focus-visible:border-ochre",
-                )}
-              />
-              <span
-                className={cn(
-                  "mt-1 block -translate-x-1/2 whitespace-nowrap pl-1/2 text-xs transition-colors",
-                  active ? "text-plaster" : "text-plaster/60 group-hover:text-plaster",
-                )}
-              >
-                {poi.titlu}
-              </span>
-            </button>
-          );
-        })}
+      <div className="absolute inset-x-0 top-0 z-[500] flex items-center gap-3 bg-ink/85 px-4 py-2 backdrop-blur-sm">
+        <label htmlFor="year" className="text-xs text-plaster/70">
+          anul
+        </label>
+        <input
+          id="year"
+          type="range"
+          min={MIN_YEAR}
+          max={MAX_YEAR}
+          step={1}
+          value={year}
+          onChange={(event) => setYear(Number(event.target.value))}
+          className="flex-1 accent-ochre"
+        />
+        <span className="w-12 text-right font-display text-base text-ochre">{year}</span>
+        <span className="text-xs text-plaster/50" aria-live="polite">
+          {visible.length} locuri
+        </span>
       </div>
 
       {selected && section ? (
-        <article className="absolute inset-x-0 bottom-0 border-t border-ochre/30 bg-ink/95 px-4 py-3 backdrop-blur-sm">
+        <article className="absolute inset-x-0 bottom-0 z-[500] border-t border-ochre/30 bg-ink/95 px-4 py-3 backdrop-blur-sm">
           <div className="flex gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -94,7 +58,10 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
               className="h-20 w-28 shrink-0 rounded-sm object-cover"
             />
             <div className="min-w-0">
-              <p className="font-display text-lg leading-tight text-plaster">{selected.titlu}</p>
+              <p className="font-display text-lg leading-tight text-plaster">
+                {selected.titlu}
+                <span className="ml-2 text-sm text-ochre">{selected.an}</span>
+              </p>
               <p className="mt-1 line-clamp-3 text-sm leading-snug text-plaster/70">
                 {section.text}
               </p>

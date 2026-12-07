@@ -6,6 +6,7 @@
     {
       "id": "voronet",
       "titlu": "Mănăstirea Voroneț",
+      "an": 1488,
       "lat": 47.5178,
       "lon": 25.8597,
       "imagine": "/media/voronet-fresce.jpg",
@@ -15,6 +16,7 @@
     {
       "id": "humor",
       "titlu": "Mănăstirea Humor",
+      "an": 1530,
       "lat": 47.5894,
       "lon": 25.9444,
       "imagine": "/media/humor.jpg",
@@ -24,6 +26,7 @@
     {
       "id": "moldovita",
       "titlu": "Mănăstirea Moldovița",
+      "an": 1532,
       "lat": 47.6806,
       "lon": 25.5419,
       "imagine": "/media/moldovita.jpg",
@@ -33,6 +36,7 @@
     {
       "id": "sucevita",
       "titlu": "Mănăstirea Sucevița",
+      "an": 1585,
       "lat": 47.7786,
       "lon": 25.7169,
       "imagine": "/media/sucevita.jpg",
@@ -42,6 +46,7 @@
     {
       "id": "putna",
       "titlu": "Mănăstirea Putna",
+      "an": 1466,
       "lat": 47.8664,
       "lon": 25.5981,
       "imagine": "/media/putna.jpg",
@@ -51,6 +56,7 @@
     {
       "id": "cetatea-suceava",
       "titlu": "Cetatea Suceava",
+      "an": 1388,
       "lat": 47.6486,
       "lon": 26.2622,
       "imagine": "/media/suceava-cetate.jpg",

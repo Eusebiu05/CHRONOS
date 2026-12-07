@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         temperature: 0.2,
-        max_tokens: 220,
+        max_tokens: 140,
         messages: buildMessages(question, documentation),
       }),
     });
