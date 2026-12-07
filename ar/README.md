@@ -115,6 +115,17 @@ de rețea, wiring, siguranță și demo: **`docs/ar-robot.md`**.
 
 ## Regenerare assets
 
+### Texturile PBR
+
+Texturile sunt CC0, de la Poly Haven, descărcate la 256 px:
+
+```bash
+python3 tools/fetch_ar_textures.py
+```
+
+Sunt în `ar/assets/textures/<asset>/` (diffuse + normal; roughness-ul este constant pentru performanță).
+`ar/js/texture-library.js` le încarcă și creează materialele.
+
 ### Cardul `.mind`
 
 ```bash
@@ -131,7 +142,8 @@ ar/targets/chronos-target.mind
 ### Fișierele USDZ
 
 Deschide `tools/export_usdz.html` în Chrome. Se descarcă `dacia.usdz` și
-`medieval.usdz`; copiază-le în `ar/models/`.
+`medieval.usdz`; copiază-le în `ar/models/`. Exportul include texturile PBR
+(aproximativ 2,5 MB / 3,7 MB).
 
 ### Postere Quick Look
 
@@ -157,6 +169,7 @@ ar/
 │   ├── chronos-target.png     # imaginea de tracking
 │   ├── chronos-target.mind    # target compilat MindAR
 │   └── chronos-target-print.html
+├── assets/textures/          # PBR CC0 (Poly Haven)
 ├── models/
 │   ├── dacia.usdz
 │   ├── medieval.usdz

@@ -37,6 +37,7 @@
       import * as THREE from "three";
       import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
       import { buildDiorama } from "../ar/js/models.js";
+      import { loadTextures } from "../ar/js/texture-library.js";
       import { AR_EPOCHS } from "../ar/js/ar-data.js";
 
       const status = document.getElementById("status");
@@ -64,6 +65,7 @@
       }
 
       async function exportEpoch(id) {
+        await loadTextures();
         const result = buildDiorama(id, AR_EPOCHS[id]);
         const group = result.group;
         prepare(group);

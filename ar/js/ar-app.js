@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { AR_EPOCHS } from "./ar-data.js";
 import { buildDiorama, disposeDiorama } from "./models.js";
 import { RobotPanel } from "./robot-panel.js";
+import { loadTextures } from "./texture-library.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -1005,9 +1006,10 @@ function updateCompatibility() {
     });
 }
 
-function init() {
+async function init() {
   bindUI();
   updateCompatibility();
+  await loadTextures(renderer);
   state.robot = new RobotPanel({
     container: document.getElementById("robot-mount"),
     base: new URLSearchParams(window.location.search).get("robot") || "/robot",
@@ -1026,7 +1028,10 @@ function init() {
   renderer.setAnimationLoop(render);
 }
 
-init();
+init().catch((error) => {
+  console.error("CHRONOS AR init failed", error);
+  toast("Texturile AR nu s-au încărcat. Reîncarcă pagina.");
+});
 
 // Small integration hook: lets the CHRONOS hub (or a demo console) query the
 // screen position of a hotspot and open its card without duplicating logic.

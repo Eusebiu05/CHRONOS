@@ -3,6 +3,7 @@ import { MindARThree } from "mindar-image-three";
 import { AR_EPOCHS } from "./ar-data.js";
 import { buildDiorama, disposeDiorama } from "./models.js";
 import { RobotPanel } from "./robot-panel.js";
+import { loadTextures } from "./texture-library.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -63,8 +64,9 @@ const dom = {
 const params = new URLSearchParams(window.location.search);
 const targetSrc = params.get("target") || "./targets/chronos-target.mind";
 
+const initialEpoch = new URLSearchParams(window.location.search).get("epoch");
 const state = {
-  epoch: "dacia",
+  epoch: initialEpoch && AR_EPOCHS[initialEpoch] ? initialEpoch : "dacia",
   found: false,
   started: false,
   welcomed: false,
@@ -524,6 +526,7 @@ async function startAR() {
       warmupTolerance: 5,
     });
 
+    await loadTextures(mindarThree.renderer);
     setupScene();
     await mindarThree.start();
 
