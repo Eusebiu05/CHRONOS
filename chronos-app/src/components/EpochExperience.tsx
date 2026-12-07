@@ -247,7 +247,6 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setScene(null);
     setLiveImage(null);
     setReveal(1);
-    setStoryLog([]);
     setSuggestions([]);
     setView("story");
     void playFrom(0);
@@ -357,7 +356,9 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               onSurprise={startStory}
               stories={storyLog}
               reveal={reveal}
+              revealFor={section.titlu}
               suggestions={suggestions}
+              onSuggestUsed={() => setSuggestions([])}
               className="min-h-0 flex-1"
             />
           </div>

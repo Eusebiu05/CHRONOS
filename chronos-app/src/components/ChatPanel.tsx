@@ -48,8 +48,12 @@ type ChatPanelProps = {
   stories?: { titlu: string; text: string }[];
   /** Cat din ultimul fragment s-a rostit (0..1). */
   reveal?: number;
+  /** Fragmentul care se rosteste acum; doar el se scrie progresiv. */
+  revealFor?: string;
   /** Intrebari sugerate, afisate dupa ce povestea s-a terminat. */
   suggestions?: string[];
+  /** Se apeleaza dupa ce o sugestie a fost aleasa, ca sa dispara butoanele. */
+  onSuggestUsed?: () => void;
 };
 
 export function ChatPanel({
@@ -65,7 +69,9 @@ export function ChatPanel({
   onSurprise,
   stories = [],
   reveal = 1,
+  revealFor,
   suggestions = [],
+  onSuggestUsed,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -174,9 +180,12 @@ export function ChatPanel({
     }
   }, [messages, storageKey]);
 
+  const stickToBottom = useRef(true);
+
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
+    // nu smulge cititorul daca a derulat in sus
+    if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
   }, [messages, stories.length, reveal]);
 
   return (
@@ -186,17 +195,23 @@ export function ChatPanel({
     >
       <div
         ref={listRef}
+        onScroll={() => {
+          const list = listRef.current;
+          if (!list) return;
+          stickToBottom.current =
+            list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+        }}
         className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
-        {stories.map((item, index) => (
+        {stories.map((item) => (
           <div
             key={`story-${item.titlu}`}
-            className="border-l-2 border-ochre/40 py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/60"
+            className="border-l-2 border-ochre py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/85"
           >
             <span className="mb-1 block text-xs uppercase tracking-[0.12em] text-plaster/35">
               Povestea · {item.titlu}
             </span>
-            {index === stories.length - 1
+            {item.titlu === revealFor
               ? storyText({ text: item.text, reveal })
               : item.text}
           </div>
@@ -255,7 +270,10 @@ export function ChatPanel({
                 key={question}
                 type="button"
                 disabled={pending}
-                onClick={() => void send(question)}
+                onClick={() => {
+                  onSuggestUsed?.();
+                  void send(question);
+                }}
                 className="min-h-8 rounded-full border border-plaster/15 px-3 text-[11px] text-plaster/65 transition-colors hover:border-ochre/60 hover:text-plaster disabled:opacity-40"
               >
                 {question}
