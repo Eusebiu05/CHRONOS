@@ -273,11 +273,6 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           )}
         </section>
         <aside className="guide-panel">
-          <div className="guide-topbar">
-            <button type="button" onClick={randomMoment}>
-              ↝ Surprinde-mă
-            </button>
-          </div>
           <div className="chat-container">
             <ChatPanel
               key={chapter.id}
@@ -295,6 +290,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               pois={epoch.puncte}
               onScene={setScene}
               announcement={announcement}
+              onSurprise={randomMoment}
               story={{ titlu: section.titlu, text: section.text }}
               className="min-h-0 flex-1"
             />

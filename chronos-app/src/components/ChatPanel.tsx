@@ -32,6 +32,8 @@ type ChatPanelProps = {
   /** Locurile din baza de date; locul amintit ajunge in scena din stanga. */
   pois?: Poi[];
   onScene?: (scene: Scene | null) => void;
+  /** Butonul de deasupra casetei de scris. */
+  onSurprise?: () => void;
   /** Fragmentul care se aude acum, scris in capul conversatiei. */
   story?: { titlu: string; text: string };
 };
@@ -46,6 +48,7 @@ export function ChatPanel({
   className,
   pois = [],
   onScene,
+  onSurprise,
   story,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
@@ -219,6 +222,18 @@ export function ChatPanel({
         >
           {stt.error}
         </p>
+      ) : null}
+
+      {onSurprise ? (
+        <div className="flex justify-end border-t border-plaster/10 px-4 py-2">
+          <button
+            type="button"
+            onClick={onSurprise}
+            className="rounded-full border border-plaster/25 px-3 py-1.5 text-[10px] tracking-[0.08em] text-plaster/70 transition-colors hover:border-ochre hover:text-plaster"
+          >
+            ↝ Surprinde-mă
+          </button>
+        </div>
       ) : null}
 
       <form
