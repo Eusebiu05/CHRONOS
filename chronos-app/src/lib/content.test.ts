@@ -9,7 +9,7 @@ describe("content", () => {
   it("returns chapters with required fields", () => {
     for (const chapter of getChapters(getEpoch("bucovina-medievala"))) {
       expect(chapter.id).toBeTruthy();
-      expect(chapter.fapte.length).toBeGreaterThan(0);
+      expect(chapter.documentatie.length).toBeGreaterThan(100);
       expect(Array.isArray(chapter.replici)).toBe(true);
     }
   });

@@ -28,6 +28,7 @@ export default function Home() {
 
   const handleSelect = useCallback((id: string) => {
     setActiveId(id);
+    setTranscript(null);
     setTab("scena");
   }, []);
 

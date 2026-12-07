@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Spectral } from "next/font/google";
 import "./globals.css";
 
@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   description:
     "Companion robotic pentru patrimoniul cultural din Bucovina: conversație, scenă și control.",
 };
+
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

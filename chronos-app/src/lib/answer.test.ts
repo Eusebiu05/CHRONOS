@@ -2,21 +2,36 @@ import { describe, expect, it } from "vitest";
 import { getChapters, getEpoch } from "./content";
 import { answer } from "./answer";
 
-const chapter = getChapters(getEpoch("bucovina-medievala"))[0];
+const chapters = getChapters(getEpoch("bucovina-medievala"));
+const chapter = chapters[0];
 
 describe("answer", () => {
-  it("returns facts relevant to the question", async () => {
+  it("answers from the documentation when the question matches", async () => {
     const reply = await answer("Când a fost zidit Voronețul?", chapter);
     expect(reply).toMatch(/1488/);
   });
 
-  it("falls back to the chapter facts when nothing matches", async () => {
+  it("returns the opening of the documentation when nothing matches", async () => {
     const reply = await answer("zzz qqq", chapter);
-    expect(reply).toBe(chapter.fapte[0]);
+    expect(chapter.documentatie.startsWith(reply)).toBe(true);
   });
 
-  it("never invents text outside the chapter", async () => {
+  it("uses only sentences from the documentation", async () => {
     const reply = await answer("Cine a pictat Colosseumul?", chapter);
-    expect(chapter.fapte.some((fact) => reply.includes(fact))).toBe(true);
+    const sentences = reply.split(/(?<=[.!?])\s+/).filter(Boolean);
+    expect(sentences.length).toBeGreaterThan(0);
+    for (const sentence of sentences) {
+      expect(chapter.documentatie).toContain(sentence);
+    }
+  });
+
+  it("combines several sentences for a broad question", async () => {
+    const reply = await answer("Voroneț mănăstiri UNESCO pictură", chapter);
+    expect(reply.split(/(?<=[.!?])\s+/).filter(Boolean).length).toBeGreaterThan(1);
+  });
+
+  it("does not answer from another chapter's documentation", async () => {
+    const reply = await answer("Când a domnit Ștefan cel Mare?", chapter);
+    expect(chapters[1].documentatie).not.toContain(reply);
   });
 });

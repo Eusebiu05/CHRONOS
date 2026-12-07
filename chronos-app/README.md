@@ -38,8 +38,9 @@ npm run start -- -H 0.0.0.0
 
 - `src/lib/robot/mock.ts` — clientul robot: loghează comenzile și emite telemetrie
   falsă la 2 secunde. Înlocuiește-l cu un client WebSocket fără să schimbi UI-ul.
-- `src/lib/answer.ts` — răspunsuri din faptele capitolului activ, cu aceeași
-  semnătură pe care o va avea apelul către LLM.
+- `src/lib/answer.ts` — răspunsuri compuse din propozițiile relevante ale
+  documentației capitolului activ, cu aceeași semnătură pe care o va avea apelul
+  către LLM.
 
 ## Conținut
 

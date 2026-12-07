@@ -20,7 +20,7 @@ durează 5 minute. Interfața trebuie să arate bine și să nu depindă de reț
 
 - O aplicație web care se pornește local, pe laptop, în câteva secunde.
 - O singură epocă completă la început: **Bucovina medievală**, cu capitole gata pregătite
-  (video/imagine + personaj + replici + fapte). Structura de date permite adăugarea
+  (video/imagine + personaj + replici + documentație). Structura de date permite adăugarea
   oricăror altor epoci fără modificări de cod.
 - Chat vocal și text: utilizatorul întreabă, aplicația afișează întrebarea și răspunsul,
   cu opțiune de citire cu voce (Web Speech API).
@@ -87,12 +87,14 @@ Rapid la început, dureros la starea complexă (chat, capitole, consolă robot).
   comenzile.
 - Conținutul e date, nu cod: `src/content/epochs/<epoca>.json` cu
   `{ id, titlu, perioada, capitole[] }`, iar capitolul are
-  `{ id, titlu, an, media, personaj, replici[], fapte[] }`.
+  `{ id, titlu, an, media, personaj, replici[], documentatie }`.
 - Prima epocă seed: `bucovina-medievala` cu 2 capitole (Mănăstirile pictate,
   Curtea lui Ștefan cel Mare). Textele sunt marcate `needsReview: true` până sunt
   verificate pe surse.
-- Răspunsul la întrebări: acum o funcție stub care alege fapte din capitolul activ.
-  Semnătura e cea pe care o va folosi LLM-ul: `answer(question, chapter) => Promise<string>`.
+- Răspunsul la întrebări: documentația completă a capitolului este singura sursă.
+  Stub-ul actual selectează propozițiile relevante din `documentatie`; LLM-ul va primi
+  aceeași documentație drept context. Semnătura rămâne
+  `answer(question, chapter) => Promise<string>`.
 - Voce: Web Speech API prin `useSpeech` (STT + TTS), cu butoane „Ascultă”/„Citește”.
   Dacă browserul nu suportă, rămâne doar text. Fără servicii externe.
 - Robot: `sendCommand(cmd)` scrie în consolă și în log. Comenzile vin din

@@ -7,7 +7,7 @@ export type Chapter = {
   media: { type: "video" | "image"; src: string; poster: string };
   personaj: { nume: string; rol: string; descriere: string };
   replici: string[];
-  fapte: string[];
+  documentatie: string;
   needsReview: boolean;
 };
 

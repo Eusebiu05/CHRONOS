@@ -11,24 +11,36 @@ const tokens = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length >= 3);
 
+const sentences = (text: string) =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+
+const MAX_SENTENCES = 3;
+
 /**
- * Stub for the LLM: answers only from the active chapter's facts.
- * Later this becomes a provider call with the same signature.
+ * Stub for the LLM: answers only from the chapter documentation.
+ * The LLM swap keeps this signature and passes `chapter.documentatie` as context.
  */
 export async function answer(question: string, chapter: Chapter): Promise<string> {
   const words = tokens(question);
+  const all = sentences(chapter.documentatie);
 
-  let best = chapter.fapte[0] ?? "";
-  let bestScore = 0;
+  const ranked = all
+    .map((sentence, index) => ({
+      sentence,
+      index,
+      score: words.reduce(
+        (sum, word) => sum + (normalize(sentence).includes(word) ? 1 : 0),
+        0,
+      ),
+    }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, MAX_SENTENCES)
+    .sort((a, b) => a.index - b.index);
 
-  for (const fact of chapter.fapte) {
-    const haystack = normalize(fact);
-    const score = words.reduce((sum, word) => sum + (haystack.includes(word) ? 1 : 0), 0);
-    if (score > bestScore) {
-      best = fact;
-      bestScore = score;
-    }
-  }
-
-  return best;
+  if (ranked.length === 0) return all[0] ?? "";
+  return ranked.map((item) => item.sentence).join(" ");
 }
