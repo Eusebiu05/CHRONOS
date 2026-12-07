@@ -47,6 +47,15 @@ const dom = {
   helpButton: $("help-button"),
   helpSheet: $("help-sheet"),
   closeHelp: $("close-help"),
+  arRail: $("ar-rail"),
+  tourButton: $("tour-button"),
+  photoButton: $("photo-button"),
+  tourBanner: $("tour-banner"),
+  tourProgress: $("tour-progress"),
+  tourTitle: $("tour-title"),
+  tourSubtitle: $("tour-subtitle"),
+  tourNext: $("tour-next"),
+  tourStop: $("tour-stop"),
   toast: $("toast"),
   loading: $("loading"),
 };
@@ -63,6 +72,8 @@ const state = {
   autoRotate: false,
   scale: 1.3,
   result: null,
+  tourActive: false,
+  tourIndex: 0,
 };
 
 let mindarThree = null;
@@ -83,8 +94,10 @@ const keyLight = new THREE.DirectionalLight(0xffe0b0, 2.35);
 keyLight.position.set(0.65, 1.3, 0.85);
 const fillLight = new THREE.DirectionalLight(0x9ec7ff, 0.7);
 fillLight.position.set(-0.8, 0.7, -0.4);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.32);
 const warmLight = new THREE.PointLight(0xff9a48, 0.35, 1.3, 2);
 warmLight.position.set(0, 0.2, 0.15);
+const lightTarget = new THREE.Object3D();
 
 let toastTimer = 0;
 
@@ -106,15 +119,23 @@ function applyEpochAccent() {
     tab.classList.toggle("is-active", tab.dataset.epoch === state.epoch);
   });
   if (state.epoch === "medieval") {
-    keyLight.color.set(0xcfe2ff);
-    hemi.color.set(0xdce9ff);
-    hemi.groundColor.set(0x1e2430);
-    warmLight.intensity = 0.06;
+    keyLight.color.set(0xdfeaff);
+    keyLight.intensity = 2.9;
+    hemi.color.set(0xe4efff);
+    hemi.groundColor.set(0x2b3340);
+    hemi.intensity = 1.9;
+    ambientLight.intensity = 0.55;
+    warmLight.intensity = 0.08;
+    if (renderer) renderer.toneMappingExposure = 1.2;
   } else {
     keyLight.color.set(0xffe0b0);
+    keyLight.intensity = 2.0;
     hemi.color.set(0xfff1d8);
     hemi.groundColor.set(0x202a36);
+    hemi.intensity = 1.45;
+    ambientLight.intensity = 0.35;
     warmLight.intensity = 0.35;
+    if (renderer) renderer.toneMappingExposure = 1.06;
   }
 }
 
@@ -136,6 +157,7 @@ function applyLabels() {
 
 function setEpoch(epoch) {
   if (!AR_EPOCHS[epoch] || epoch === state.epoch) return;
+  if (state.tourActive) stopTour(true);
   loadEpoch(epoch);
   robot?.travel();
 }
@@ -153,6 +175,172 @@ function handleRobotIntent(intent) {
     const first = Object.keys(AR_EPOCHS[state.epoch].hotspots)[0];
     if (first) showInfo(first);
   }
+}
+
+const TOUR_STEPS = [
+  {
+    epoch: "dacia",
+    hotspot: "sanctuary",
+    title: "Sanctuarul circular",
+    subtitle: "Inima sacră a Sarmizegetusei Regia",
+  },
+  {
+    epoch: "dacia",
+    hotspot: "tower",
+    title: "Turnul de veghe",
+    subtitle: "Ochii cetății dacice",
+  },
+  {
+    epoch: "medieval",
+    hotspot: "black_church",
+    title: "Biserica Neagră",
+    subtitle: "Goticul Brașovului medieval",
+  },
+  {
+    epoch: "medieval",
+    hotspot: "clock_tower",
+    title: "Turnul cu ceas",
+    subtitle: "Paznicul Pieței Sfatului",
+  },
+];
+
+async function renderTourStep() {
+  if (!state.tourActive) return;
+  const step = TOUR_STEPS[state.tourIndex];
+  if (!step) {
+    stopTour(false);
+    return;
+  }
+  dom.tourProgress.textContent = `${state.tourIndex + 1}/${TOUR_STEPS.length}`;
+  dom.tourTitle.textContent = step.title;
+  dom.tourSubtitle.textContent = step.subtitle;
+  dom.tourNext.textContent = state.tourIndex === TOUR_STEPS.length - 1 ? "Închide" : "Următorul";
+
+  if (step.epoch !== state.epoch) {
+    loadEpoch(step.epoch);
+    robot?.travel();
+    await new Promise((resolve) => setTimeout(resolve, 750));
+  }
+  if (!state.tourActive) return;
+  showInfo(step.hotspot);
+}
+
+function startTour() {
+  if (!state.started) {
+    toast("Pornește mai întâi AR-ul cu cardul.");
+    return;
+  }
+  if (!state.found) {
+    toast("Îndreaptă camera spre cardul CHRONOS.");
+    return;
+  }
+  state.tourActive = true;
+  state.tourIndex = 0;
+  dom.tourBanner.hidden = false;
+  robot?.closeSheet?.();
+  hideInfo();
+  renderTourStep();
+}
+
+function nextTour() {
+  if (!state.tourActive) return;
+  if (state.tourIndex >= TOUR_STEPS.length - 1) {
+    stopTour(false);
+    toast("Tur încheiat.");
+    return;
+  }
+  state.tourIndex += 1;
+  renderTourStep();
+}
+
+function stopTour(silent = true) {
+  if (!state.tourActive && dom.tourBanner.hidden) return;
+  state.tourActive = false;
+  dom.tourBanner.hidden = true;
+  hideInfo();
+  robot?.stop();
+  if (!silent) toast("Tur oprit.");
+}
+
+async function capturePhoto({ returnData = false } = {}) {
+  if (!state.started || !renderer || !scene || !camera) {
+    toast("AR-ul nu este pornit.");
+    return null;
+  }
+  if (!state.found) {
+    toast("Îndreaptă camera spre cardul CHRONOS.");
+    return null;
+  }
+  const video = dom.container.querySelector("video");
+  if (!video || video.readyState < 2) {
+    toast("Camera nu este încă pregătită.");
+    return null;
+  }
+
+  const width = Math.min(1800, Math.max(900, Math.round(window.innerWidth * 2)));
+  const height = Math.round(width * (window.innerHeight / window.innerWidth));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const vScale = Math.max(width / vw, height / vh);
+  const sw = width / vScale;
+  const sh = height / vScale;
+  ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, width, height);
+
+  try {
+    renderer.render(scene, camera);
+  } catch (error) {
+    console.warn("photo render failed", error);
+  }
+  const glCanvas = renderer.domElement;
+  const cScale = Math.min(width / glCanvas.width, height / glCanvas.height);
+  const cw = glCanvas.width * cScale;
+  const ch = glCanvas.height * cScale;
+  ctx.drawImage(glCanvas, (width - cw) / 2, (height - ch) / 2, cw, ch);
+
+  const pad = Math.round(width * 0.022);
+  ctx.fillStyle = "rgba(7, 11, 18, 0.76)";
+  ctx.fillRect(0, height - pad * 3.2, width, pad * 3.2);
+  ctx.fillStyle = "#f4ead4";
+  ctx.textBaseline = "middle";
+  ctx.font = `600 ${Math.round(pad * 0.82)}px Georgia, "Times New Roman", serif`;
+  ctx.fillText(`CHRONOS AR · ${AR_EPOCHS[state.epoch].place}`, pad, height - pad * 1.8);
+  ctx.fillStyle = "#d8a64a";
+  ctx.font = `500 ${Math.round(pad * 0.52)}px Georgia, "Times New Roman", serif`;
+  ctx.fillText("machetă stilizată · 25h@USV", pad, height - pad * 0.75);
+
+  if (returnData) return canvas.toDataURL("image/png");
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.95));
+  if (!blob) {
+    toast("Fotografia nu a putut fi generată.");
+    return null;
+  }
+  const filename = `chronos-ar-${Date.now()}.png`;
+  const file = new File([blob], filename, { type: "image/png" });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "CHRONOS AR" });
+      toast("Fotografie partajată.");
+      return null;
+    } catch (error) {
+      if (error && error.name === "AbortError") return null;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Fotografie salvată.");
+  return null;
 }
 
 function loadEpoch(epoch) {
@@ -205,12 +393,14 @@ function showInfo(id) {
   dom.infoSource.textContent = `Sursă: ${data.source.label}`;
   dom.infoSource.href = data.source.url;
   dom.infoCard.hidden = false;
+  document.body.classList.add("info-open");
   speak(data.fact);
   if (state.found) robot?.look();
 }
 
 function hideInfo() {
   dom.infoCard.hidden = true;
+  document.body.classList.remove("info-open");
   stopSpeaking();
 }
 
@@ -229,7 +419,13 @@ function updateHint(found) {
     }
   } else {
     dom.hintText.textContent = "Îndreaptă camera spre cardul CHRONOS.";
-    if (state.started) robot?.stop();
+    if (state.started) {
+      if (state.tourActive) {
+        stopTour(true);
+        toast("Card pierdut. Tur oprit.");
+      }
+      robot?.stop();
+    }
   }
   if (modelRoot) modelRoot.visible = found;
 }
@@ -244,8 +440,10 @@ function setupScene() {
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = false;
+  renderer.toneMappingExposure = 1.06;
 
-  scene.add(hemi, keyLight, fillLight, warmLight);
+  scene.add(hemi, keyLight, fillLight, ambientLight, warmLight, lightTarget);
+  keyLight.target = lightTarget;
 
   anchor = mindarThree.addAnchor(0);
   baseGroup = new THREE.Group();
@@ -293,6 +491,13 @@ function setupScene() {
     elapsed += dt;
     if (state.result && state.result.update) state.result.update(dt, elapsed);
     if (state.autoRotate && state.found) modelRoot.rotation.y += dt * 0.22;
+    if (state.result && modelRoot) {
+      const target = new THREE.Vector3();
+      modelRoot.getWorldPosition(target);
+      lightTarget.position.copy(target);
+      lightTarget.updateMatrixWorld();
+      keyLight.position.copy(camera.position);
+    }
     renderer.render(scene, camera);
   });
 }
@@ -325,6 +530,7 @@ async function startAR() {
     state.started = true;
     state.welcomed = false;
     dom.bottomBar.hidden = false;
+    dom.arRail.hidden = false;
     dom.hint.hidden = false;
     dom.modePill.textContent = "caut cardul";
     dom.modePill.classList.add("is-live");
@@ -375,13 +581,18 @@ function cleanupAR() {
   state.started = false;
   state.found = false;
   state.welcomed = false;
+  state.tourActive = false;
+  dom.tourBanner.hidden = true;
+  dom.arRail.hidden = true;
   clock = null;
 }
 
 function exitAR() {
+  stopTour(true);
   hideInfo();
   robot?.stop();
   cleanupAR();
+  dom.arRail.hidden = true;
   dom.bottomBar.hidden = true;
   dom.hint.hidden = true;
   dom.modePill.textContent = "card AR";
@@ -438,16 +649,29 @@ function bindUI() {
   dom.closeHelp.addEventListener("click", () => {
     dom.helpSheet.hidden = true;
   });
+  dom.tourButton.addEventListener("click", () => {
+    if (state.tourActive) stopTour(false);
+    else startTour();
+  });
+  dom.tourNext.addEventListener("click", nextTour);
+  dom.tourStop.addEventListener("click", () => stopTour(false));
+  dom.photoButton.addEventListener("click", () => capturePhoto());
   dom.epochTabs.forEach((tab) => {
     tab.addEventListener("click", () => setEpoch(tab.dataset.epoch));
   });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      if (!dom.infoCard.hidden) hideInfo();
+      if (state.tourActive) stopTour(false);
+      else if (!dom.infoCard.hidden) hideInfo();
       else if (!dom.helpSheet.hidden) dom.helpSheet.hidden = true;
       else if (state.started) exitAR();
     } else if (event.key === "r") {
       resetModel();
+    } else if (event.key === "t") {
+      if (state.tourActive) stopTour(false);
+      else startTour();
+    } else if (event.key === "n" && state.tourActive) {
+      nextTour();
     }
   });
 }
@@ -516,4 +740,9 @@ window.CHRONOS_TRACK = {
   targetFound() { updateHint(true); },
   targetLost() { updateHint(false); },
   get robot() { return robot; },
+  startTour,
+  stopTour,
+  nextTour,
+  capturePhoto,
+  composePhoto: () => capturePhoto({ returnData: true }),
 };

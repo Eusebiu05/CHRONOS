@@ -1,7 +1,7 @@
 :root {
   --bg: #070b12;
   --panel: rgba(10, 15, 23, 0.86);
-  --panel-strong: rgba(7, 11, 17, 0.96);
+  --panel-strong: #070b11;
   --line: rgba(216, 166, 74, 0.28);
   --gold: #d8a64a;
   --gold-bright: #f0c069;
@@ -1178,4 +1178,163 @@ body.mode-camera #camera-feed {
     grid-template-columns: repeat(3, 46px);
     grid-auto-rows: 46px;
   }
+}
+
+/* ------------------------------------------------------------- AR rail/tour */
+
+.ar-rail {
+  position: fixed;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(172px + env(safe-area-inset-bottom));
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.rail-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 11, 17, 0.84);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font: 600 16px/1 var(--sans);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+
+.rail-button span {
+  font: 600 8px/1 var(--sans);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.rail-button:hover,
+.rail-button:focus-visible {
+  border-color: rgba(216, 166, 74, 0.55);
+  background: rgba(216, 166, 74, 0.12);
+}
+
+.tour-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(118px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 28px));
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 166, 74, 0.38);
+  background: rgba(7, 11, 17, 0.94);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+  pointer-events: auto;
+}
+
+.tour-progress {
+  flex: 0 0 auto;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(216, 166, 74, 0.5);
+  color: var(--gold-bright);
+  font: 700 11px/1 var(--sans);
+}
+
+.tour-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.tour-copy strong {
+  display: block;
+  font: 500 16px/1.15 var(--serif);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tour-copy span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tour-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.tour-actions button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+@media (max-width: 620px) {
+  .ar-rail {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(186px + env(safe-area-inset-bottom));
+  }
+
+  .rail-button {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .tour-banner {
+    top: calc(148px + env(safe-area-inset-top));
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .tour-progress {
+    min-width: 36px;
+    height: 36px;
+    font-size: 10px;
+  }
+
+  .tour-copy strong {
+    font-size: 14px;
+  }
+
+  .tour-actions button {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+}
+
+/* The info card already occupies the lower half; keep the AR view readable. */
+body.info-open .ar-rail,
+body.info-open .robot-fab {
+  display: none !important;
+}
+
+body.info-open .bottom-bar,
+body.info-open .plaque-note {
+  display: none !important;
 }

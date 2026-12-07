@@ -110,7 +110,8 @@ python3 tools/mock_robot.py --port 8090
 python3 tools/serve_ar.py --port 8123 --robot-url http://127.0.0.1:8090
 ```
 
-Detalii de rețea, wiring, siguranță și demo: **`docs/ar-robot.md`**.
+Panoul afișează **Robot demo (mock)**, iar comenzile apar în terminal. Detalii
+de rețea, wiring, siguranță și demo: **`docs/ar-robot.md`**.
 
 ## Regenerare assets
 

@@ -85,6 +85,27 @@
 
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+      <div id="tour-banner" class="tour-banner" hidden>
+        <div class="tour-progress" id="tour-progress">1/4</div>
+        <div class="tour-copy">
+          <strong id="tour-title">Tur ghidat</strong>
+          <span id="tour-subtitle">Urmează ghidul</span>
+        </div>
+        <div class="tour-actions">
+          <button id="tour-next" type="button" class="primary-button">Următorul</button>
+          <button id="tour-stop" type="button" class="ghost-button">Oprește</button>
+        </div>
+      </div>
+
+      <div id="ar-rail" class="ar-rail" hidden>
+        <button id="tour-button" type="button" class="rail-button" aria-label="Tur ghidat">
+          ▶<span>Tur</span>
+        </button>
+        <button id="photo-button" type="button" class="rail-button" aria-label="Fotografie AR">
+          ◉<span>Foto</span>
+        </button>
+      </div>
+
       <div id="robot-mount" class="robot-mount robot-mount--track"></div>
 
       <section id="start-screen" class="start-screen">
@@ -145,6 +166,7 @@
             <li>Apasă <strong>Începe AR cu cardul</strong> și acceptă camera.</li>
             <li>Îndreaptă camera spre card, de la 30–50 cm.</li>
             <li>Atinge punctele luminoase pentru explicații și voce.</li>
+            <li>Butonul <strong>▶ Tur</strong> pornește turul ghidat; <strong>◉ Foto</strong> salvează o fotografie AR.</li>
           </ol>
           <p class="help-note">
             MindAR urmărește imaginea cardului, nu planul mesei. Dacă pierzi
