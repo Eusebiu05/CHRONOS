@@ -1,7 +1,10 @@
 import bucovina from "../content/epochs/bucovina-medievala.json";
 import habsburgica from "../content/epochs/bucovina-habsburgica.json";
+import asediul from "../content/epochs/asediul-sucevei.json";
+import type { CommandName } from "./robot/protocol";
 
-export type Section = { titlu: string; text: string };
+export type SectionAction = { name: CommandName; args: Record<string, unknown> };
+export type Section = { titlu: string; text: string; actiuni?: SectionAction[] };
 export type Source = { titlu: string; url: string };
 
 export type Poi = {
@@ -50,7 +53,7 @@ const buildEpoch = (source: RawEpoch): Epoch => ({
 });
 
 const EPOCHS: Record<string, Epoch> = Object.fromEntries(
-  [bucovina, habsburgica].map((source) => {
+  [bucovina, habsburgica, asediul].map((source) => {
     const epoch = buildEpoch(source as RawEpoch);
     return [epoch.id, epoch];
   }),

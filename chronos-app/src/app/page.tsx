@@ -17,7 +17,7 @@ export default function Home() {
           companion pentru patrimoniul cultural
         </p>
 
-        <h1 className="mt-10 max-w-[24ch] font-display text-[clamp(2rem,5vw,3.4rem)] font-light leading-[1.04] text-plaster">
+        <h1 className="mt-12 max-w-[24ch] font-display text-[clamp(2.2rem,5vw,3.6rem)] font-light leading-[1.04] text-plaster">
           Alege epoca pe care vrei s-o asculți
         </h1>
 
@@ -26,7 +26,7 @@ export default function Home() {
             <li key={epoch.id}>
               <Link
                 href={`/epoch/${epoch.id}`}
-                className="group block rounded-sm border border-plaster/12 px-5 py-4 transition-colors hover:border-ochre/60 hover:bg-plaster/5"
+                className="group block rounded-xl border border-plaster/12 px-6 py-5 transition-colors hover:border-ochre/60 hover:bg-plaster/5"
               >
                 <p className="font-display text-[11px] tracking-[0.24em] text-ochre/80">
                   {epoch.perioada}

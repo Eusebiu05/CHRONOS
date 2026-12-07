@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getEpoch, getEpochList, getChapters } from "./content";
+import { COMMAND_NAMES } from "./robot/protocol";
 
 describe("content", () => {
   it("loads the bucovina epoch", () => {
@@ -35,6 +36,7 @@ describe("content", () => {
   it("exposes both epochs with complete points", () => {
     const list = getEpochList();
     expect(list.map((epoch) => epoch.id).sort()).toEqual([
+      "asediul-sucevei",
       "bucovina-habsburgica",
       "bucovina-medievala",
     ]);
@@ -50,6 +52,11 @@ describe("content", () => {
       for (const chapter of epoch.capitole) {
         expect(chapter.surse.length).toBeGreaterThan(0);
         expect(chapter.documentatie.length).toBeGreaterThan(100);
+        for (const section of chapter.sectiuni) {
+          for (const action of section.actiuni ?? []) {
+            expect(COMMAND_NAMES).toContain(action.name);
+          }
+        }
       }
     }
   });

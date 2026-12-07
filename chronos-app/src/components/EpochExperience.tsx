@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BucovinaMap } from "@/components/BucovinaMap";
 import { ArViewer } from "@/components/ArViewer";
 import { ChatPanel } from "@/components/ChatPanel";
@@ -9,6 +9,8 @@ import { Scene } from "@/components/Scene";
 import { cn } from "@/lib/cn";
 import { getChapters, getPoiForSection, type Epoch } from "@/lib/content";
 import { findMentionedPoi } from "@/lib/map";
+import { createMockRobot } from "@/lib/robot/mock";
+import { createWebSocketRobot } from "@/lib/robot/ws";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
 type EpochExperienceProps = { epoch: Epoch };
@@ -24,6 +26,13 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
   const [announcement, setAnnouncement] = useState<{ text: string; seq: number } | null>(null);
   const [voiceOn, setVoiceOn] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const robot = useMemo(() => {
+    const url = process.env.NEXT_PUBLIC_ROBOT_WS;
+    return url ? createWebSocketRobot(url) : createMockRobot();
+  }, []);
 
   const chapter = chapters.find((item) => item.id === chapterId) ?? chapters[0];
   const focus = epoch.puncte.find((poi) => poi.id === focusId) ?? null;
@@ -67,6 +76,50 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     setTranscript((prev) => ({ text: question, seq: (prev?.seq ?? 0) + 1 }));
     setPanel("chat");
   }, []);
+
+  const stopScene = useCallback(() => {
+    timersRef.current.forEach((timer) => clearTimeout(timer));
+    timersRef.current = [];
+    robot.send("stop");
+    setPlaying(false);
+  }, [robot]);
+
+  const playScene = useCallback(() => {
+    timersRef.current.forEach((timer) => clearTimeout(timer));
+    timersRef.current = [];
+    setPlaying(true);
+
+    const STEP_MS = 9000;
+    chapter.sectiuni.forEach((item, index) => {
+      timersRef.current.push(
+        setTimeout(() => {
+          setSectionIndex(index);
+          setAnnouncement((prev) => ({ text: item.text, seq: (prev?.seq ?? 0) + 1 }));
+          speakIfOn(item.text);
+          (item.actiuni ?? []).forEach((action, actionIndex) => {
+            timersRef.current.push(
+              setTimeout(
+                () => robot.send(action.name, action.args),
+                1000 + actionIndex * 900,
+              ),
+            );
+          });
+        }, index * STEP_MS),
+      );
+    });
+
+    timersRef.current.push(
+      setTimeout(() => setPlaying(false), chapter.sectiuni.length * STEP_MS),
+    );
+  }, [chapter.sectiuni, robot, speakIfOn]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
+
+  const hasActions = chapter.sectiuni.some((item) => (item.actiuni ?? []).length > 0);
 
   const randomMoment = useCallback(() => {
     const pool = epoch.capitole.flatMap((item) =>
@@ -224,8 +277,8 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
       <aside
         className={cn(
           "fixed z-50 flex flex-col border-plaster/10 bg-ink/97 backdrop-blur-md transition-transform duration-300",
-          "inset-x-0 bottom-0 h-[62dvh] border-t",
-          "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[420px] sm:border-t-0 sm:border-l",
+          "inset-x-0 bottom-0 h-[62dvh] rounded-t-2xl border-t",
+          "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[420px] sm:rounded-none sm:rounded-l-2xl sm:border-t-0 sm:border-l",
           panel === "none"
             ? "translate-y-full sm:translate-y-0 sm:translate-x-full"
             : "translate-y-0 sm:translate-x-0",
@@ -273,7 +326,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
             </div>
 
             <div className="thin-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
-              <p className="font-display text-2xl font-light leading-tight text-plaster">
+              <p className="font-display text-3xl font-light leading-tight text-plaster">
                 {section.titlu}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-plaster/75">{section.text}</p>
@@ -298,6 +351,21 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
                   Următor
                 </button>
               </div>
+
+              {hasActions ? (
+                <button
+                  type="button"
+                  onClick={playing ? stopScene : playScene}
+                  className={cn(
+                    "mt-2 min-h-11 w-full rounded-sm text-sm font-medium transition-colors",
+                    playing
+                      ? "border border-ochre/60 text-ochre"
+                      : "bg-plaster/10 text-plaster hover:bg-plaster/15",
+                  )}
+                >
+                  {playing ? "Oprește scena" : "Pornește scena cu robotul"}
+                </button>
+              ) : null}
 
               <button
                 type="button"

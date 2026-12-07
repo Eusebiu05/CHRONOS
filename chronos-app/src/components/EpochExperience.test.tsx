@@ -38,4 +38,12 @@ describe("EpochExperience", () => {
     fireEvent.click(screen.getByRole("button", { name: "Chat" }));
     expect(screen.getByRole("textbox")).toBeTruthy();
   });
+
+  it("offers the robot scene for the siege epoch", () => {
+    const siege = getEpoch("asediul-sucevei");
+    render(<EpochExperience epoch={siege} />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Asediul din 1476/ })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Detalii" }));
+    expect(screen.getByRole("button", { name: /Pornește scena/ })).toBeTruthy();
+  });
 });
