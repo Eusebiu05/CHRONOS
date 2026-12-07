@@ -50,12 +50,14 @@ singură sursă. Serverul aplicației vorbește cu orice API compatibil OpenAI
 
 ```bash
 # llama.cpp (recomandat, fără instalare)
-llama-server.exe -m qwen2.5-3b-q4.gguf --port 8080 -c 4096 --threads 8
+llama-server.exe -m qwen2.5-3b-q4.gguf --port 8080 -c 4096 --threads 11
 
 # sau Ollama
 ollama serve
 ollama pull qwen2.5:7b
 ```
+
+Pe un laptop cu 12 fire CPU, răspunsurile vin în 4-8 secunde.
 
 Variabile opționale: `LLM_BASE_URL` (implicit `http://127.0.0.1:8080/v1`),
 `LLM_MODEL` (implicit `qwen2.5-3b-instruct-q4_k_m`). Pentru Ollama:
