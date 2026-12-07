@@ -17,18 +17,19 @@ const monasteryIcon = (active: boolean) =>
           <path d="M3 21h18"/>
         </svg>
       </span>`,
-    iconSize: [34, 42],
-    iconAnchor: [17, 40],
-    tooltipAnchor: [18, -18],
+    iconSize: [44, 50],
+    iconAnchor: [22, 48],
+    tooltipAnchor: [22, -20],
   });
 
 type LeafletMapProps = {
   puncte: Poi[];
   selectedId: string | null;
   onSelect(id: string): void;
+  onTileError(): void;
 };
 
-export function LeafletMap({ puncte, selectedId, onSelect }: LeafletMapProps) {
+export function LeafletMap({ puncte, selectedId, onSelect, onTileError }: LeafletMapProps) {
   const view = useMemo(() => {
     if (puncte.length === 0) return { center: [47.68, 25.9] as [number, number], zoom: 8 };
     const lats = puncte.map((poi) => poi.lat);
@@ -47,9 +48,11 @@ export function LeafletMap({ puncte, selectedId, onSelect }: LeafletMapProps) {
       <TileLayer
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
         attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a>'
+        eventHandlers={{ tileerror: onTileError }}
       />
       <TileLayer
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+        eventHandlers={{ tileerror: onTileError }}
       />
       {puncte.map((poi) => (
         <Marker

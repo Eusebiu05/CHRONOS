@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Epoch, Poi } from "@/lib/content";
 import { MAX_YEAR, MIN_YEAR, poisUpToYear } from "@/lib/map";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 
 const LeafletMap = dynamic(
   () => import("./LeafletMap").then((mod) => mod.LeafletMap),
@@ -28,11 +29,28 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
 
   const [year, setYear] = useState(maxYear);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const online = useOnlineStatus();
+  const [tileUnavailable, setTileUnavailable] = useState(false);
+
+  useEffect(() => {
+    const retryMap = () => setTileUnavailable(false);
+    window.addEventListener("online", retryMap);
+    return () => window.removeEventListener("online", retryMap);
+  }, []);
 
   const visible = useMemo(
     () => poisUpToYear(epoch.puncte, year),
     [epoch.puncte, year],
   );
+  const mapBounds = useMemo(() => {
+    if (!visible.length) return { minLat: 0, maxLat: 0, minLon: 0, maxLon: 0 };
+    return {
+      minLat: Math.min(...visible.map((poi) => poi.lat)),
+      maxLat: Math.max(...visible.map((poi) => poi.lat)),
+      minLon: Math.min(...visible.map((poi) => poi.lon)),
+      maxLon: Math.max(...visible.map((poi) => poi.lon)),
+    };
+  }, [visible]);
 
   const selected: Poi | null =
     visible.find((poi) => poi.id === selectedId) ?? null;
@@ -47,11 +65,31 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
       aria-label="Hartă"
       className="relative h-full min-h-0 overflow-hidden"
     >
-      <LeafletMap
-        puncte={visible}
-        selectedId={selected?.id ?? null}
-        onSelect={setSelectedId}
-      />
+      {online && !tileUnavailable ? (
+        <LeafletMap puncte={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} onTileError={() => setTileUnavailable(true)} />
+      ) : (
+        <div className="offline-map" aria-label="Hartă schematică offline cu reperele Bucovinei">
+          <div className="offline-map__grid" />
+          <p className="offline-map__note">Hartă schematică · fundalul cartografic nu este disponibil offline</p>
+          {visible.map((poi) => {
+            const top = mapBounds.maxLat === mapBounds.minLat ? 50 : 14 + (mapBounds.maxLat - poi.lat) / (mapBounds.maxLat - mapBounds.minLat) * 72;
+            const left = mapBounds.maxLon === mapBounds.minLon ? 50 : 10 + (poi.lon - mapBounds.minLon) / (mapBounds.maxLon - mapBounds.minLon) * 78;
+            return (
+              <button
+                key={poi.id}
+                type="button"
+                className={`offline-map__pin${selectedId === poi.id ? " is-active" : ""}`}
+                style={{ top: `${top}%`, left: `${left}%` }}
+                aria-label={`${poi.titlu}, ${poi.an}`}
+                aria-pressed={selectedId === poi.id}
+                onClick={() => setSelectedId(poi.id)}
+              >
+                <span aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="absolute inset-x-0 top-0 z-[500] flex items-center gap-3 border-b border-plaster/10 bg-ink/85 px-5 py-2.5 backdrop-blur-sm">
         <label
