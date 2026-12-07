@@ -83,7 +83,7 @@ export default function Home() {
         </aside>
       </main>
 
-      <nav className="grid shrink-0 grid-cols-3 border-t border-ochre/20 md:hidden">
+      <nav className="grid shrink-0 grid-cols-3 border-t border-ochre/20 pb-[env(safe-area-inset-bottom)] md:hidden">
         {(["scena", "chat", "robot"] as const).map((item) => (
           <button
             key={item}

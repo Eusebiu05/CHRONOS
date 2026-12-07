@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CHRONOS Web
 
-## Getting Started
+Interfața companionului CHRONOS: scenă despre patrimoniul din Bucovina medievală,
+conversație vocală/text și control pentru robot. Etapa actuală e doar interfața;
+robotul e simulat, iar contractul de comenzi e în `../chronos-robot/protocol.json`.
 
-First, run the development server:
+## Rulare
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deschide `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Teste și verificări
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run test    # vitest
+npm run lint    # eslint
+npm run build   # build de producție
+```
 
-## Learn More
+## Demo cu telefonul ca microfon
 
-To learn more about Next.js, take a look at the following resources:
+Microfonul merge doar pe `localhost` sau pe HTTPS. Pe un IP de rețea în HTTP,
+Chrome blochează microfonul, deci pentru demo:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+npm run start -- -H 0.0.0.0
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+și fie folosești microfonul laptopului, fie expui aplicația prin HTTPS
+(tunel securizat) ca telefonul să poată trimite voce.
 
-## Deploy on Vercel
+## Ce e simulat
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/lib/robot/mock.ts` — clientul robot: loghează comenzile și emite telemetrie
+  falsă la 2 secunde. Înlocuiește-l cu un client WebSocket fără să schimbi UI-ul.
+- `src/lib/answer.ts` — răspunsuri din faptele capitolului activ, cu aceeași
+  semnătură pe care o va avea apelul către LLM.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Conținut
+
+`src/content/epochs/bucovina-medievala.json`. Capitolele au `needsReview: true`
+până când textele sunt verificate pe surse.
