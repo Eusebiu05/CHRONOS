@@ -22,6 +22,12 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [scene, setScene] = useState<Scene | null>(null);
   const [liveImage, setLiveImage] = useState<SectionImage | null>(null);
   const [reveal, setReveal] = useState(1);
+  const [storyLog, setStoryLog] = useState<{ titlu: string; text: string }[]>(
+    () => {
+      const first = epoch.capitole[0]?.sectiuni[0];
+      return first ? [{ titlu: first.titlu, text: first.text }] : [];
+    },
+  );
   const revealTimer = useRef(0);
   const [announcement, setAnnouncement] = useState<{
     text: string;
@@ -125,7 +131,9 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       if (revealTimer.current) window.clearInterval(revealTimer.current);
       setReveal(start);
       revealTimer.current = window.setInterval(() => {
-        setReveal(start + Math.min(1, speech.progressRef.current) * span);
+        // mic avans: vocea e putin inaintea textului, ca sa nu ramana in urma
+        const progress = Math.min(1, speech.progressRef.current * 1.08);
+        setReveal(start + progress * span);
       }, 120);
     },
     [speech],
@@ -150,6 +158,12 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         beatRef.current = i;
         if (robotOnline) robot.send("beat", { index: i });
         setScene(null);
+        // fiecare fragment ramane in chat, nu se sterge cand incepe urmatorul
+        setStoryLog((prev) =>
+          prev.some((item) => item.titlu === current.titlu)
+            ? prev
+            : [...prev, { titlu: current.titlu, text: current.text }],
+        );
         const imagini = current.imagini ?? [];
         // doua imagini: prima jumatate de paragraf, apoi a doua
         const parts: [string, string] =
@@ -221,6 +235,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setScene(null);
     setLiveImage(null);
     setReveal(1);
+    setStoryLog([]);
     setView("story");
     void playFrom(0);
   }
@@ -327,7 +342,8 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               onScene={setScene}
               announcement={announcement}
               onSurprise={startStory}
-              story={{ titlu: section.titlu, text: section.text, reveal }}
+              stories={storyLog}
+              reveal={reveal}
               className="min-h-0 flex-1"
             />
           </div>

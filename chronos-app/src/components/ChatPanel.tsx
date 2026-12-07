@@ -44,8 +44,10 @@ type ChatPanelProps = {
   onScene?: (scene: Scene | null) => void;
   /** Butonul de deasupra casetei de scris. */
   onSurprise?: () => void;
-  /** Fragmentul care se aude acum, scris in capul conversatiei. */
-  story?: { titlu: string; text: string; reveal?: number };
+  /** Fragmentele rostite pana acum, in ordinea povestii. */
+  stories?: { titlu: string; text: string }[];
+  /** Cat din ultimul fragment s-a rostit (0..1). */
+  reveal?: number;
 };
 
 export function ChatPanel({
@@ -59,7 +61,8 @@ export function ChatPanel({
   pois = [],
   onScene,
   onSurprise,
-  story,
+  stories = [],
+  reveal = 1,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -171,7 +174,7 @@ export function ChatPanel({
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages]);
+  }, [messages, stories.length]);
 
   return (
     <section
@@ -182,14 +185,19 @@ export function ChatPanel({
         ref={listRef}
         className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
-        {story ? (
-          <div className="border-l-2 border-ochre/40 py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/60">
+        {stories.map((item, index) => (
+          <div
+            key={`story-${item.titlu}`}
+            className="border-l-2 border-ochre/40 py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/60"
+          >
             <span className="mb-1 block text-xs uppercase tracking-[0.12em] text-plaster/35">
-              Povestea · {story.titlu}
+              Povestea · {item.titlu}
             </span>
-            {storyText(story)}
+            {index === stories.length - 1
+              ? storyText({ text: item.text, reveal })
+              : item.text}
           </div>
-        ) : null}
+        ))}
         {messages.map((message, index) => (
           <div
             key={`${message.role}-${index}`}
