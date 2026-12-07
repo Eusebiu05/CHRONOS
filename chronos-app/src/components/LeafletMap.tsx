@@ -65,7 +65,6 @@ export function LeafletMap({ puncte, selectedId, onSelect }: LeafletMapProps) {
       zoom={9}
       scrollWheelZoom
       className="h-full w-full"
-      attributionControl={false}
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
