@@ -17,7 +17,8 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
   const chapters = useMemo(() => getChapters(epoch), [epoch]);
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [panel, setPanel] = useState<"none" | "info" | "chat">("none");
+  const [sectionIndex, setSectionIndex] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
   const [arOpen, setArOpen] = useState(false);
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
@@ -26,6 +27,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
 
   const chapter = chapters.find((item) => item.id === chapterId) ?? chapters[0];
   const focus = epoch.puncte.find((poi) => poi.id === focusId) ?? null;
+  const section = chapter.sectiuni[sectionIndex] ?? chapter.sectiuni[0];
 
   const { supported, listening, speaking, error, start, stop, speak } = useSpeech({
     onTranscript: (text) => setTranscript((prev) => ({ text, seq: (prev?.seq ?? 0) + 1 })),
@@ -42,6 +44,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     (id: string) => {
       setChapterId(id);
       setFocusId(null);
+      setSectionIndex(0);
       const item = chapters.find((chapterItem) => chapterItem.id === id);
       const opening = item?.replici[0];
       if (opening) {
@@ -62,7 +65,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
 
   const ask = useCallback((question: string) => {
     setTranscript((prev) => ({ text: question, seq: (prev?.seq ?? 0) + 1 }));
-    setChatOpen(true);
+    setPanel("chat");
   }, []);
 
   const randomMoment = useCallback(() => {
@@ -82,23 +85,46 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     <div className="relative h-dvh w-full overflow-hidden bg-ink">
       <Scene chapter={chapter} speaking={speaking} focus={focus} />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-3 sm:px-8">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
         <Link
           href="/"
           className="font-display text-base tracking-[0.4em] text-plaster/90 transition-colors hover:text-plaster"
         >
           CHRONOS
         </Link>
-        <p className="hidden text-[11px] tracking-[0.16em] text-plaster/45 sm:block">
-          {epoch.titlu} · {epoch.perioada}
-        </p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={randomMoment}
-            className="min-h-10 rounded-full border border-plaster/15 px-4 text-xs text-plaster/70 transition-colors hover:border-ochre/60 hover:text-plaster"
+            className="min-h-10 rounded-full bg-ochre px-4 text-xs font-medium text-ink transition-colors hover:bg-ochre/85"
           >
             Aleatoriu
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanel(panel === "info" ? "none" : "info")}
+            aria-expanded={panel === "info"}
+            className={cn(
+              "min-h-10 rounded-full border px-4 text-xs transition-colors",
+              panel === "info"
+                ? "border-ochre/70 text-ochre"
+                : "border-plaster/15 text-plaster/70 hover:border-ochre/60 hover:text-plaster",
+            )}
+          >
+            Detalii
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanel(panel === "chat" ? "none" : "chat")}
+            aria-expanded={panel === "chat"}
+            className={cn(
+              "min-h-10 rounded-full border px-4 text-xs transition-colors",
+              panel === "chat"
+                ? "border-ochre/70 text-ochre"
+                : "border-plaster/15 text-plaster/70 hover:border-ochre/60 hover:text-plaster",
+            )}
+          >
+            Chat
           </button>
           <button
             type="button"
@@ -114,19 +140,6 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
           >
             AR
           </button>
-          <button
-            type="button"
-            onClick={() => setChatOpen((value) => !value)}
-            aria-expanded={chatOpen}
-            className={cn(
-              "min-h-10 rounded-full border px-4 text-xs transition-colors",
-              chatOpen
-                ? "border-ochre/70 text-ochre"
-                : "border-plaster/15 text-plaster/70 hover:border-ochre/60 hover:text-plaster",
-            )}
-          >
-            Chat
-          </button>
           <Link
             href="/robot"
             className="min-h-10 rounded-full border border-plaster/15 px-4 text-xs leading-10 text-plaster/45 transition-colors hover:text-plaster/80"
@@ -134,6 +147,9 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
             Robot
           </Link>
         </div>
+        <p className="ml-auto hidden text-[11px] tracking-[0.16em] text-plaster/45 lg:block">
+          {epoch.titlu} · {epoch.perioada}
+        </p>
       </header>
 
       <div className="absolute bottom-5 right-4 z-20 flex max-w-[44%] flex-wrap justify-end gap-1.5 sm:right-8">
@@ -208,13 +224,13 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
       <aside
         className={cn(
           "fixed z-50 flex flex-col border-plaster/10 bg-ink/97 backdrop-blur-md transition-transform duration-300",
-          "inset-x-0 bottom-0 h-[58dvh] border-t",
+          "inset-x-0 bottom-0 h-[62dvh] border-t",
           "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[420px] sm:border-t-0 sm:border-l",
-          chatOpen
-            ? "translate-y-0 sm:translate-x-0"
-            : "translate-y-full sm:translate-y-0 sm:translate-x-full",
+          panel === "none"
+            ? "translate-y-full sm:translate-y-0 sm:translate-x-full"
+            : "translate-y-0 sm:translate-x-0",
         )}
-        aria-label="Conversație"
+        aria-label={panel === "chat" ? "Conversație" : "Detalii"}
       >
         <div className="flex items-center justify-between border-b border-plaster/10 px-4 py-2">
           <button
@@ -225,28 +241,104 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
             Capitole
           </button>
           <p className="font-display text-[11px] tracking-[0.2em] text-plaster/50">
-            {chapter.personaj.nume}
+            {panel === "chat" ? chapter.personaj.nume : "detaliu"}
           </p>
           <button
             type="button"
-            onClick={() => setChatOpen(false)}
+            onClick={() => setPanel("none")}
             className="min-h-9 text-xs text-plaster/45 transition-colors hover:text-plaster"
           >
             Închide
           </button>
         </div>
-        <ChatPanel
-          key={chapter.id}
-          chapter={chapter}
-          onSpeak={speakIfOn}
-          transcript={transcript}
-          onAnswer={handleAnswer}
-          announcement={announcement}
-          stt={{ supported: supported.stt, listening, error, start, stop }}
-          voiceOn={voiceOn}
-          onToggleVoice={() => setVoiceOn((value) => !value)}
-          className="min-h-0 flex-1"
-        />
+
+        {panel === "info" ? (
+          <div className="thin-scroll flex min-h-0 flex-1 flex-col">
+            <div className="flex flex-wrap gap-1.5 border-b border-plaster/10 px-4 py-2.5">
+              {chapter.sectiuni.map((item, index) => (
+                <button
+                  key={item.titlu}
+                  type="button"
+                  onClick={() => setSectionIndex(index)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-[11px] transition-colors",
+                    index === sectionIndex
+                      ? "border-ochre/70 text-plaster"
+                      : "border-plaster/12 text-plaster/50 hover:text-plaster",
+                  )}
+                >
+                  {item.titlu}
+                </button>
+              ))}
+            </div>
+
+            <div className="thin-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <p className="font-display text-2xl font-light leading-tight text-plaster">
+                {section.titlu}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-plaster/75">{section.text}</p>
+
+              <div className="mt-5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSectionIndex(Math.max(0, sectionIndex - 1))}
+                  disabled={sectionIndex === 0}
+                  className="min-h-10 flex-1 rounded-sm border border-plaster/15 text-xs text-plaster/60 transition-colors hover:border-ochre/60 hover:text-plaster disabled:opacity-30"
+                >
+                  Înapoi
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSectionIndex(Math.min(chapter.sectiuni.length - 1, sectionIndex + 1))
+                  }
+                  disabled={sectionIndex === chapter.sectiuni.length - 1}
+                  className="min-h-10 flex-1 rounded-sm border border-plaster/15 text-xs text-plaster/60 transition-colors hover:border-ochre/60 hover:text-plaster disabled:opacity-30"
+                >
+                  Următor
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => ask(`Spune-mi despre ${section.titlu}.`)}
+                className="mt-2 min-h-11 w-full rounded-sm bg-ochre text-sm font-medium text-ink transition-colors hover:bg-ochre/85"
+              >
+                Întreabă despre {section.titlu}
+              </button>
+
+              <p className="mt-5 text-[10px] leading-relaxed text-plaster/30">
+                Surse:{" "}
+                {chapter.surse.map((source, index) => (
+                  <span key={source.url}>
+                    {index > 0 ? " · " : null}
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-ochre/20 underline-offset-2 hover:text-plaster/60"
+                    >
+                      {source.titlu}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <ChatPanel
+            key={chapter.id}
+            chapter={chapter}
+            onSpeak={speakIfOn}
+            transcript={transcript}
+            onAnswer={handleAnswer}
+            announcement={announcement}
+            stt={{ supported: supported.stt, listening, error, start, stop }}
+            voiceOn={voiceOn}
+            onToggleVoice={() => setVoiceOn((value) => !value)}
+            className="min-h-0 flex-1"
+          />
+        )}
       </aside>
     </div>
   );
