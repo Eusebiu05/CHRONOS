@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { getChapters, getEpoch } from "@/lib/content";
 import { findMentionedPoi } from "@/lib/map";
 import { createMockRobot } from "@/lib/robot/mock";
+import { createWebSocketRobot } from "@/lib/robot/ws";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
 type Tab = "scena" | "harta" | "chat" | "robot";
@@ -34,7 +35,10 @@ export default function Home() {
   const focus = epoch.puncte.find((poi) => poi.id === focusId) ?? null;
   const onMap = tab === "harta";
 
-  const robot = useMemo(() => createMockRobot(), []);
+  const robot = useMemo(() => {
+    const url = process.env.NEXT_PUBLIC_ROBOT_WS;
+    return url ? createWebSocketRobot(url) : createMockRobot();
+  }, []);
   const { supported, listening, speaking, error, start, stop, speak } = useSpeech({
     onTranscript: (text) => setTranscript((prev) => ({ text, seq: (prev?.seq ?? 0) + 1 })),
   });

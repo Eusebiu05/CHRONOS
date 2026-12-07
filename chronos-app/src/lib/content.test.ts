@@ -22,6 +22,16 @@ describe("content", () => {
     }
   });
 
+  it("gives every chapter verifiable sources", () => {
+    for (const chapter of getChapters(getEpoch("bucovina-medievala"))) {
+      expect(chapter.surse.length).toBeGreaterThan(0);
+      for (const source of chapter.surse) {
+        expect(source.url).toMatch(/^https:\/\//);
+        expect(source.titlu.length).toBeGreaterThan(3);
+      }
+    }
+  });
+
   it("points every map marker at an existing section and image", () => {
     const epoch = getEpoch("bucovina-medievala");
     expect(epoch.puncte.length).toBeGreaterThanOrEqual(6);

@@ -105,7 +105,21 @@
           "text": "Cele patru mănăstiri pictate — Voroneț, Humor, Moldovița și Sucevița — au fost înscrise în patrimoniul mondial UNESCO în 1993."
         }
       ],
-      "needsReview": true
+      "needsReview": true,
+      "surse": [
+        {
+          "titlu": "UNESCO — Churches of Moldavia",
+          "url": "https://whc.unesco.org/en/list/598/"
+        },
+        {
+          "titlu": "Wikipedia — Mănăstirea Voroneț",
+          "url": "https://ro.wikipedia.org/wiki/Mănăstirea_Voroneț"
+        },
+        {
+          "titlu": "Wikipedia — Mănăstirile pictate din nordul Moldovei",
+          "url": "https://ro.wikipedia.org/wiki/Mănăstirile_pictate_din_nordul_Moldovei"
+        }
+      ]
     },
     {
       "id": "curtea-lui-stefan",
@@ -140,7 +154,21 @@
           "text": "În timpul domniei lui Ștefan cel Mare au fost întărite cetăți precum Suceava, Chilia și Cetatea Albă. Zidurile groase și turnurile de apărare se văd și astăzi."
         }
       ],
-      "needsReview": true
+      "needsReview": true,
+      "surse": [
+        {
+          "titlu": "Wikipedia — Ștefan cel Mare",
+          "url": "https://ro.wikipedia.org/wiki/Ștefan_cel_Mare"
+        },
+        {
+          "titlu": "Wikipedia — Mănăstirea Putna",
+          "url": "https://ro.wikipedia.org/wiki/Mănăstirea_Putna"
+        },
+        {
+          "titlu": "Wikipedia — Cetatea de Scaun a Sucevei",
+          "url": "https://ro.wikipedia.org/wiki/Cetatea_de_Scaun_a_Sucevei"
+        }
+      ]
     }
   ]
 }

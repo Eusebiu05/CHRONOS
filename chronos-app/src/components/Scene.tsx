@@ -73,6 +73,23 @@ export function Scene({ chapter, speaking, focus }: SceneProps) {
             <span className="text-xs text-plaster/50">material neconfirmat pe surse</span>
           ) : null}
         </div>
+
+        <p className="mt-3 text-xs leading-relaxed text-plaster/40">
+          Surse:{" "}
+          {chapter.surse.map((source, index) => (
+            <span key={source.url}>
+              {index > 0 ? " · " : null}
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-ochre/40 underline-offset-2 hover:text-plaster/70"
+              >
+                {source.titlu}
+              </a>
+            </span>
+          ))}
+        </p>
       </div>
     </section>
   );

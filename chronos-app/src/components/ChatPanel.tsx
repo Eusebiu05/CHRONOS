@@ -36,9 +36,19 @@ export function ChatPanel({
   onAnswer,
   className,
 }: ChatPanelProps) {
-  const [messages, setMessages] = useState<Message[]>(() =>
-    chapter.replici[0] ? [{ role: "bot", text: chapter.replici[0] }] : [],
-  );
+  const storageKey = `chronos:chat:${chapter.id}`;
+  const [messages, setMessages] = useState<Message[]>(() => {
+    const opening = chapter.replici[0] ? [{ role: "bot" as const, text: chapter.replici[0] }] : [];
+    if (typeof window === "undefined") return opening;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as Message[];
+    } catch {
+      // ignore a broken stored conversation
+    }
+    return opening;
+  });
   const [input, setInput] = useState("");
   const sentSeq = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -62,6 +72,14 @@ export function ChatPanel({
     sentSeq.current = transcript.seq;
     void send(transcript.text);
   }, [transcript, send]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(messages));
+    } catch {
+      // storage can be full or blocked; the conversation still works in memory
+    }
+  }, [messages, storageKey]);
 
   useEffect(() => {
     const list = listRef.current;

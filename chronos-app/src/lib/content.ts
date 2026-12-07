@@ -1,6 +1,7 @@
 import bucovina from "../content/epochs/bucovina-medievala.json";
 
 export type Section = { titlu: string; text: string };
+export type Source = { titlu: string; url: string };
 
 export type Poi = {
   id: string;
@@ -21,6 +22,7 @@ export type Chapter = {
   personaj: { nume: string; rol: string; descriere: string };
   replici: string[];
   sectiuni: Section[];
+  surse: Source[];
   documentatie: string;
   needsReview: boolean;
 };

@@ -39,4 +39,18 @@ describe("ChatPanel", () => {
 
     expect(onToggleVoice).toHaveBeenCalled();
   });
+
+  it("keeps the conversation for the chapter", async () => {
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    render(<ChatPanel chapter={chapter} onSpeak={() => {}} stt={stt} transcript={null} />);
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ce este Voronețul?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Trimite" }));
+
+    await waitFor(() =>
+      expect(localStorage.getItem(`chronos:chat:${chapter.id}`)).toContain("Ce este Voronețul?"),
+    );
+    vi.unstubAllGlobals();
+  });
 });
