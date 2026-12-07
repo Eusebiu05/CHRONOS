@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Detecteaza placa Arduino",
+      "type": "shell",
+      "command": "arduino-cli board list",
+      "problemMatcher": []
+    },
+    {
+      "label": "Compileaza Tank PS2 pentru UNO",
+      "type": "shell",
+      "command": "arduino-cli compile --fqbn arduino:avr:uno --libraries \"${workspaceFolder}/libraries\" \"${workspaceFolder}/TankPS2\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "Incarca Tank PS2 pe UNO",
+      "type": "shell",
+      "command": "arduino-cli upload --fqbn arduino:avr:uno --port \"${input:serialPort}\" \"${workspaceFolder}/TankPS2\"",
+      "dependsOn": "Compileaza Tank PS2 pentru UNO",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "Monitor serial 115200",
+      "type": "shell",
+      "command": "arduino-cli monitor --port \"${input:serialPort}\" --config baudrate=115200",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "serialPort",
+      "type": "promptString",
+      "description": "Portul serial detectat, de exemplu /dev/cu.usbmodem..."
+    }
+  ]
+}
