@@ -18,6 +18,16 @@ export function createWebSocketRobot(url: string): RobotClient {
   const listeners = new Set<(event: RobotEvent) => void>();
 
   const connect = () => {
+    if (socket) {
+      const previous = socket;
+      socket = null;
+      previous.onclose = null;
+      try {
+        previous.close();
+      } catch {
+        // already closed
+      }
+    }
     socket = new WebSocket(url);
     socket.onclose = () => {
       socket = null;

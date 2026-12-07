@@ -7,8 +7,8 @@ import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
 import { getPoiForSection, type Epoch } from "@/lib/content";
+import { createBridgeRobot } from "@/lib/robot/bridge";
 import { createMockRobot } from "@/lib/robot/mock";
-import { createWebSocketRobot } from "@/lib/robot/ws";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
 export function EpochExperience({ epoch }: { epoch: Epoch }) {
@@ -23,7 +23,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   } | null>(null);
   const robot = useMemo(() => {
     const url = process.env.NEXT_PUBLIC_ROBOT_WS;
-    return url ? createWebSocketRobot(url) : createMockRobot();
+    return url ? createBridgeRobot() : createMockRobot();
   }, []);
   const robotOnline = Boolean(process.env.NEXT_PUBLIC_ROBOT_WS);
   const chapter =
@@ -37,24 +37,39 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     },
   });
   const { speak } = speech;
+  const sayThroughRobot = useCallback(async (text: string) => {
+    try {
+      await fetch("/api/robot/say", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+    } catch {
+      // fara voce daca puntea seriala nu raspunde; textul ramane pe ecran
+    }
+  }, []);
+
   const onSpeak = useCallback(
     (text: string) => {
+      if (robotOnline) {
+        void sayThroughRobot(text);
+        return;
+      }
       if (voiceOn) speak(text);
     },
-    [voiceOn, speak],
+    [robotOnline, sayThroughRobot, voiceOn, speak],
   );
 
   const playSection = useCallback(() => {
     if (robotOnline) {
-      const cap = epoch.capitole.indexOf(chapter);
-      robot.send("speak", { id: `${epoch.id}/${cap}/${sectionIndex}` });
+      void sayThroughRobot(section.text);
       (section.actiuni ?? []).forEach((action, index) => {
         setTimeout(() => robot.send(action.name, action.args), 1500 + index * 900);
       });
       return;
     }
     speech.speak(section.text);
-  }, [chapter, epoch, robot, robotOnline, section, sectionIndex, speech]);
+  }, [robot, robotOnline, sayThroughRobot, section, speech]);
   function chooseChapter(id: string, index = 0) {
     speech.cancel();
     speech.stop();

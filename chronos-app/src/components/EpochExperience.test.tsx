@@ -10,18 +10,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEpoch } from "@/lib/content";
 import { EpochExperience } from "./EpochExperience";
 
-const { sent, client } = vi.hoisted(() => {
-  const sent: { name: string; args: Record<string, unknown> }[] = [];
-  return {
-    sent,
-    client: {
-      lastCommand: null as unknown,
-      send: (name: string, args: Record<string, unknown> = {}) => {
-        sent.push({ name, args });
-      },
-      onEvent: () => () => {},
-    },
+const { client } = vi.hoisted(() => {
+  const client = {
+    lastCommand: null as unknown,
+    send: () => {},
+    onEvent: () => () => {},
   };
+  return { client };
 });
 
 vi.mock("@/lib/robot/mock", () => ({
@@ -29,8 +24,8 @@ vi.mock("@/lib/robot/mock", () => ({
   createMockRobot: () => client,
 }));
 
-vi.mock("@/lib/robot/ws", () => ({
-  createWebSocketRobot: () => client,
+vi.mock("@/lib/robot/bridge", () => ({
+  createBridgeRobot: () => client,
 }));
 
 vi.mock("./LeafletMap", () => ({
@@ -115,19 +110,26 @@ describe("EpochExperience", () => {
         constructor(public text: string) {}
       },
     );
-    sent.length = 0;
-    vi.stubEnv("NEXT_PUBLIC_ROBOT_WS", "ws://test-robot");
+    const fetchMock = vi.fn().mockResolvedValue({
+      json: async () => ({ sent: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_ROBOT_WS", "bridge");
 
     render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);
     speak.mockClear();
     fireEvent.click(screen.getByRole("button", { name: /Ascultă povestea/ }));
 
     await vi.waitFor(() =>
-      expect(sent).toContainEqual({
-        name: "speak",
-        args: { id: "asediul-sucevei/0/0" },
-      }),
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/robot/say",
+        expect.objectContaining({ method: "POST" }),
+      ),
     );
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0][1] as { body: string }).body,
+    ) as { text: string };
+    expect(body.text).toBe(getEpoch("asediul-sucevei").capitole[0].sectiuni[0].text);
     expect(speak).not.toHaveBeenCalled();
   });
 });
