@@ -72,12 +72,32 @@
         {
           "titlu": "Vestea de la Valea Albă",
           "text": "În iulie 1476, oastea lui Mehmed al II-lea a intrat în Moldova. La Valea Albă, Ștefan a fost învins și și-a retras oamenii în ordine. Solii au plecat călare spre cetăți, iar satelor li s-a cerut să-și ascundă grânele.",
-          "imagineAn": 1476
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/valea-alba-lupta-1.jpg",
+              "titlu": "Valea Albă"
+            },
+            {
+              "src": "/media/flow/valea-alba-retragere-1.jpg",
+              "titlu": "Valea Albă"
+            }
+          ]
         },
         {
           "titlu": "Zidurile cetății",
           "text": "Cetatea de la Suceava stătea pe un pisc de deal, cu ziduri groase și turnuri de colț. Podul se putea ridica, iar înăuntru erau fântâni și hambare. Zidarii ridicaseră metereze noi, ca să poată trage de sus.",
-          "imagineAn": 1476
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/ziduri-metereze-1.jpg",
+              "titlu": "Cetatea Sucevei"
+            },
+            {
+              "src": "/media/flow/ziduri-curte-1.jpg",
+              "titlu": "Cetatea Sucevei"
+            }
+          ]
         },
         {
           "titlu": "Oastea lor",
