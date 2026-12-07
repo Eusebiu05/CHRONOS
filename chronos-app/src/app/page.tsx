@@ -8,6 +8,7 @@ import { RobotPanel } from "@/components/RobotPanel";
 import { Scene } from "@/components/Scene";
 import { cn } from "@/lib/cn";
 import { getChapters, getEpoch } from "@/lib/content";
+import { findMentionedPoi } from "@/lib/map";
 import { createMockRobot } from "@/lib/robot/mock";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
@@ -27,8 +28,10 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("scena");
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
   const [voiceOn, setVoiceOn] = useState(true);
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   const chapter = chapters.find((item) => item.id === activeId) ?? chapters[0];
+  const focus = epoch.puncte.find((poi) => poi.id === focusId) ?? null;
   const onMap = tab === "harta";
 
   const robot = useMemo(() => createMockRobot(), []);
@@ -39,8 +42,17 @@ export default function Home() {
   const handleSelect = useCallback((id: string) => {
     setActiveId(id);
     setTranscript(null);
+    setFocusId(null);
     setTab("scena");
   }, []);
+
+  const handleAnswer = useCallback(
+    (text: string) => {
+      const poi = findMentionedPoi(text, epoch.puncte);
+      if (poi) setFocusId(poi.id);
+    },
+    [epoch.puncte],
+  );
 
   const handleAsk = useCallback((question: string) => {
     setTranscript((prev) => ({ text: question, seq: (prev?.seq ?? 0) + 1 }));
@@ -91,7 +103,7 @@ export default function Home() {
             {onMap ? (
               <BucovinaMap epoch={epoch} onAsk={handleAsk} />
             ) : (
-              <Scene chapter={chapter} speaking={speaking} />
+              <Scene chapter={chapter} speaking={speaking} focus={focus} />
             )}
           </div>
           {!onMap ? (
@@ -118,6 +130,7 @@ export default function Home() {
               onSpeak={speakIfOn}
               transcript={transcript}
               stt={{ supported: supported.stt, listening, error, start, stop }}
+              onAnswer={handleAnswer}
               voiceOn={voiceOn}
               onToggleVoice={() => setVoiceOn((value) => !value)}
               className={cn("min-h-0 flex-1", tab === "chat" ? "flex" : "hidden md:flex")}

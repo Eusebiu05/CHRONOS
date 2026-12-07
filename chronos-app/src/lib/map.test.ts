@@ -1,22 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { MAX_YEAR, poisUpToYear } from "./map";
+import { getEpoch } from "./content";
+import { findMentionedPoi } from "./map";
 
-const puncte = [
-  { id: "a", an: 1388 },
-  { id: "b", an: 1488 },
-  { id: "c", an: 1585 },
-];
+const epoch = getEpoch("bucovina-medievala");
 
-describe("poisUpToYear", () => {
-  it("keeps only places built by that year", () => {
-    expect(poisUpToYear(puncte, 1490).map((poi) => poi.id)).toEqual(["a", "b"]);
+describe("findMentionedPoi", () => {
+  it("finds the monastery named in the text", () => {
+    const poi = findMentionedPoi("Spune-mi despre Mănăstirea Humor.", epoch.puncte);
+    expect(poi?.id).toBe("humor");
   });
 
-  it("shows everything in the final year", () => {
-    expect(poisUpToYear(puncte, MAX_YEAR)).toHaveLength(3);
+  it("matches without diacritics", () => {
+    const poi = findMentionedPoi("ce stii despre manastirea voronet?", epoch.puncte);
+    expect(poi?.id).toBe("voronet");
   });
 
-  it("shows nothing before the earliest place exists", () => {
-    expect(poisUpToYear(puncte, 1300)).toEqual([]);
+  it("prefers the place named first", () => {
+    const poi = findMentionedPoi("Compară Sucevița cu Cetatea Suceava.", epoch.puncte);
+    expect(poi?.id).toBe("sucevita");
+  });
+
+  it("returns null when no place is named", () => {
+    expect(findMentionedPoi("Ce este o frescă?", epoch.puncte)).toBeNull();
   });
 });

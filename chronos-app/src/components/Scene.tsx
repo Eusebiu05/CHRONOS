@@ -2,16 +2,24 @@
 
 import type { Chapter } from "@/lib/content";
 
-type SceneProps = { chapter: Chapter; speaking: boolean };
+type SceneProps = {
+  chapter: Chapter;
+  speaking: boolean;
+  focus?: { titlu: string; an: number; imagine: string } | null;
+};
 
-export function Scene({ chapter, speaking }: SceneProps) {
+export function Scene({ chapter, speaking, focus }: SceneProps) {
+  const image = focus?.imagine || chapter.media.src;
+  const titlu = focus?.titlu ?? chapter.titlu;
+  const an = focus ? String(focus.an) : chapter.an;
+
   return (
     <section
       className="scene-field relative flex h-full min-h-0 flex-col justify-end overflow-hidden"
-      aria-label={`Scenă: ${chapter.titlu}`}
+      aria-label={`Scenă: ${titlu}`}
     >
-      {chapter.media.src ? (
-        chapter.media.type === "video" ? (
+      {image ? (
+        chapter.media.type === "video" && !focus ? (
           <video
             src={chapter.media.src}
             poster={chapter.media.poster}
@@ -24,14 +32,14 @@ export function Scene({ chapter, speaking }: SceneProps) {
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={chapter.media.src}
-            alt={chapter.titlu}
+            src={image}
+            alt={titlu}
             className="absolute inset-0 h-full w-full object-cover"
           />
         )
       ) : null}
 
-      {chapter.media.src ? (
+      {image ? (
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/10"
@@ -45,9 +53,9 @@ export function Scene({ chapter, speaking }: SceneProps) {
       />
 
       <div className="relative z-10 rise px-6 pb-8 pt-16 sm:px-12 sm:pb-12">
-        <p className="font-display text-sm tracking-[0.2em] text-ochre">{chapter.an}</p>
+        <p className="font-display text-sm tracking-[0.2em] text-ochre">{an}</p>
         <h1 className="mt-3 max-w-[20ch] break-words font-display text-[clamp(2.1rem,4.2vw,3.9rem)] font-light leading-[1.05] text-plaster">
-          {chapter.titlu}
+          {titlu}
         </h1>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ochre/30 pt-4">

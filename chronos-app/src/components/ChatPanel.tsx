@@ -22,6 +22,7 @@ type ChatPanelProps = {
   transcript: { text: string; seq: number } | null;
   voiceOn?: boolean;
   onToggleVoice?: () => void;
+  onAnswer?: (text: string) => void;
   className?: string;
 };
 
@@ -32,6 +33,7 @@ export function ChatPanel({
   transcript,
   voiceOn = true,
   onToggleVoice,
+  onAnswer,
   className,
 }: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -49,9 +51,10 @@ export function ChatPanel({
       setMessages((prev) => [...prev, { role: "user", text }]);
       const reply = await answer(text, chapter);
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
+      onAnswer?.(`${text} ${reply}`);
       onSpeak(reply);
     },
-    [chapter, onSpeak],
+    [chapter, onSpeak, onAnswer],
   );
 
   useEffect(() => {
