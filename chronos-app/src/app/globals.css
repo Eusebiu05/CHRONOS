@@ -569,9 +569,11 @@ button:disabled {
 }
 .story-caption {
   position: absolute;
-  bottom: 36px;
-  left: 32px;
+  bottom: 34px;
   right: 28px;
+  left: auto;
+  text-align: right;
+  max-width: 58%;
 }
 .story-caption h1 {
   font-family: var(--font-spectral), Georgia, serif;
@@ -579,8 +581,78 @@ button:disabled {
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: 300;
-  margin: 14px 0;
+  margin: 14px 0 14px auto;
   max-width: 580px;
+}
+.chronos-stage {
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  width: 250px;
+  height: 250px;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 26px #000000b8);
+  z-index: 2;
+}
+.chronos-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 228px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d7bc87cc;
+  white-space: nowrap;
+}
+.art-caption {
+  position: absolute;
+  top: 46px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 300px;
+}
+.art-caption strong {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d7bc87;
+}
+.art-caption span {
+  font-size: 11px;
+  color: #d5ddd2;
+}
+.chronos-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.chronos-voice {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 2;
+}
+.chronos-card img {
+  display: block;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  filter: saturate(0.85);
+}
+.chronos-card figcaption {
+  padding: 6px 8px;
+  background: #101b16e6;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c9d3c8;
 }
 .story-caption > p:last-child {
   font-size: 11px;
@@ -768,11 +840,42 @@ button:disabled {
 .sources p {
   margin-top: 10px;
 }
+.guide-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 23px 16px;
+}
+.guide-controls .listen-button {
+  margin-top: 0;
+}
+.guide-controls .section-pagination {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  gap: 12px;
+  font-size: 10px;
+  color: #a9b8ad;
+}
+.guide-controls .section-pagination button {
+  padding: 6px 8px;
+  border: 1px solid #ffffff18;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #b8c5bb;
+}
+.guide-controls .section-pagination button:disabled {
+  opacity: 0.35;
+}
+.guide-heading {
+  padding-bottom: 14px;
+}
 .chat-container {
   display: flex;
   flex: 1;
   min-height: 0;
   flex-direction: column;
+  border-top: 1px solid #ffffff12;
 }
 .chat-note {
   padding: 14px 18px;
@@ -780,16 +883,6 @@ button:disabled {
   line-height: 1.7;
   color: #9eafa2;
   background: #d7bc8708;
-}
-.chat-container form {
-  flex-wrap: wrap;
-}
-.chat-container textarea {
-  flex-basis: 100%;
-}
-.chat-container form button {
-  min-height: 36px;
-  font-size: 11px;
 }
 .chat-container form button:last-child {
   margin-left: auto;
@@ -827,7 +920,12 @@ button:disabled {
     display: none;
   }
   .story-caption {
-    left: 22px;
+    right: 20px;
+    max-width: 62%;
+  }
+  .chronos-stage {
+    width: 170px;
+    height: 170px;
   }
   .guide-heading,
   .story-details {

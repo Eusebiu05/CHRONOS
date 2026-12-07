@@ -34,7 +34,7 @@ const getRecognition = (): RecognitionCtor | null => {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 };
 
-type UseSpeechOptions = { onTranscript?: (text: string) => void };
+type UseSpeechOptions = { onTranscript?: (text: string) => void; onEnd?: () => void };
 
 const noSubscribe = () => () => {};
 let cachedSupport: { stt: boolean; tts: boolean } | null = null;
@@ -46,7 +46,7 @@ const getSupport = () =>
 const SERVER_SUPPORT = { stt: false, tts: false };
 const getServerSupport = () => SERVER_SUPPORT;
 
-export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
+export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +57,7 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
   );
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const onTranscriptRef = useRef(onTranscript);
+  const onEndRef = useRef(onEnd);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const speakSeqRef = useRef(0);
@@ -126,6 +127,10 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
   }, [onTranscript]);
 
   useEffect(() => {
+    onEndRef.current = onEnd;
+  }, [onEnd]);
+
+  useEffect(() => {
     return () => {
       recognitionRef.current?.stop();
       stopAudio();
@@ -187,7 +192,10 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
       .find((item) => item.lang.toLowerCase().startsWith("ro"));
     if (voice) utterance.voice = voice;
     utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
+    utterance.onend = () => {
+      setSpeaking(false);
+      onEndRef.current?.();
+    };
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }, []);
@@ -217,6 +225,7 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
           if (seq !== speakSeqRef.current) return;
           setSpeaking(false);
           stopAudio();
+          onEndRef.current?.();
         };
         audio.onerror = () => {
           if (seq !== speakSeqRef.current) return;
@@ -239,6 +248,7 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
     if (typeof window !== "undefined" && "speechSynthesis" in window)
       window.speechSynthesis.cancel();
     setSpeaking(false);
+    onEndRef.current?.();
   }, [stopAudio]);
 
   return {

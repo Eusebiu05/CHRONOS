@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answer } from "@/lib/answer";
-import type { Chapter } from "@/lib/content";
+import type { Chapter, Poi } from "@/lib/content";
+import { findMentionedPoi } from "@/lib/map";
 import { cn } from "@/lib/cn";
 
 type Message = { role: "user" | "bot"; text: string };
@@ -25,6 +26,9 @@ type ChatPanelProps = {
   onAnswer?: (text: string) => void;
   announcement?: { text: string; seq: number } | null;
   className?: string;
+  /** Locurile din baza de date; locul amintit ajunge in scena din stanga. */
+  pois?: Poi[];
+  onPoi?: (poi: Poi | null) => void;
 };
 
 export function ChatPanel({
@@ -32,11 +36,11 @@ export function ChatPanel({
   onSpeak,
   stt,
   transcript,
-  voiceOn = true,
-  onToggleVoice,
   onAnswer,
   announcement,
   className,
+  pois = [],
+  onPoi,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -94,8 +98,9 @@ export function ChatPanel({
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
       onAnswer?.(text);
       onSpeak(reply);
+      onPoi?.(findMentionedPoi(`${text} ${reply}`, pois));
     },
-    [chapter, onSpeak, onAnswer],
+    [chapter, onSpeak, onAnswer, onPoi, pois],
   );
 
   useEffect(() => {
@@ -135,7 +140,7 @@ export function ChatPanel({
         className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
         {messages.map((message, index) => (
-          <p
+          <div
             key={`${message.role}-${index}`}
             className={cn(
               "max-w-[92%] border-l-2 py-1 pl-3 text-[0.95rem] leading-relaxed",
@@ -148,7 +153,7 @@ export function ChatPanel({
               {message.role === "user" ? "Tu" : chapter.personaj.nume}
             </span>
             {message.text}
-          </p>
+          </div>
         ))}
         {pending && (
           <p role="status" className="px-3 text-xs text-ochre">
@@ -158,7 +163,7 @@ export function ChatPanel({
       </div>
 
       <div className="thin-scroll flex flex-wrap gap-1.5 border-t border-plaster/10 px-4 py-2.5">
-        {chapter.sectiuni.map((section) => (
+        {chapter.sectiuni.slice(0, 3).map((section) => (
           <button
             key={section.titlu}
             type="button"
@@ -197,7 +202,7 @@ export function ChatPanel({
               void send(input);
             }
           }}
-          rows={2}
+          rows={1}
           placeholder={`Întreabă despre ${chapter.titlu.toLowerCase()}…`}
           className="thin-scroll max-h-28 min-h-11 flex-1 resize-none rounded-sm border border-ochre/25 bg-plaster/5 px-3 py-2 text-sm text-plaster placeholder:text-plaster/35 focus:border-ochre focus:outline-none"
         />
@@ -210,36 +215,46 @@ export function ChatPanel({
               stt.listening ? "Oprește microfonul" : "Pornește microfonul"
             }
             className={cn(
-              "min-h-11 min-w-11 rounded-sm border px-3 text-sm transition-colors",
+              "grid min-h-11 min-w-11 place-items-center rounded-sm border transition-colors",
               stt.listening
                 ? "border-ochre bg-ochre/20 text-plaster"
                 : "border-ochre/30 text-plaster/70 hover:border-ochre hover:text-plaster",
             )}
           >
-            {stt.listening ? "ascult…" : "vorbește"}
-          </button>
-        ) : null}
-        {onToggleVoice ? (
-          <button
-            type="button"
-            onClick={onToggleVoice}
-            aria-label={voiceOn ? "Oprește vocea" : "Pornește vocea"}
-            className={cn(
-              "min-h-11 rounded-sm border px-3 text-sm transition-colors",
-              voiceOn
-                ? "border-ochre/40 text-plaster/80"
-                : "border-oxblood/50 text-plaster/45",
-            )}
-          >
-            {voiceOn ? "voce" : "mut"}
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+            </svg>
           </button>
         ) : null}
         <button
           type="submit"
           disabled={pending || !input.trim()}
-          className="min-h-11 rounded-sm bg-ochre px-4 text-sm font-medium text-ink transition-colors hover:bg-ochre/85"
+          aria-label="Trimite"
+          className="grid min-h-11 min-w-11 place-items-center rounded-sm bg-ochre text-ink transition-colors hover:bg-ochre/85 disabled:opacity-40"
         >
-          Trimite
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
         </button>
       </form>
     </section>

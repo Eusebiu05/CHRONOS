@@ -2,12 +2,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
 import { ChronosMask } from "./ChronosMask";
-import { getPoiForSection, type Epoch } from "@/lib/content";
+import { getPoiForSection, type Epoch, type Poi } from "@/lib/content";
 import { createBridgeRobot } from "@/lib/robot/bridge";
 import { createMockRobot } from "@/lib/robot/mock";
 import { useSpeech } from "@/lib/voice/useSpeech";
@@ -16,8 +16,10 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [chapterId, setChapterId] = useState(epoch.capitole[0].id);
   const [sectionIndex, setSectionIndex] = useState(0);
   const [view, setView] = useState<"story" | "map" | "3d">("story");
-  const [tab, setTab] = useState<"info" | "chat">("info");
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn] = useState(true);
+  const [answerPoi, setAnswerPoi] = useState<Poi | null>(null);
+  const endResolver = useRef<(() => void) | null>(null);
+  const autoRef = useRef(false);
   const [transcript, setTranscript] = useState<{
     text: string;
     seq: number;
@@ -31,10 +33,16 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     epoch.capitole.find((c) => c.id === chapterId) ?? epoch.capitole[0];
   const section = chapter.sectiuni[sectionIndex];
   const poi = getPoiForSection(epoch, chapter.id, section.titlu);
+  // fotografia din spatele lui Chronos: locul din ultimul raspuns, altfel locul fragmentului
+  const stagePoi = answerPoi ?? poi;
   const speech = useSpeech({
     onTranscript: (text) => {
-      setTab("chat");
       setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
+    },
+    onEnd: () => {
+      const resolve = endResolver.current;
+      endResolver.current = null;
+      resolve?.();
     },
   });
   const { speak } = speech;
@@ -61,35 +69,65 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     [robotOnline, sayThroughRobot, voiceOn, speak],
   );
 
-  const playSection = useCallback(() => {
+  const speakSection = useCallback(
+    (text: string) =>
+      new Promise<void>((resolve) => {
+        endResolver.current = resolve;
+        speech.speak(text);
+      }),
+    [speech],
+  );
+
+  // Povestea curge singura: fiecare fragment isi schimba imaginea in fundal.
+  const playSection = useCallback(async () => {
+    if (autoRef.current || speech.speaking) {
+      autoRef.current = false;
+      speech.cancel();
+      return;
+    }
     if (robotOnline) {
-      void sayThroughRobot(section.text);
-      (section.actiuni ?? []).forEach((action, index) => {
+      void sayThroughRobot(chapter.sectiuni.map((s) => s.text).join(" "));
+      const actions = chapter.sectiuni.flatMap((s) => s.actiuni ?? []);
+      actions.forEach((action, index) => {
         setTimeout(() => robot.send(action.name, action.args), 1500 + index * 900);
       });
       return;
     }
-    speech.speak(section.text);
-  }, [robot, robotOnline, sayThroughRobot, section, speech]);
+    autoRef.current = true;
+    for (let i = sectionIndex; i < chapter.sectiuni.length; i += 1) {
+      if (!autoRef.current) break;
+      setSectionIndex(i);
+      setAnswerPoi(null);
+      await speakSection(chapter.sectiuni[i].text);
+    }
+    autoRef.current = false;
+  }, [
+    chapter,
+    robot,
+    robotOnline,
+    sayThroughRobot,
+    sectionIndex,
+    speech,
+    speakSection,
+  ]);
   function chooseChapter(id: string, index = 0) {
     speech.cancel();
     speech.stop();
     setChapterId(id);
     setSectionIndex(index);
+    setAnswerPoi(null);
     setTranscript(null);
   }
   function ask(text: string, targetChapterId?: string) {
     if (targetChapterId && targetChapterId !== chapterId)
       chooseChapter(targetChapterId);
     setView("story");
-    setTab("chat");
     setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
   }
   function randomMoment() {
     const c = epoch.capitole[Math.floor(Math.random() * epoch.capitole.length)];
     chooseChapter(c.id, Math.floor(Math.random() * c.sectiuni.length));
     setView("story");
-    setTab("info");
   }
   return (
     <main className="explorer">
@@ -134,15 +172,19 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           {view === "story" ? (
             <div className="story-art">
               <img
-                key={poi?.imagine ?? chapter.media.src}
+                key={stagePoi?.imagine ?? chapter.media.src}
                 className="art-image"
-                src={poi?.imagine ?? chapter.media.src}
-                alt={poi?.titlu ?? chapter.titlu}
+                src={stagePoi?.imagine ?? chapter.media.src}
+                alt={stagePoi?.titlu ?? chapter.titlu}
               />
               <div className="story-shade" />
               <span className="location-badge">
-                ◎ BUCOVINA · {poi?.an ?? chapter.an}
+                ◎ BUCOVINA · {stagePoi?.an ?? chapter.an}
               </span>
+              <div className="art-caption">
+                <strong>{stagePoi?.titlu ?? chapter.titlu}</strong>
+                <span>{section.titlu}</span>
+              </div>
               <button className="surprise-button" onClick={randomMoment}>
                 ↝ Surprinde-mă
               </button>
@@ -157,134 +199,37 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
                   {chapter.personaj.rol} · {chapter.personaj.nume}
                 </p>
               </div>
+              <div className="chronos-stage">
+                <span className="chronos-hint">
+                  {speech.speaking ? "■ Oprește" : "▷ Ascultă povestea"}
+                </span>
+                <button
+                  type="button"
+                  className="chronos-voice"
+                  onClick={() => void playSection()}
+                  aria-label={
+                    speech.speaking
+                      ? "Oprește lectura"
+                      : "Ascultă povestea acestui fragment"
+                  }
+                >
+                  <ChronosMask
+                    level={speech.levelRef}
+                    speaking={speech.speaking}
+                    title={chapter.titlu}
+                    backdrop={false}
+                  />
+                </button>
+              </div>
             </div>
           ) : view === "map" ? (
             <BucovinaMap epoch={epoch} onAsk={ask} />
           ) : (
             <ArViewer onClose={() => setView("story")} />
           )}
-          <div className="chapter-rail" aria-label="Capitole">
-            {epoch.capitole.map((c, i) => (
-              <button
-                key={c.id}
-                onClick={() => chooseChapter(c.id)}
-                aria-pressed={chapterId === c.id}
-              >
-                <span>0{i + 1}</span>
-                <span>
-                  {c.titlu}
-                  <small>{c.an}</small>
-                </span>
-                <span>↗</span>
-              </button>
-            ))}
-          </div>
         </section>
         <aside className="guide-panel">
-          <div className="guide-heading">
-            <div className="guide-avatar">
-              <ChronosMask
-                level={speech.levelRef}
-                speaking={speech.speaking}
-                title={chapter.titlu}
-              />
-            </div>
-            <div>
-              <h2>Ghidul tău CHRONOS</h2>
-              <p>Descoperă povestea din spatele locului</p>
-            </div>
-            <span className="status-dot" />
-          </div>
-          <div className="guide-tabs">
-            <button
-              onClick={() => setTab("info")}
-              aria-pressed={tab === "info"}
-            >
-              Povestea locului
-            </button>
-            <button
-              onClick={() => setTab("chat")}
-              aria-pressed={tab === "chat"}
-            >
-              Întreabă ghidul
-            </button>
-          </div>
-          <div className={tab === "info" ? "story-details" : "hidden"}>
-            <div className="section-select">
-              <label htmlFor="section">EXPLOREAZĂ CAPITOLUL</label>
-              <select
-                id="section"
-                value={sectionIndex}
-                onChange={(e) => {
-                  speech.cancel();
-                  setSectionIndex(Number(e.target.value));
-                }}
-              >
-                {chapter.sectiuni.map((s, i) => (
-                  <option value={i} key={s.titlu}>
-                    {s.titlu}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <p className="eyebrow">
-              FRAGMENT {sectionIndex + 1} DIN {chapter.sectiuni.length}
-            </p>
-            <h2>{section.titlu}</h2>
-            <p className="section-body">{section.text}</p>
-            <button
-              className="listen-button"
-              disabled={!speech.supported.tts && !robotOnline}
-              onClick={playSection}
-            >
-              {speech.speaking ? "■ Oprește lectura" : "▷ Ascultă povestea"}
-            </button>
-            <div className="section-pagination">
-              <button
-                disabled={sectionIndex === 0}
-                onClick={() => {
-                  speech.cancel();
-                  setSectionIndex((i) => i - 1);
-                }}
-              >
-                ← Înapoi
-              </button>
-              <span>
-                {sectionIndex + 1} / {chapter.sectiuni.length}
-              </span>
-              <button
-                disabled={sectionIndex === chapter.sectiuni.length - 1}
-                onClick={() => {
-                  speech.cancel();
-                  setSectionIndex((i) => i + 1);
-                }}
-              >
-                Următorul →
-              </button>
-            </div>
-            <button
-              className="ask-section"
-              onClick={() => ask(`Spune-mi despre ${section.titlu}.`)}
-            >
-              Hai să vorbim despre acest loc <span>↗</span>
-            </button>
-            <details className="sources">
-              <summary>Surse și context istoric</summary>
-              {chapter.needsReview && (
-                <p>Text demonstrativ, în curs de verificare editorială.</p>
-              )}
-              {chapter.surse.map((s) => (
-                <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
-                  {s.titlu} ↗
-                </a>
-              ))}
-            </details>
-          </div>
-          <div className={tab === "chat" ? "chat-container" : "hidden"}>
-            <p className="chat-note">
-              Răspunsuri din documentația capitolului. Fără un model AI
-              conectat, ghidul selectează fragmente relevante.
-            </p>
+          <div className="chat-container">
             <ChatPanel
               key={chapter.id}
               chapter={chapter}
@@ -298,10 +243,8 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
                 stop: speech.stop,
               }}
               voiceOn={voiceOn}
-              onToggleVoice={() => {
-                speech.cancel();
-                setVoiceOn((v) => !v);
-              }}
+              pois={epoch.puncte}
+              onPoi={setAnswerPoi}
               className="min-h-0 flex-1"
             />
           </div>

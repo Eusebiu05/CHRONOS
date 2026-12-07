@@ -8,11 +8,18 @@ type Props = {
   level?: LevelSource;
   speaking?: boolean;
   title?: string;
+  /** false = fara cadran si halou, ca sa stea peste fotografie. */
+  backdrop?: boolean;
 };
 
 // Chronos batran, ca un relief de piatra: frunte cutata, barba grea, ochi de jar.
 // Gura urmeaza nivelul audio real al vocii.
-export function ChronosMask({ level, speaking = false, title }: Props) {
+export function ChronosMask({
+  level,
+  speaking = false,
+  title,
+  backdrop = true,
+}: Props) {
   const mouthRef = useRef<SVGEllipseElement | null>(null);
   const glowRef = useRef<SVGGElement | null>(null);
 
@@ -90,21 +97,25 @@ export function ChronosMask({ level, speaking = false, title }: Props) {
         </filter>
       </defs>
 
-      <rect width="120" height="120" fill="url(#mask-halo)" />
+      {backdrop ? (
+        <>
+          <rect width="120" height="120" fill="url(#mask-halo)" />
 
-      {/* cadranul timpului */}
-      <g stroke="#d7bc87" strokeOpacity="0.32" strokeWidth="0.9">
-        <circle cx="60" cy="52" r="56" fill="none" />
-        {Array.from({ length: 12 }, (_, i) => {
-          const angle = (i * Math.PI) / 6;
-          const round = (value: number) => Number(value.toFixed(2));
-          const x1 = round(60 + Math.sin(angle) * 52);
-          const y1 = round(52 - Math.cos(angle) * 52);
-          const x2 = round(60 + Math.sin(angle) * 56);
-          const y2 = round(52 - Math.cos(angle) * 56);
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
-        })}
-      </g>
+          {/* cadranul timpului */}
+          <g stroke="#d7bc87" strokeOpacity="0.32" strokeWidth="0.9">
+            <circle cx="60" cy="52" r="56" fill="none" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const angle = (i * Math.PI) / 6;
+              const round = (value: number) => Number(value.toFixed(2));
+              const x1 = round(60 + Math.sin(angle) * 52);
+              const y1 = round(52 - Math.cos(angle) * 52);
+              const x2 = round(60 + Math.sin(angle) * 56);
+              const y2 = round(52 - Math.cos(angle) * 56);
+              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
+            })}
+          </g>
+        </>
+      ) : null}
 
       {/* umeri si vesmant */}
       <path

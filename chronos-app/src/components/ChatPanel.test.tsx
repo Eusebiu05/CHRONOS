@@ -22,22 +22,20 @@ describe("ChatPanel", () => {
     expect(onSpeak).toHaveBeenCalled();
   });
 
-  it("toggles voice output", () => {
-    const onToggleVoice = vi.fn();
+  it("starts the microphone from the icon button", () => {
+    const start = vi.fn();
     render(
       <ChatPanel
         chapter={chapter}
         onSpeak={() => {}}
-        stt={stt}
+        stt={{ ...stt, supported: true, start }}
         transcript={null}
-        voiceOn
-        onToggleVoice={onToggleVoice}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /voce/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Pornește microfonul/ }));
 
-    expect(onToggleVoice).toHaveBeenCalled();
+    expect(start).toHaveBeenCalled();
   });
 
   it("tells the page which question was asked", async () => {
