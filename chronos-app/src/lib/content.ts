@@ -12,6 +12,9 @@ export type Section = {
   /** Imaginile care se alterneaza cat timp fragmentul este rostit. */
   imagini?: SectionImage[];
   imagineAn?: number;
+  imagineTitlu?: string;
+  /** Text scurt in locul anului, cand imaginea nu e din anul povestii. */
+  imagineNota?: string;
 };
 export type Source = { titlu: string; url: string };
 

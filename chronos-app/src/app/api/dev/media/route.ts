@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // Utilitar local: salveaza in public/media/flow pozele generate in browser (Flow),
@@ -9,6 +9,21 @@ const CORS = {
   "access-control-allow-headers": "content-type",
   "access-control-allow-methods": "POST, OPTIONS",
 };
+
+export async function GET(request: Request) {
+  const name = new URL(request.url).searchParams.get("name") ?? "";
+  if (!/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/.test(name)) {
+    return new Response("bad name", { status: 400, headers: CORS });
+  }
+  try {
+    const file = await readFile(join(DIR, name));
+    return new Response(new Uint8Array(file), {
+      headers: { ...CORS, "content-type": name.endsWith(".png") ? "image/png" : "image/jpeg" },
+    });
+  } catch {
+    return new Response("not found", { status: 404, headers: CORS });
+  }
+}
 
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS });

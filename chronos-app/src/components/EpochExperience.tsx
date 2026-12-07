@@ -51,7 +51,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     sectionImage?.titlu ??
     poi?.titlu ??
     chapter.titlu;
-  const stageYear = section.imagineAn ?? scene?.an ?? poi?.an ?? chapter.an;
+  const stageYear = section.imagineNota ?? section.imagineAn ?? scene?.an ?? poi?.an ?? chapter.an;
   const speech = useSpeech({
     onTranscript: (text) => {
       setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));

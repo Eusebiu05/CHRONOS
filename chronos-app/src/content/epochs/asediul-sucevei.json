@@ -72,24 +72,12 @@
         {
           "titlu": "Vestea de la Valea Albă",
           "text": "În iulie 1476, oastea lui Mehmed al II-lea a intrat în Moldova. La Valea Albă, Ștefan a fost învins și și-a retras oamenii în ordine. Solii au plecat călare spre cetăți, iar satelor li s-a cerut să-și ascundă grânele.",
-          "imagineAn": 1476,
-          "imagini": [
-            {
-              "src": "/media/flow/asediu-mesager-1.jpg",
-              "titlu": "Valea Albă"
-            }
-          ]
+          "imagineAn": 1476
         },
         {
           "titlu": "Zidurile cetății",
           "text": "Cetatea de la Suceava stătea pe un pisc de deal, cu ziduri groase și turnuri de colț. Podul se putea ridica, iar înăuntru erau fântâni și hambare. Zidarii ridicaseră metereze noi, ca să poată trage de sus.",
-          "imagineAn": 1476,
-          "imagini": [
-            {
-              "src": "/media/flow/asediu-poarta-2.jpg",
-              "titlu": "Cetatea Sucevei"
-            }
-          ]
+          "imagineAn": 1476
         },
         {
           "titlu": "Oastea lor",
@@ -114,10 +102,6 @@
             {
               "src": "/media/flow/asediu-tunuri-1.jpg",
               "titlu": "Cetatea Sucevei"
-            },
-            {
-              "src": "/media/flow/asediu-tunuri-2.jpg",
-              "titlu": "Cetatea Sucevei"
             }
           ]
         },
@@ -138,6 +122,10 @@
           "imagineAn": 1476,
           "imagini": [
             {
+              "src": "/media/flow/asediu-retragere-1.jpg",
+              "titlu": "Cetatea Sucevei"
+            },
+            {
               "src": "/media/flow/asediu-retragere-2.jpg",
               "titlu": "Cetatea Sucevei"
             }
@@ -146,13 +134,14 @@
         {
           "titlu": "Cetatea rămâne",
           "text": "Cetatea a rămas în picioare. Ștefan a refăcut zidurile și a mulțumit oamenilor care au ținut-o. Astăzi, ruina conservată păstrează urmele asediului.",
-          "imagineAn": 1476,
           "imagini": [
             {
               "src": "/media/suceava-cetate.jpg",
-              "titlu": "Cetatea de Scaun a Sucevei"
+              "titlu": "Cetatea Sucevei"
             }
-          ]
+          ],
+          "imagineTitlu": "Cetatea de Scaun a Sucevei",
+          "imagineNota": "astăzi"
         }
       ],
       "surse": [
