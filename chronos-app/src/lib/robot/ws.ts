@@ -18,6 +18,8 @@ export function createWebSocketRobot(url: string): RobotClient {
   const listeners = new Set<(event: RobotEvent) => void>();
 
   const connect = () => {
+    // doar adrese ws:// sau wss://, si numai in browser
+    if (typeof WebSocket === "undefined" || !/^wss?:\/\//i.test(url)) return;
     if (socket) {
       const previous = socket;
       socket = null;
