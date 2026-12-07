@@ -1,10 +1,14 @@
-# Tank PS2 · firmware UNO
+# Firmware CHRONOS
 
-Sketch-ul foloseste codul original QGPMaker V5.2 din kit. Target-ul probabil este Arduino UNO R3, dar placa fizica nu a fost verificata. Schema livrata este Motor Shield V5.3; sursa si biblioteca sunt V5.2.
+Target de compilare: Arduino UNO (`arduino:avr:uno`); placa fizica nu a fost verificata. Foloseste Motor Shield QGPMaker si biblioteca originala V5.2 din kit.
 
-- PS2X: CLK D13, CMD D11, ATT D10, DAT D12.
-- Motoare: M1+M3 stanga, M2+M4 dreapta, conform exemplului Mecanum4WD al producatorului. Verifica ordinea si sensul cu rotile ridicate.
-- Stick Y are deadzone 18/255 si comanda proportional PWM pana la 77/255 (aprox. 30%).
-- START armeaza/dezarmeaza, R2 este dead-man, SELECT si pierderea cadrului PS2 opresc imediat. Dupa deconectare este necesara armare noua.
+- Pinii PS2 sunt confirmati in exemplul producatorului: CLK 13, CMD 11, ATT 10, DAT 12.
+- Firmware-ul grupeaza M1/M2 pe stanga si M3/M4 pe dreapta. Exemplul confirma tiparele de rotatie si lateral, dar nu eticheteaza pozitia fizica a rotilor; verifica gruparea si polaritatea cu rotile ridicate.
+- LY stang/drept comanda proportional cele doua perechi; LX stang adauga deplasare laterala conform tiparului Mecanum4WD.
+- Zona moarta si limita 30% se ajusteaza in `Configurare.h`. Rampa accelereaza/decelereaza fiecare motor separat.
+- START armeaza numai cu joystickurile neutre si R2 eliberat; R2 este dead-man, SELECT opreste. La pierderea conexiunii este necesara o noua armare.
+- Pornirea placii elibereaza toate motoarele. Debug-ul serial este la 115200 baud.
 
-Arduino CLI compileaza cu `arduino-cli compile --fqbn arduino:avr:uno --libraries ./libraries ./TankPS2`. Task-urile VS Code includ detectarea placii, compilarea, incarcarea explicita si monitorizarea seriala. Nu incarca pana cand modelul fizic si portul USB nu sunt confirmate.
+Module: `ControllerPS2` citeste maneta, `Deplasare` transforma comenzile in viteze Mecanum, `ControlMotoare` aplica limitele si rampa, iar `Siguranta` gestioneaza armarea si oprirea.
+
+Compilare din acest director: `arduino-cli compile --fqbn arduino:avr:uno --libraries ./libraries ./TankPS2`.
