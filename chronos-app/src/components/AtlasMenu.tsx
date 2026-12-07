@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./AtlasMenu.module.css";
 
 export function AtlasMenu({ destination }: { destination: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const previousOverflow = useRef("");
   function close() {
     dialog.current?.close();
@@ -19,6 +20,7 @@ export function AtlasMenu({ destination }: { destination: string }) {
     previousOverflow.current = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     dialog.current?.showModal();
+    setIsOpen(true);
   }
   useEffect(() => {
     const element = dialog.current;
@@ -41,6 +43,7 @@ export function AtlasMenu({ destination }: { destination: string }) {
         onClick={open}
         aria-label="Deschide meniul"
         aria-haspopup="dialog"
+        aria-expanded={isOpen}
       >
         <span />
         <span />
@@ -48,7 +51,7 @@ export function AtlasMenu({ destination }: { destination: string }) {
       <dialog
         ref={dialog}
         className={styles.sheet}
-        onClose={restore}
+        onClose={() => { setIsOpen(false); restore(); }}
         aria-label="Navigare CHRONOS"
       >
         <header>
@@ -69,7 +72,10 @@ export function AtlasMenu({ destination }: { destination: string }) {
             <small>03</small>Începe călătoria <span>↗</span>
           </Link>
         </nav>
-        <footer>Bucovina · Trei perspective asupra trecutului.</footer>
+        <footer>
+          <span>Bucovina · Trei perspective asupra trecutului.</span>
+          <small>Pe iPhone: Partajează → Adaugă la ecranul principal.</small>
+        </footer>
       </dialog>
     </div>
   );

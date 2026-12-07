@@ -1,8 +1,7 @@
 # CHRONOS Web
 
-Interfața companionului CHRONOS: scenă despre patrimoniul din Bucovina medievală,
-conversație vocală/text și control pentru robot. Etapa actuală e doar interfața;
-robotul e simulat, iar contractul de comenzi e în `../chronos-robot/protocol.json`.
+Interfața companionului CHRONOS: atlas temporal, povești, hartă, studii 3D și ghid
+vocal/text. Contractul de comenzi pentru robot este în `../chronos-robot/protocol.json`.
 
 ## Rulare
 
@@ -36,11 +35,17 @@ npm run start:https
 Telefonul deschide `https://<ip-laptop>:3000` și acceptă certificatul self-signed.
 Alternativ, microfonul laptopului merge direct pe `http://localhost:3000`.
 
-## Ce e simulat
+## Simulator și robot fizic
 
-- `src/lib/robot/mock.ts` — clientul robot: loghează comenzile și emite telemetrie
-  falsă la 2 secunde. Înlocuiește-l cu un client WebSocket fără să schimbi UI-ul.
-- Robotul fizic nu e conectat în faza asta.
+- Fără adresă configurată, aplicația folosește simulatorul local. Confirmă comenzile
+  local și nu emite telemetrie simulată.
+- Pentru bridge-ul fizic, setează `NEXT_PUBLIC_ROBOT_WS_URL=ws://<adresa-esp>:<port>`
+  într-un `.env.local` local, apoi repornește serverul. HTTPS cere un endpoint `wss://`.
+- Mesajele sunt validate conform contractului comun. Ecranul de patrimoniu permite
+  doar STOP și, la cerere explicită, `speak`; conversația nu poate trimite comenzi
+  arbitrare de mișcare. Controalele de mișcare rămân pe `/robot`.
+- STOP-ul fizic este dezactivat cât timp WebSocket-ul nu este conectat. În caz de
+  lipsă de confirmare, interfața semnalează asta operatorului.
 
 ## Răspunsuri (LLM local)
 
@@ -76,15 +81,30 @@ Atribuirea e în `public/media/CREDITS.md`.
 `src/content/epochs/bucovina-medievala.json`. Capitolele au `needsReview: true`
 până când textele sunt verificate pe surse.
 
-## Demo web — interfață nouă
+## Experiență mobilă și offline
 
 Pagina de intrare prezintă cele trei epoci. Exploratorul oferă capitole, fragmente
 istorice cu fotografii, hartă cu filtru temporal, obiect 3D și ghid conversațional.
-Experiența principală nu inițializează și nu trimite comenzi către robot.
-Codul și pagina de diagnostic `/robot` sunt păstrate separat pentru lucru ulterior.
+`src/app/manifest.ts`, iconurile din `public/icons` și `public/sw.js` configurează
+instalarea și cache-ul local. Paginile vizitate și resursele solicitate sunt păstrate
+pentru redeschidere offline; ruta `/offline` este fallback-ul pentru pagini noi.
+Textul și progresul de lectură rămân locale. Harta de bază folosește tiles Esri;
+când lipsesc, aplicația afișează punctele într-o hartă schematică offline.
+
+Pe iPhone/iPad, instalează manual din Safari: Partajează → Adaugă la ecranul principal.
+
+## Spațial și AR
+
+Catalogul folosește numai `public/models/biserica.glb` și `public/models/manastire.glb`;
+creditele sunt în `public/models/CREDITS.md`. Nu au fost găsite noduri sau mesh-uri
+numite pentru ancore hotspot, iar textele capitolelor nu conțin poziții 3D. Din acest
+motiv, viewerul nu inventează adnotări istorice. AR pornește numai când
+`model-viewer` raportează suport pe dispozitiv; Quick Look poate genera USDZ din GLB
+la cerere. Testarea efectivă a plasării cere un iPhone compatibil.
 
 Vocea este dezactivată implicit; lectura se pornește explicit. Recunoașterea vocală
 și vocile românești depind de browser. Chatul folosește modelul configurat dacă este
 disponibil și revine la extragerea din documentație după cel mult 8 secunde.
-Fotografiile și modelul 3D sunt locale; fundalul hărții necesită internet.
-Modelul 3D este ilustrativ, iar textele marcate `needsReview` necesită verificare editorială.
+Fotografiile și modelele 3D sunt locale. Modelul de biserică este generic, iar
+modelele 3D nu sunt reconstrucții istorice. Textele marcate `needsReview` necesită
+verificare editorială.

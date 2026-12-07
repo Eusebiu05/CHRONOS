@@ -6,7 +6,7 @@ export function generateStaticParams() {
   return getEpochList().map((epoch) => ({ id: epoch.id }));
 }
 
-export default async function EpochPage({ params }: PageProps<"/epoch/[id]">) {
+export default async function EpochPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let epoch;
   try {

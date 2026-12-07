@@ -25,13 +25,14 @@
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 24px;
+  box-sizing: border-box;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   border: 0;
-  background: #101714;
-  color: #eeece4;
+  background: #111d31;
+  color: #f2efe7;
 }
 .sheet::backdrop {
-  background: #101714;
+  background: #111d31;
 }
 .sheet header {
   display: flex;
@@ -50,7 +51,7 @@
 }
 .sheet > p {
   font-size: 9px;
-  color: #d3bb8c;
+  color: #d3b86e;
   letter-spacing: 0.15em;
   margin: 75px 0 25px;
 }
@@ -80,6 +81,13 @@
   margin-top: 60px;
   color: #b7b9ae;
   font-size: 11px;
+}
+.sheet footer small {
+  display: block;
+  margin-top: 16px;
+  color: #b8c5d4;
+  font-size: 11px;
+  line-height: 1.6;
 }
 @media (max-width: 760px) {
   .root {

@@ -23,6 +23,7 @@ type ChatPanelProps = {
   voiceOn?: boolean;
   onToggleVoice?: () => void;
   onAnswer?: (text: string) => void;
+  onBusyChange?: (busy: boolean) => void;
   announcement?: { text: string; seq: number } | null;
   className?: string;
 };
@@ -35,6 +36,7 @@ export function ChatPanel({
   voiceOn = true,
   onToggleVoice,
   onAnswer,
+  onBusyChange,
   announcement,
   className,
 }: ChatPanelProps) {
@@ -85,17 +87,24 @@ export function ChatPanel({
       if (!text || busy.current) return;
       busy.current = true;
       setPending(true);
+      onBusyChange?.(true);
       setInput("");
       setMessages((prev) => [...prev, { role: "user", text }]);
-      const reply = await answer(text, chapter);
-      if (!mounted.current) return;
-      busy.current = false;
-      setPending(false);
-      setMessages((prev) => [...prev, { role: "bot", text: reply }]);
-      onAnswer?.(text);
-      onSpeak(reply);
+      try {
+        const reply = await answer(text, chapter);
+        if (!mounted.current) return;
+        setMessages((prev) => [...prev, { role: "bot", text: reply }]);
+        onAnswer?.(text);
+        onSpeak(reply);
+      } finally {
+        busy.current = false;
+        if (mounted.current) {
+          setPending(false);
+          onBusyChange?.(false);
+        }
+      }
     },
-    [chapter, onSpeak, onAnswer],
+    [chapter, onSpeak, onAnswer, onBusyChange],
   );
 
   useEffect(() => {

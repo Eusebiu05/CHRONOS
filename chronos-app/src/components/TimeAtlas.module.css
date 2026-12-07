@@ -1,8 +1,8 @@
 .atlas {
-  --paper: #eeece4;
-  --muted: #b7b9ae;
-  --accent: #d3bb8c;
-  background: #101714;
+  --paper: #f2efe7;
+  --muted: #bec8d1;
+  --accent: #d3b86e;
+  background: #111d31;
   color: var(--paper);
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -10,8 +10,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 88px;
-  padding: 0 4.5%;
+  box-sizing: border-box;
+  height: calc(88px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 4.5% 0;
   border-bottom: 1px solid #ffffff15;
 }
 .logo {
@@ -68,11 +69,11 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 15, 12, 0.87),
-      rgba(8, 15, 12, 0.53) 48%,
-      rgba(8, 15, 12, 0.2)
+      rgba(10, 23, 43, 0.9),
+      rgba(13, 30, 55, 0.55) 48%,
+      rgba(13, 30, 55, 0.13)
     ),
-    linear-gradient(0deg, #101714 0%, transparent 35%, #10171435);
+    linear-gradient(0deg, #111d31 0%, transparent 36%, #111d3138);
 }
 .heroTop,
 .sectionLabel {
@@ -394,7 +395,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 730px;
-  background: #1b2821;
+  background: #17345b;
 }
 .discoverImage {
   position: relative;
@@ -408,7 +409,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #101714aa, transparent 50%);
+  background: linear-gradient(0deg, #111d31aa, transparent 50%);
 }
 .discoverImage > span {
   position: absolute;
@@ -565,7 +566,8 @@
 }
 @media (max-width: 760px) {
   .header {
-    height: 76px;
+    height: calc(76px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 5% 0;
   }
   .logo {
     font-size: 13px;
@@ -583,8 +585,8 @@
     padding: 12px 14px;
   }
   .hero {
-    min-height: 750px;
-    height: calc(100svh - 76px);
+    min-height: 620px;
+    height: calc(100svh - 76px - env(safe-area-inset-top));
     padding-top: 24px;
   }
   .heroTop {
@@ -612,8 +614,8 @@
   }
   .shade {
     background:
-      linear-gradient(90deg, #08100cbb, #08100c55),
-      linear-gradient(0deg, #101714, transparent 65%);
+      linear-gradient(90deg, #0a172bdd, #0d1e3780),
+      linear-gradient(0deg, #111d31, transparent 65%);
   }
   .heroImage img {
     object-position: 60% center;
@@ -717,7 +719,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(16, 23, 20, 0.88);
+  background: rgba(17, 29, 49, 0.94);
   backdrop-filter: blur(20px) saturate(1.3);
 }
 .collection,

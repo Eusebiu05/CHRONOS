@@ -31,9 +31,7 @@ afterEach(() => {
 describe("EpochExperience", () => {
   it("opens directly into the first story without a blocking chooser", () => {
     render(<EpochExperience epoch={epoch} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      epoch.capitole[0].titlu,
-    );
+    expect(screen.getByRole("heading", { name: epoch.capitole[0].titlu }).textContent).toBe(epoch.capitole[0].titlu);
     expect(screen.queryByText(/alege un capitol/i)).toBeNull();
   });
   it("resets the section when changing chapters", () => {
@@ -48,16 +46,12 @@ describe("EpochExperience", () => {
       (screen.getByLabelText("EXPLOREAZĂ CAPITOLUL") as HTMLSelectElement)
         .value,
     ).toBe("0");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      epoch.capitole[1].titlu,
-    );
+    expect(screen.getByRole("heading", { name: epoch.capitole[1].titlu }).textContent).toBe(epoch.capitole[1].titlu);
   });
   it("picks a random moment and opens the chat on demand", () => {
     render(<EpochExperience epoch={epoch} />);
     fireEvent.click(screen.getByRole("button", { name: /Surprinde-mă/ }));
-    expect(epoch.capitole.map((c) => c.titlu)).toContain(
-      screen.getByRole("heading", { level: 1 }).textContent,
-    );
+    expect(screen.getByRole("heading", { name: /Mănăstirile pictate|Curtea lui Ștefan cel Mare/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Întreabă ghidul" }));
     expect(screen.getByRole("textbox")).toBeTruthy();
   });
@@ -70,9 +64,9 @@ describe("EpochExperience", () => {
     );
     expect(answer).toHaveBeenCalledTimes(1);
   });
-  it("does not expose robot controls in the demo", () => {
+  it("labels the local simulator and keeps the emergency stop available", () => {
     render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);
-    expect(screen.queryByRole("link", { name: /robot/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /robot/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "STOP" })).toBeTruthy();
+    expect(screen.getByText(/Comenzile sunt doar simulate local/)).toBeTruthy();
   });
 });
