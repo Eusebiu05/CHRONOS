@@ -100,11 +100,30 @@ creditele sunt în `public/models/CREDITS.md`. Nu au fost găsite noduri sau mes
 numite pentru ancore hotspot, iar textele capitolelor nu conțin poziții 3D. Din acest
 motiv, viewerul nu inventează adnotări istorice. AR pornește numai când
 `model-viewer` raportează suport pe dispozitiv; Quick Look poate genera USDZ din GLB
-la cerere. Testarea efectivă a plasării cere un iPhone compatibil.
+la cerere. Butonul „Deschide AR” folosește o singură acțiune, iar viewerul 3D rămâne
+fallback-ul când browserul nu raportează suport.
+
+Ambele fișiere sunt glTF 2.0 binar, fără extensii sau animații declarate. Din limitele
+geometriei și transformările nodurilor rezultă aproximativ 0,477 × 1,065 × 0,796 m
+pentru studiul generic de biserică și 2 × 1,95 × 1,4 m pentru studiul local de
+mănăstire. Specificația glTF folosește metri și axa +Y în sus, dar proveniența nu
+confirmă o scară fizică măsurată; `ar-scale="auto"` permite ajustarea la plasare.
+Fișierele au sub 1 MB fiecare și sunt sub limita recomandată pentru Android Scene
+Viewer. Compatibilitatea de format nu înlocuiește testul pe iPhone sau Android.
+
+În `EpochExperience`, capitolul, fragmentul, reperul selectat, anul hărții și obiectul
+3D păstrează o singură selecție pe parcursul schimbării secțiunilor. Progresul rămâne
+în `useReadingProgress`, starea robotului în clientul existent, iar disponibilitatea
+AR vine din încărcarea modelului. Cronicarul primește un instantaneu al contextului;
+metadatele reperului și modelului sunt delimitate explicit ca metadata, nu ca surse
+istorice. Nu există hotspoturi valide în asset-urile curente.
 
 Vocea este dezactivată implicit; lectura se pornește explicit. Recunoașterea vocală
 și vocile românești depind de browser. Chatul folosește modelul configurat dacă este
-disponibil și revine la extragerea din documentație după cel mult 8 secunde.
+disponibil și revine la extragerea din documentație după cel mult 8 secunde. Mesajele
+marchează răspunsul generat de model, extras din text, predefinit sau cu sursă
+necunoscută. Trimiterea unui răspuns către robot cere apăsarea explicită a butonului
+de lângă acel mesaj; simularea locală nu este prezentată ca robot fizic conectat.
 Fotografiile și modelele 3D sunt locale. Modelul de biserică este generic, iar
 modelele 3D nu sunt reconstrucții istorice. Textele marcate `needsReview` necesită
 verificare editorială.
