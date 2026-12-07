@@ -21,7 +21,28 @@
         "Bine ai venit în Bucovina medievală.",
         "Pereții mănăstirilor spun povestea în fresce."
       ],
-      "documentatie": "Mănăstirea Voroneț a fost zidită în 1488, în timpul domniei lui Ștefan cel Mare. Ea este cunoscută pentru fresca de pe peretele de vest, numită adesea „Capela Sixtină a Estului”. Pictura exterioară a fost adăugată în timpul domniei lui Petru Rareș, în prima jumătate a secolului al XVI-lea. Împreună cu Humorul, Moldovița și Sucevița, Voronețul face parte din ansamblul mănăstirilor pictate din Bucovina, înscris în patrimoniul mondial UNESCO. Frescele înfățișează scene biblice, dar și Judecata de Apoi, o temă care ocupă întreg peretele de vest.",
+      "sectiuni": [
+        {
+          "titlu": "Mănăstirea Voroneț",
+          "text": "Mănăstirea Voroneț a fost zidită în 1488, în timpul domniei lui Ștefan cel Mare. Frescele de pe peretele de vest înfățișează Judecata de Apoi și i-au adus numele de „Capela Sixtină a Estului”. Albastrul de Voroneț este pigmentul cel mai cunoscut al ansamblului."
+        },
+        {
+          "titlu": "Mănăstirea Humor",
+          "text": "Mănăstirea Humor a fost ridicată în jurul anului 1530, în timpul lui Petru Rareș, pe locul unei biserici mai vechi. Prispa deschisă cu arcade și pictura exterioară din 1535 o fac ușor de recunoscut."
+        },
+        {
+          "titlu": "Mănăstirea Moldovița",
+          "text": "Mănăstirea Moldovița a fost zidită în 1532, tot în timpul lui Petru Rareș. Pe fațada ei apare o scenă amplă a Asediului Constantinopolului, alături de arborele lui Iese."
+        },
+        {
+          "titlu": "Mănăstirea Sucevița",
+          "text": "Mănăstirea Sucevița datează din 1585 și a fost ctitorită de familia Movilă. Este cel mai mare ansamblu monahal pictat din Bucovina și păstrează un ciclu complet de fresce exterioare."
+        },
+        {
+          "titlu": "Ansamblul UNESCO",
+          "text": "Cele patru mănăstiri pictate — Voroneț, Humor, Moldovița și Sucevița — au fost înscrise în patrimoniul mondial UNESCO în 1993."
+        }
+      ],
       "needsReview": true
     },
     {
@@ -39,7 +60,24 @@
         "descriere": "Povestește despre domnie și zidiri"
       },
       "replici": ["Sala domnească primește solii.", "Domnul ține sfat cu boierii."],
-      "documentatie": "Ștefan cel Mare a domnit în Moldova între 1457 și 1504. El a fost ctitorul multor mănăstiri, printre care Putna, ridicată începând cu 1466. Putna a fost gândită ca necropolă domnească și a rămas un loc de pelerinaj. Curtea domnească de la Suceava era centrul politic al Moldovei medievale, unde domnul ținea sfat cu boierii și primea solii. În timpul domniei sale au fost întărite cetăți și au fost ridicate biserici în stilul moldovenesc.",
+      "sectiuni": [
+        {
+          "titlu": "Ștefan cel Mare",
+          "text": "Ștefan cel Mare a domnit în Moldova între 1457 și 1504. Tradiția îi atribuie ctitorirea a peste patruzeci de biserici și mănăstiri."
+        },
+        {
+          "titlu": "Curtea domnească din Suceava",
+          "text": "Curtea domnească de la Suceava era centrul politic al Moldovei medievale, unde domnul ținea sfat cu boierii și primea solii străine."
+        },
+        {
+          "titlu": "Mănăstirea Putna",
+          "text": "Mănăstirea Putna a fost începută în 1466 și gândită ca necropolă domnească. A fost refăcută după incendii și a rămas un loc de pelerinaj."
+        },
+        {
+          "titlu": "Cetățile Moldovei",
+          "text": "În timpul domniei lui Ștefan cel Mare au fost întărite cetăți precum Suceava, Chilia și Cetatea Albă. Zidurile groase și turnurile de apărare se văd și astăzi."
+        }
+      ],
       "needsReview": true
     }
   ]

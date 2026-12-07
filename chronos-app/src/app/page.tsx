@@ -18,6 +18,7 @@ export default function Home() {
   const [activeId, setActiveId] = useState(chapters[0].id);
   const [tab, setTab] = useState<Tab>("scena");
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
+  const [voiceOn, setVoiceOn] = useState(true);
 
   const chapter = chapters.find((item) => item.id === activeId) ?? chapters[0];
 
@@ -31,6 +32,13 @@ export default function Home() {
     setTranscript(null);
     setTab("scena");
   }, []);
+
+  const speakIfOn = useCallback(
+    (text: string) => {
+      if (voiceOn) speak(text);
+    },
+    [speak, voiceOn],
+  );
 
   return (
     <div className="flex h-dvh flex-col bg-ink">
@@ -71,9 +79,11 @@ export default function Home() {
             <ChatPanel
               key={chapter.id}
               chapter={chapter}
-              onSpeak={speak}
+              onSpeak={speakIfOn}
               transcript={transcript}
               stt={{ supported: supported.stt, listening, error, start, stop }}
+              voiceOn={voiceOn}
+              onToggleVoice={() => setVoiceOn((value) => !value)}
               className={cn("min-h-0 flex-1", tab === "chat" ? "flex" : "hidden md:flex")}
             />
             <RobotPanel

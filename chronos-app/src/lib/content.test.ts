@@ -11,6 +11,14 @@ describe("content", () => {
       expect(chapter.id).toBeTruthy();
       expect(chapter.documentatie.length).toBeGreaterThan(100);
       expect(Array.isArray(chapter.replici)).toBe(true);
+      expect(chapter.sectiuni.length).toBeGreaterThan(2);
+    }
+  });
+
+  it("builds the documentation from the sections", () => {
+    const chapter = getChapters(getEpoch("bucovina-medievala"))[0];
+    for (const section of chapter.sectiuni) {
+      expect(chapter.documentatie).toContain(section.text);
     }
   });
 

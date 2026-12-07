@@ -20,10 +20,20 @@ type ChatPanelProps = {
   onSpeak(text: string): void;
   stt: SpeechControls;
   transcript: { text: string; seq: number } | null;
+  voiceOn?: boolean;
+  onToggleVoice?: () => void;
   className?: string;
 };
 
-export function ChatPanel({ chapter, onSpeak, stt, transcript, className }: ChatPanelProps) {
+export function ChatPanel({
+  chapter,
+  onSpeak,
+  stt,
+  transcript,
+  voiceOn = true,
+  onToggleVoice,
+  className,
+}: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>(() =>
     chapter.replici[0] ? [{ role: "bot", text: chapter.replici[0] }] : [],
   );
@@ -76,6 +86,19 @@ export function ChatPanel({ chapter, onSpeak, stt, transcript, className }: Chat
         ))}
       </div>
 
+      <div className="flex flex-wrap gap-1 border-t border-ochre/15 px-3 py-2">
+        {chapter.sectiuni.map((section) => (
+          <button
+            key={section.titlu}
+            type="button"
+            onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
+            className="min-h-9 rounded-full border border-ochre/25 px-3 text-xs text-plaster/70 transition-colors hover:border-ochre hover:text-plaster"
+          >
+            {section.titlu}
+          </button>
+        ))}
+      </div>
+
       {stt.error ? (
         <p role="alert" className="border-t border-oxblood/40 px-4 py-2 text-sm text-oxblood">
           {stt.error}
@@ -115,7 +138,22 @@ export function ChatPanel({ chapter, onSpeak, stt, transcript, className }: Chat
                 : "border-ochre/30 text-plaster/70 hover:border-ochre hover:text-plaster",
             )}
           >
-            {stt.listening ? "ascult" : "mic"}
+            {stt.listening ? "ascult…" : "vorbește"}
+          </button>
+        ) : null}
+        {onToggleVoice ? (
+          <button
+            type="button"
+            onClick={onToggleVoice}
+            aria-label={voiceOn ? "Oprește vocea" : "Pornește vocea"}
+            className={cn(
+              "min-h-11 rounded-sm border px-3 text-sm transition-colors",
+              voiceOn
+                ? "border-ochre/40 text-plaster/80"
+                : "border-oxblood/50 text-plaster/45",
+            )}
+          >
+            {voiceOn ? "voce" : "mut"}
           </button>
         ) : null}
         <button

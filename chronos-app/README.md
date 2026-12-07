@@ -27,12 +27,14 @@ Microfonul merge doar pe `localhost` sau pe HTTPS. Pe un IP de rețea în HTTP,
 Chrome blochează microfonul, deci pentru demo:
 
 ```bash
+npm run dev:https
+# sau, pe build-ul de producție:
 npm run build
-npm run start -- -H 0.0.0.0
+npm run start:https
 ```
 
-și fie folosești microfonul laptopului, fie expui aplicația prin HTTPS
-(tunel securizat) ca telefonul să poată trimite voce.
+Telefonul deschide `https://<ip-laptop>:3000` și acceptă certificatul self-signed.
+Alternativ, microfonul laptopului merge direct pe `http://localhost:3000`.
 
 ## Ce e simulat
 
