@@ -14,6 +14,16 @@ import { splitInTwo } from "@/lib/text";
 
 type Scene = SectionImage & { an?: number };
 
+// intrebari pe care juriul le poate pune dupa povestire
+const JURY_QUESTIONS = [
+  "De ce nu a căzut cetatea?",
+  "Cine a fost Mehmed al II-lea?",
+  "Cât a ținut asediul?",
+  "Ce a făcut Ștefan după înfrângere?",
+  "Ce s-a întâmplat cu oastea otomană?",
+  "De ce e importantă Cetatea de Scaun?",
+];
+
 export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [chapterId, setChapterId] = useState(epoch.capitole[0].id);
   const [sectionIndex, setSectionIndex] = useState(0);
@@ -28,6 +38,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       return first ? [{ titlu: first.titlu, text: first.text }] : [];
     },
   );
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const revealTimer = useRef(0);
   const [announcement, setAnnouncement] = useState<{
     text: string;
@@ -193,6 +204,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         text: "Aici se termină povestea asediului. Dacă mai ai întrebări despre cetate, despre oștire sau despre Ștefan, întreabă-mă.",
         seq: Date.now(),
       });
+      setSuggestions(JURY_QUESTIONS);
       void speech.speak(
         "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
       );
@@ -236,6 +248,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setLiveImage(null);
     setReveal(1);
     setStoryLog([]);
+    setSuggestions([]);
     setView("story");
     void playFrom(0);
   }
@@ -344,6 +357,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               onSurprise={startStory}
               stories={storyLog}
               reveal={reveal}
+              suggestions={suggestions}
               className="min-h-0 flex-1"
             />
           </div>

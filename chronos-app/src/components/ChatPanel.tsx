@@ -48,6 +48,8 @@ type ChatPanelProps = {
   stories?: { titlu: string; text: string }[];
   /** Cat din ultimul fragment s-a rostit (0..1). */
   reveal?: number;
+  /** Intrebari sugerate, afisate dupa ce povestea s-a terminat. */
+  suggestions?: string[];
 };
 
 export function ChatPanel({
@@ -63,6 +65,7 @@ export function ChatPanel({
   onSurprise,
   stories = [],
   reveal = 1,
+  suggestions = [],
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -198,6 +201,17 @@ export function ChatPanel({
               : item.text}
           </div>
         ))}
+        {notices.map((notice, index) => (
+          <div
+            key={`notice-${index}`}
+            className="max-w-[92%] border-l-2 border-ochre py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/85"
+          >
+            <span className="mb-1 block text-xs text-plaster/45">
+              {chapter.personaj.nume}
+            </span>
+            {notice.text}
+          </div>
+        ))}
         {messages.map((message, index) => (
           <div
             key={`${message.role}-${index}`}
@@ -214,17 +228,6 @@ export function ChatPanel({
             {message.text}
           </div>
         ))}
-        {notices.map((notice, index) => (
-          <div
-            key={`notice-${index}`}
-            className="max-w-[92%] border-l-2 border-ochre py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/85"
-          >
-            <span className="mb-1 block text-xs text-plaster/45">
-              {chapter.personaj.nume}
-            </span>
-            {notice.text}
-          </div>
-        ))}
         {pending && (
           <p role="status" className="px-3 text-xs text-ochre">
             Caut în povestea acestui capitol…
@@ -239,6 +242,27 @@ export function ChatPanel({
         >
           {stt.error}
         </p>
+      ) : null}
+
+      {suggestions.length > 0 ? (
+        <div className="border-t border-plaster/10 px-4 py-2.5">
+          <p className="mb-2 text-[10px] uppercase tracking-[0.12em] text-plaster/35">
+            Întrebări sugerate
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {suggestions.map((question) => (
+              <button
+                key={question}
+                type="button"
+                disabled={pending}
+                onClick={() => void send(question)}
+                className="min-h-8 rounded-full border border-plaster/15 px-3 text-[11px] text-plaster/65 transition-colors hover:border-ochre/60 hover:text-plaster disabled:opacity-40"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
 
       {onSurprise ? (
