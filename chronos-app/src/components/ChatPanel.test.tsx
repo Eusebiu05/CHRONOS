@@ -10,11 +10,14 @@ const stt = { supported: false, listening: false, error: null, start: () => {}, 
 afterEach(cleanup);
 
 describe("ChatPanel", () => {
-  it("asks about a section when its chip is clicked", async () => {
+  it("sends the typed question and speaks the reply", async () => {
     const onSpeak = vi.fn();
     render(<ChatPanel chapter={chapter} onSpeak={onSpeak} stt={stt} transcript={null} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Mănăstirea Humor" }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Spune-mi despre Mănăstirea Humor." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Trimite" }));
 
     await waitFor(() =>
       expect(screen.getAllByText(/Spune-mi despre Mănăstirea Humor/)).toHaveLength(1),

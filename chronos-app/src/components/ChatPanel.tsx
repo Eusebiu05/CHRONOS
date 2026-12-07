@@ -201,20 +201,6 @@ export function ChatPanel({
         )}
       </div>
 
-      <div className="thin-scroll flex flex-wrap gap-1.5 border-t border-plaster/10 px-4 py-2.5">
-        {chapter.sectiuni.slice(0, 3).map((section) => (
-          <button
-            key={section.titlu}
-            type="button"
-            disabled={pending}
-            onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
-            className="min-h-8 rounded-full border border-plaster/12 px-3 text-[11px] text-plaster/55 transition-colors hover:border-ochre/60 hover:text-plaster"
-          >
-            {section.titlu}
-          </button>
-        ))}
-      </div>
-
       {stt.error ? (
         <p
           role="alert"
