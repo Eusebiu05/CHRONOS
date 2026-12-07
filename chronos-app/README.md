@@ -50,7 +50,7 @@ singură sursă. Serverul aplicației vorbește cu orice API compatibil OpenAI
 
 ```bash
 # llama.cpp (recomandat, fără instalare)
-llama-server.exe -m qwen2.5-1.5b-q4.gguf --port 8080 -c 4096 --threads 8
+llama-server.exe -m qwen2.5-3b-q4.gguf --port 8080 -c 4096 --threads 8
 
 # sau Ollama
 ollama serve
@@ -58,7 +58,7 @@ ollama pull qwen2.5:7b
 ```
 
 Variabile opționale: `LLM_BASE_URL` (implicit `http://127.0.0.1:8080/v1`),
-`LLM_MODEL` (implicit `qwen2.5-1.5b-instruct-q4_k_m`). Pentru Ollama:
+`LLM_MODEL` (implicit `qwen2.5-3b-instruct-q4_k_m`). Pentru Ollama:
 `LLM_BASE_URL=http://127.0.0.1:11434/v1`.
 
 Fără model, `src/lib/answer.ts` cade pe extragerea propozițiilor relevante, ca
