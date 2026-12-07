@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "link": "browser --ws--> esp#1 --usb-serial(115200)--> arduino uno",
+  "commands": {
+    "move": { "args": { "dir": ["fwd", "back", "left", "right"], "speed": [0, 255], "ms": [0, 60000] } },
+    "spin": { "args": { "deg": [-3600, 3600], "speed": [0, 255] } },
+    "stop": { "args": {} },
+    "speak": { "args": { "text": "string, max 200" } },
+    "setSpeed": { "args": { "value": [0, 255] } }
+  },
+  "events": {
+    "telemetry": { "args": { "distanceCm": "number", "state": "idle|moving|speaking" } },
+    "ack": { "args": { "id": "string" } }
+  },
+  "envelope": { "v": 1, "id": "string", "type": "cmd|event", "name": "string", "args": "object" }
+}
