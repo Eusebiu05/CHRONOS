@@ -4,3 +4,4 @@ out/
 *.log
 .env*
 .superpowers/
+chronos-app/public/robot-audio/
