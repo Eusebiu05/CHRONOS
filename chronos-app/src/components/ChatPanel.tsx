@@ -174,7 +174,7 @@ export function ChatPanel({
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, stories.length]);
+  }, [messages, stories.length, reveal]);
 
   return (
     <section
