@@ -1,0 +1,45 @@
+{
+  "id": "bucovina-medievala",
+  "titlu": "Bucovina medievală",
+  "perioada": "sec. XV–XVI",
+  "capitole": [
+    {
+      "id": "manastirile-pictate",
+      "titlu": "Mănăstirile pictate",
+      "an": "1488–1585",
+      "media": { "type": "image", "src": "", "poster": "" },
+      "personaj": {
+        "nume": "Cronicarul",
+        "rol": "călugăr cronicar",
+        "descriere": "Martor al zidirii mănăstirilor"
+      },
+      "replici": [
+        "Bine ai venit în Bucovina medievală.",
+        "Pereții mănăstirilor spun povestea în fresce."
+      ],
+      "fapte": [
+        "Mănăstirea Voroneț a fost zidită în 1488, în timpul lui Ștefan cel Mare.",
+        "Voronețul este numit „Capela Sixtină a Estului” pentru fresca de pe peretele de vest.",
+        "Mănăstirile pictate din Bucovina sunt monumente UNESCO."
+      ],
+      "needsReview": true
+    },
+    {
+      "id": "curtea-lui-stefan",
+      "titlu": "Curtea lui Ștefan cel Mare",
+      "an": "1457–1504",
+      "media": { "type": "image", "src": "", "poster": "" },
+      "personaj": {
+        "nume": "Curteanul",
+        "rol": "dregător al curții",
+        "descriere": "Povestește despre domnie și zidiri"
+      },
+      "replici": ["Sala domnească primește solii.", "Domnul ține sfat cu boierii."],
+      "fapte": [
+        "Ștefan cel Mare a domnit în Moldova între 1457 și 1504.",
+        "În timpul domniei sale au fost ridicate și întărite numeroase mănăstiri."
+      ],
+      "needsReview": true
+    }
+  ]
+}
