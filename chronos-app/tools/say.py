@@ -24,6 +24,14 @@ COMPRESS = (
     "acompressor=threshold=-20dB:ratio=4:attack=5:release=100,"
     "loudnorm=I=-14:TP=-1.5:LRA=9"
 )
+# Vocea lui Chronos: joasa, cu ecou de piatra, fara sa sune a robot.
+CHRONOS = (
+    "aecho=0.85:0.9:70|130:0.35|0.18,"
+    "bass=g=9:f=100:w=0.7,"
+    "acompressor=threshold=-18dB:ratio=6:attack=4:release=160,"
+    "loudnorm=I=-15:TP=-1.5:LRA=8"
+)
+CHRONOS_PITCH = 0.8
 
 
 def ffmpeg_exe() -> str:
@@ -73,24 +81,50 @@ def google_tts(text: str, out_path: Path) -> None:
     out_path.write_bytes(audio)
 
 
-def edge_tts_speak(text: str, out_path: Path) -> None:
+def edge_tts_speak(text: str, out_path: Path, rate: str = "-2%") -> None:
     import edge_tts
 
     async def run() -> None:
-        await edge_tts.Communicate(text, "ro-RO-EmilNeural", rate="-2%").save(
+        await edge_tts.Communicate(text, "ro-RO-EmilNeural", rate=rate).save(
             str(out_path)
         )
 
-    asyncio.run(run())
+    # Serviciul cade des; taiem repede si trecem pe vocea locala.
+    asyncio.run(asyncio.wait_for(run(), timeout=10))
 
 
-def encode(src: Path, dst: Path, pitch: float = 1.0) -> None:
-    filters = COMPRESS
+def andrei_tts(text: str, out_path: Path) -> None:
+    """Voce masculina OneCore din Windows, rezerva offline pentru edge-tts."""
+    script = Path(__file__).with_name("win_tts.ps1")
+    subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script),
+            "-Text",
+            text,
+            "-Out",
+            str(out_path),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    if not out_path.exists() or out_path.stat().st_size == 0:
+        raise RuntimeError("windows tts nu a produs audio")
+
+
+def encode(src: Path, dst: Path, pitch: float = 1.0, style: str = "robot") -> None:
+    parts: list[str] = []
     if pitch != 1.0:
-        filters = (
-            f"asetrate=24000*{pitch},aresample={SAMPLE_RATE},atempo={1 / pitch:.4f},"
-            + COMPRESS
+        parts.append(
+            f"aresample=24000,asetrate=24000*{pitch},"
+            f"aresample={SAMPLE_RATE},atempo={1 / pitch:.4f}"
         )
+    parts.append(CHRONOS if style == "chronos" else COMPRESS)
+    filters = ",".join(parts)
     subprocess.run(
         [
             ffmpeg_exe(),
@@ -114,22 +148,34 @@ def encode(src: Path, dst: Path, pitch: float = 1.0) -> None:
     )
 
 
-def text_to_mp3(text: str, out_path: Path, engine: str = "auto") -> int:
+def text_to_mp3(
+    text: str, out_path: Path, engine: str = "auto", style: str = "robot"
+) -> int:
     errors: list[str] = []
+    edge_pitch = CHRONOS_PITCH if style == "chronos" else 1.0
+    edge_rate = "-10%" if style == "chronos" else "-2%"
+    local_pitch = 0.8 if style == "chronos" else 1.0
+    google_pitch = 0.7 if style == "chronos" else 0.85
+    edge_attempt = (lambda t, o: edge_tts_speak(t, o, edge_rate), edge_pitch)
+    local_attempt = (andrei_tts, local_pitch)
+    if engine == "edge":
+        attempts = [edge_attempt]
+    elif engine == "andrei":
+        attempts = [local_attempt]
+    elif engine == "google":
+        attempts = [(google_tts, google_pitch)]
+    else:
+        attempts = [edge_attempt, local_attempt]
+        if style != "chronos":  # Google Translate nu are voce masculina
+            attempts.append((google_tts, google_pitch))
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / "voice.raw"
-        if engine == "edge":
-            attempts = [(edge_tts_speak, 1.0)]
-        elif engine == "google":
-            attempts = [(google_tts, 0.85)]
-        else:
-            attempts = [(edge_tts_speak, 1.0), (google_tts, 0.85)]
 
         for synthesize, pitch in attempts:
             try:
                 synthesize(text, raw)
                 out_path.parent.mkdir(parents=True, exist_ok=True)
-                encode(raw, out_path, pitch)
+                encode(raw, out_path, pitch, style)
                 break
             except Exception as error:  # incearca urmatorul motor
                 errors.append(f"{synthesize.__name__}: {error}")
@@ -143,19 +189,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--engine", default="auto", choices=["auto", "google", "edge"])
+    parser.add_argument(
+        "--engine", default="auto", choices=["auto", "google", "edge", "andrei"]
+    )
+    parser.add_argument("--style", default="robot", choices=["robot", "chronos"])
     args = parser.parse_args()
 
     if args.out == "-":
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "voice.mp3"
-            size = text_to_mp3(args.text, target, args.engine)
+            size = text_to_mp3(args.text, target, args.engine, args.style)
             sys.stdout.buffer.write(target.read_bytes())
             sys.stdout.buffer.flush()
             print(size, file=sys.stderr)
         return 0
 
-    size = text_to_mp3(args.text, Path(args.out), args.engine)
+    size = text_to_mp3(args.text, Path(args.out), args.engine, args.style)
     print(size)
     return 0
 
