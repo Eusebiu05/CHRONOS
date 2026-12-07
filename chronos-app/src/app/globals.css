@@ -547,6 +547,17 @@ button:disabled {
   width: 100%;
   object-fit: cover;
 }
+.art-image {
+  animation: art-fade 0.8s ease;
+}
+@keyframes art-fade {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .story-shade {
   position: absolute;
   inset: 0;

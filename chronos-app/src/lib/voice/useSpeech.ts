@@ -67,6 +67,9 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
   const levelRafRef = useRef(0);
   // Nivelul vocii, citit de masca fara re-randari React.
   const levelRef = useRef(0);
+  // Cat la suta din replica s-a rostit (0..1), pentru textul care se scrie singur.
+  const progressRef = useRef(0);
+  const fallbackTimer = useRef(0);
 
   const stopAudio = useCallback(() => {
     audioRef.current?.pause();
@@ -74,6 +77,10 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
     if (levelRafRef.current) {
       cancelAnimationFrame(levelRafRef.current);
       levelRafRef.current = 0;
+    }
+    if (fallbackTimer.current) {
+      window.clearInterval(fallbackTimer.current);
+      fallbackTimer.current = 0;
     }
     levelRef.current = 0;
     sourceRef.current?.disconnect();
@@ -117,6 +124,9 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
         sum += value * value;
       }
       levelRef.current = Math.min(1, Math.sqrt(sum / data.length) * 9);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        progressRef.current = Math.min(1, audio.currentTime / audio.duration);
+      }
       levelRafRef.current = requestAnimationFrame(tick);
     };
     tick();
@@ -191,8 +201,21 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
       .getVoices()
       .find((item) => item.lang.toLowerCase().startsWith("ro"));
     if (voice) utterance.voice = voice;
+    progressRef.current = 0;
+    const startedAt = Date.now();
+    // fara timp real de la vocea locala: estimam dupa lungimea textului
+    const estimatedMs = Math.max(1200, (text.length / 13) * 1000);
+    if (fallbackTimer.current) window.clearInterval(fallbackTimer.current);
+    fallbackTimer.current = window.setInterval(() => {
+      progressRef.current = Math.min(1, (Date.now() - startedAt) / estimatedMs);
+    }, 120);
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => {
+      if (fallbackTimer.current) {
+        window.clearInterval(fallbackTimer.current);
+        fallbackTimer.current = 0;
+      }
+      progressRef.current = 1;
       setSpeaking(false);
       onEndRef.current?.();
     };
@@ -204,6 +227,7 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
     async (text: string) => {
       const seq = ++speakSeqRef.current;
       stopAudio();
+      progressRef.current = 0;
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -261,5 +285,6 @@ export function useSpeech({ onTranscript, onEnd }: UseSpeechOptions = {}) {
     speak,
     cancel,
     levelRef,
+    progressRef,
   };
 }

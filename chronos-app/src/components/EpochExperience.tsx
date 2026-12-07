@@ -21,6 +21,8 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [voiceOn] = useState(true);
   const [scene, setScene] = useState<Scene | null>(null);
   const [liveImage, setLiveImage] = useState<SectionImage | null>(null);
+  const [reveal, setReveal] = useState(1);
+  const revealTimer = useRef(0);
   const [announcement, setAnnouncement] = useState<{
     text: string;
     seq: number;
@@ -117,6 +119,26 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     [speech],
   );
 
+  // textul din chat se scrie in ritmul vocii
+  const startReveal = useCallback(
+    (start: number, span: number) => {
+      if (revealTimer.current) window.clearInterval(revealTimer.current);
+      setReveal(start);
+      revealTimer.current = window.setInterval(() => {
+        setReveal(start + Math.min(1, speech.progressRef.current) * span);
+      }, 120);
+    },
+    [speech],
+  );
+
+  const stopReveal = useCallback(() => {
+    if (revealTimer.current) {
+      window.clearInterval(revealTimer.current);
+      revealTimer.current = 0;
+    }
+    setReveal(1);
+  }, []);
+
   // Povestea curge singura: fiecare fragment isi schimba imaginea in fundal.
   const playFrom = useCallback(
     async (startIndex: number) => {
@@ -130,17 +152,25 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         setScene(null);
         const imagini = current.imagini ?? [];
         // doua imagini: prima jumatate de paragraf, apoi a doua
-        const [first, second] =
+        const parts: [string, string] =
           imagini.length > 1 ? splitInTwo(current.text) : [current.text, ""];
-        setLiveImage(imagini[0] ?? null);
-        await speakSection(first);
-        if (!autoRef.current) break;
-        if (second) {
-          setLiveImage(imagini[1] ?? imagini[0] ?? null);
-          await speakSection(second);
+        let consumed = 0;
+        for (let p = 0; p < parts.length; p += 1) {
+          const part = parts[p];
+          if (!part) continue;
+          setLiveImage(imagini[p] ?? imagini[0] ?? null);
+          startReveal(
+            consumed / current.text.length,
+            part.length / current.text.length,
+          );
+          await speakSection(part);
+          consumed += part.length + 1;
+          if (!autoRef.current) break;
         }
+        stopReveal();
       }
       setLiveImage(null);
+      stopReveal();
       autoRef.current = false;
       beatRef.current = 255;
       if (robotOnline) robot.send("beat", { index: 255 });
@@ -153,17 +183,18 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
       );
     },
-    [chapter, robot, robotOnline, speech, speakSection],
+    [chapter, robot, robotOnline, speech, speakSection, startReveal, stopReveal],
   );
 
   const playSection = useCallback(async () => {
     if (autoRef.current || speech.speaking) {
       autoRef.current = false;
       speech.cancel();
+      stopReveal();
       return;
     }
     await playFrom(sectionIndex);
-  }, [playFrom, sectionIndex, speech]);
+  }, [playFrom, sectionIndex, speech, stopReveal]);
   function chooseChapter(id: string, index = 0) {
     speech.cancel();
     speech.stop();
@@ -189,6 +220,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setSectionIndex(0);
     setScene(null);
     setLiveImage(null);
+    setReveal(1);
     setView("story");
     void playFrom(0);
   }
@@ -295,7 +327,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               onScene={setScene}
               announcement={announcement}
               onSurprise={startStory}
-              story={{ titlu: section.titlu, text: section.text }}
+              story={{ titlu: section.titlu, text: section.text, reveal }}
               className="min-h-0 flex-1"
             />
           </div>

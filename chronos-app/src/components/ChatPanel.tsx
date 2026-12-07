@@ -9,6 +9,16 @@ import { cn } from "@/lib/cn";
 
 type Scene = SectionImage & { an?: number };
 
+// textul se arata pana la cuvantul rostit acum; cand lectura se opreste, apare intreg
+const storyText = (story: { text: string; reveal?: number }) => {
+  const ratio = story.reveal ?? 1;
+  if (ratio >= 1) return story.text;
+  const cut = Math.floor(story.text.length * Math.max(0, ratio));
+  const visible = story.text.slice(0, cut);
+  const lastSpace = visible.lastIndexOf(" ");
+  return lastSpace > 0 ? visible.slice(0, lastSpace) : visible;
+};
+
 type Message = { role: "user" | "bot"; text: string };
 
 type SpeechControls = {
@@ -35,7 +45,7 @@ type ChatPanelProps = {
   /** Butonul de deasupra casetei de scris. */
   onSurprise?: () => void;
   /** Fragmentul care se aude acum, scris in capul conversatiei. */
-  story?: { titlu: string; text: string };
+  story?: { titlu: string; text: string; reveal?: number };
 };
 
 export function ChatPanel({
@@ -177,7 +187,7 @@ export function ChatPanel({
             <span className="mb-1 block text-xs uppercase tracking-[0.12em] text-plaster/35">
               Povestea · {story.titlu}
             </span>
-            {story.text}
+            {storyText(story)}
           </div>
         ) : null}
         {messages.map((message, index) => (
