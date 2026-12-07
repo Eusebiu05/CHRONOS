@@ -52,7 +52,15 @@ export function ChatPanel({
       const parsed = raw ? (JSON.parse(raw) as unknown) : null;
       if (Array.isArray(parsed) && parsed.length > 0) {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a saved conversation after hydration
-        setMessages(parsed as Message[]);
+        setMessages(
+          parsed.filter(
+            (m): m is Message =>
+              typeof m === "object" &&
+              m !== null &&
+              (m.role === "user" || m.role === "bot") &&
+              typeof m.text === "string",
+          ),
+        );
       }
     } catch {
       // ignore a broken stored conversation
@@ -60,15 +68,29 @@ export function ChatPanel({
   }, [storageKey]);
   const [input, setInput] = useState("");
   const sentSeq = useRef(0);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const listRef = useRef<HTMLDivElement>(null);
 
   const send = useCallback(
     async (raw: string) => {
       const text = raw.trim();
-      if (!text) return;
+      if (!text || busy.current) return;
+      busy.current = true;
+      setPending(true);
       setInput("");
       setMessages((prev) => [...prev, { role: "user", text }]);
       const reply = await answer(text, chapter);
+      if (!mounted.current) return;
+      busy.current = false;
+      setPending(false);
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
       onAnswer?.(text);
       onSpeak(reply);
@@ -104,8 +126,14 @@ export function ChatPanel({
   }, [messages]);
 
   return (
-    <section className={cn("flex min-h-0 flex-col", className)} aria-label="Conversație">
-      <div ref={listRef} className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+    <section
+      className={cn("flex min-h-0 flex-col", className)}
+      aria-label="Conversație"
+    >
+      <div
+        ref={listRef}
+        className="thin-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+      >
         {messages.map((message, index) => (
           <p
             key={`${message.role}-${index}`}
@@ -122,6 +150,11 @@ export function ChatPanel({
             {message.text}
           </p>
         ))}
+        {pending && (
+          <p role="status" className="px-3 text-xs text-ochre">
+            Caut în povestea acestui capitol…
+          </p>
+        )}
       </div>
 
       <div className="thin-scroll flex flex-wrap gap-1.5 border-t border-plaster/10 px-4 py-2.5">
@@ -129,6 +162,7 @@ export function ChatPanel({
           <button
             key={section.titlu}
             type="button"
+            disabled={pending}
             onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
             className="min-h-8 rounded-full border border-plaster/12 px-3 text-[11px] text-plaster/55 transition-colors hover:border-ochre/60 hover:text-plaster"
           >
@@ -138,7 +172,10 @@ export function ChatPanel({
       </div>
 
       {stt.error ? (
-        <p role="alert" className="border-t border-oxblood/40 px-4 py-2 text-sm text-oxblood">
+        <p
+          role="alert"
+          className="border-t border-oxblood/40 px-4 py-2 text-sm text-oxblood"
+        >
           {stt.error}
         </p>
       ) : null}
@@ -151,6 +188,7 @@ export function ChatPanel({
         }}
       >
         <textarea
+          aria-label="Întrebarea ta pentru ghid"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {
@@ -168,7 +206,9 @@ export function ChatPanel({
             type="button"
             onClick={stt.listening ? stt.stop : stt.start}
             aria-pressed={stt.listening}
-            aria-label={stt.listening ? "Oprește microfonul" : "Pornește microfonul"}
+            aria-label={
+              stt.listening ? "Oprește microfonul" : "Pornește microfonul"
+            }
             className={cn(
               "min-h-11 min-w-11 rounded-sm border px-3 text-sm transition-colors",
               stt.listening
@@ -196,6 +236,7 @@ export function ChatPanel({
         ) : null}
         <button
           type="submit"
+          disabled={pending || !input.trim()}
           className="min-h-11 rounded-sm bg-ochre px-4 text-sm font-medium text-ink transition-colors hover:bg-ochre/85"
         >
           Trimite

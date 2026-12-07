@@ -21,7 +21,29 @@ const MAX_SENTENCES = 3;
 
 /** Offline fallback: picks documentation sentences that match the question. */
 export function extractAnswer(question: string, chapter: Chapter): string {
-  const words = tokens(question);
+  const normalizedQuestion = normalize(question);
+  const namedSection = chapter.sectiuni.find((section) =>
+    normalizedQuestion.includes(normalize(section.titlu)),
+  );
+  if (namedSection)
+    return sentences(namedSection.text).slice(0, MAX_SENTENCES).join(" ");
+  const ignored = new Set([
+    "spune",
+    "despre",
+    "este",
+    "sunt",
+    "care",
+    "cand",
+    "cum",
+    "cine",
+    "fost",
+    "pentru",
+    "ceva",
+    "poti",
+    "mai",
+    "din",
+  ]);
+  const words = tokens(question).filter((word) => !ignored.has(word));
   const all = sentences(chapter.documentatie);
 
   const ranked = all
@@ -38,7 +60,8 @@ export function extractAnswer(question: string, chapter: Chapter): string {
     .slice(0, MAX_SENTENCES)
     .sort((a, b) => a.index - b.index);
 
-  if (ranked.length === 0) return all[0] ?? "";
+  if (ranked.length === 0)
+    return "Nu am găsit informații despre această întrebare în capitolul curent. Alege unul dintre subiectele sugerate sau explorează un alt capitol.";
   return ranked.map((item) => item.sentence).join(" ");
 }
 
@@ -46,10 +69,14 @@ export function extractAnswer(question: string, chapter: Chapter): string {
  * Answers from the chapter documentation: the model when it is running,
  * the extractive fallback when it is not.
  */
-export async function answer(question: string, chapter: Chapter): Promise<string> {
+export async function answer(
+  question: string,
+  chapter: Chapter,
+): Promise<string> {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ question, documentation: chapter.documentatie }),
     });

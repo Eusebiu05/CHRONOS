@@ -5,35 +5,59 @@ import { useMemo, useState } from "react";
 import type { Epoch, Poi } from "@/lib/content";
 import { MAX_YEAR, MIN_YEAR, poisUpToYear } from "@/lib/map";
 
-const LeafletMap = dynamic(() => import("./LeafletMap").then((mod) => mod.LeafletMap), {
-  ssr: false,
-  loading: () => <div className="h-full w-full bg-voronet" />,
-});
+const LeafletMap = dynamic(
+  () => import("./LeafletMap").then((mod) => mod.LeafletMap),
+  {
+    ssr: false,
+    loading: () => <div className="h-full w-full bg-voronet" />,
+  },
+);
 
-type BucovinaMapProps = { epoch: Epoch; onAsk(question: string): void };
+type BucovinaMapProps = {
+  epoch: Epoch;
+  onAsk(question: string, chapterId?: string): void;
+};
 
 export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
-  const years = useMemo(() => epoch.puncte.map((poi) => poi.an), [epoch.puncte]);
+  const years = useMemo(
+    () => epoch.puncte.map((poi) => poi.an),
+    [epoch.puncte],
+  );
   const minYear = years.length ? Math.min(...years) : MIN_YEAR;
   const maxYear = years.length ? Math.max(...years) : MAX_YEAR;
 
   const [year, setYear] = useState(maxYear);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const visible = useMemo(() => poisUpToYear(epoch.puncte, year), [epoch.puncte, year]);
+  const visible = useMemo(
+    () => poisUpToYear(epoch.puncte, year),
+    [epoch.puncte, year],
+  );
 
-  const selected: Poi | null = visible.find((poi) => poi.id === selectedId) ?? null;
+  const selected: Poi | null =
+    visible.find((poi) => poi.id === selectedId) ?? null;
   const chapter = selected
-    ? epoch.capitole.find((item) => item.id === selected.capitolId) ?? null
+    ? (epoch.capitole.find((item) => item.id === selected.capitolId) ?? null)
     : null;
-  const section = chapter?.sectiuni.find((item) => item.titlu === selected?.sectiune) ?? null;
+  const section =
+    chapter?.sectiuni.find((item) => item.titlu === selected?.sectiune) ?? null;
 
   return (
-    <section aria-label="Hartă" className="relative h-full min-h-0 overflow-hidden">
-      <LeafletMap puncte={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
+    <section
+      aria-label="Hartă"
+      className="relative h-full min-h-0 overflow-hidden"
+    >
+      <LeafletMap
+        puncte={visible}
+        selectedId={selected?.id ?? null}
+        onSelect={setSelectedId}
+      />
 
       <div className="absolute inset-x-0 top-0 z-[500] flex items-center gap-3 border-b border-plaster/10 bg-ink/85 px-5 py-2.5 backdrop-blur-sm">
-        <label htmlFor="year" className="text-[11px] tracking-[0.14em] text-plaster/45">
+        <label
+          htmlFor="year"
+          className="text-[11px] tracking-[0.14em] text-plaster/45"
+        >
           anul
         </label>
         <input
@@ -46,7 +70,9 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           onChange={(event) => setYear(Number(event.target.value))}
           className="flex-1 accent-ochre"
         />
-        <span className="w-12 text-right font-display text-base text-ochre">{year}</span>
+        <span className="w-12 text-right font-display text-base text-ochre">
+          {year}
+        </span>
         <span className="text-[11px] text-plaster/40" aria-live="polite">
           {visible.length} locuri
         </span>
@@ -73,7 +99,9 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           </div>
           <button
             type="button"
-            onClick={() => onAsk(`Spune-mi despre ${selected.titlu}.`)}
+            onClick={() =>
+              onAsk(`Spune-mi despre ${selected.titlu}.`, selected.capitolId)
+            }
             className="mt-3 min-h-11 w-full rounded-sm border border-ochre/40 text-sm text-ochre transition-colors hover:bg-ochre/10"
           >
             Întreabă despre {selected.titlu}

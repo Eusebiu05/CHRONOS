@@ -1,49 +1,78 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEpoch } from "@/lib/content";
 import { EpochExperience } from "./EpochExperience";
 
 vi.mock("./LeafletMap", () => ({
-  LeafletMap: () => <div data-testid="leaflet" />,
+  LeafletMap: ({ onSelect }: { onSelect(id: string): void }) => (
+    <button onClick={() => onSelect("cetatea-sucevei")}>
+      Selectează cetatea
+    </button>
+  ),
 }));
-
+vi.mock("@/lib/answer", () => ({
+  answer: vi.fn(async (_q, chapter) => chapter.titlu),
+}));
+import { answer } from "@/lib/answer";
 const epoch = getEpoch("bucovina-medievala");
-const titles = [
-  ...epoch.capitole.map((chapter) => chapter.titlu),
-  ...epoch.puncte.map((poi) => poi.titlu),
-];
-
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.clearAllMocks();
+});
 
 describe("EpochExperience", () => {
-  it("starts with the chapter chooser", () => {
+  it("opens directly into the first story without a blocking chooser", () => {
     render(<EpochExperience epoch={epoch} />);
-    expect(screen.getByText(/alege un capitol/i)).toBeTruthy();
-  });
-
-  it("shows the chosen chapter", () => {
-    render(<EpochExperience epoch={epoch} />);
-    fireEvent.click(
-      screen.getAllByRole("button", { name: /Curtea lui Ștefan cel Mare/ })[0],
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      epoch.capitole[0].titlu,
     );
-    expect(screen.getByRole("heading", { name: "Curtea lui Ștefan cel Mare" })).toBeTruthy();
+    expect(screen.queryByText(/alege un capitol/i)).toBeNull();
   });
-
+  it("resets the section when changing chapters", () => {
+    render(<EpochExperience epoch={epoch} />);
+    fireEvent.change(screen.getByLabelText("EXPLOREAZĂ CAPITOLUL"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Curtea lui Ștefan cel Mare/ }),
+    );
+    expect(
+      (screen.getByLabelText("EXPLOREAZĂ CAPITOLUL") as HTMLSelectElement)
+        .value,
+    ).toBe("0");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      epoch.capitole[1].titlu,
+    );
+  });
   it("picks a random moment and opens the chat on demand", () => {
     render(<EpochExperience epoch={epoch} />);
-    fireEvent.click(screen.getByRole("button", { name: "Aleatoriu" }));
-    const heading = screen.getByRole("heading", { level: 1 }).textContent ?? "";
-    expect(titles).toContain(heading);
-    fireEvent.click(screen.getByRole("button", { name: "Chat" }));
+    fireEvent.click(screen.getByRole("button", { name: /Surprinde-mă/ }));
+    expect(epoch.capitole.map((c) => c.titlu)).toContain(
+      screen.getByRole("heading", { level: 1 }).textContent,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Întreabă ghidul" }));
     expect(screen.getByRole("textbox")).toBeTruthy();
   });
-
-  it("offers the robot scene for the siege epoch", () => {
-    const siege = getEpoch("asediul-sucevei");
-    render(<EpochExperience epoch={siege} />);
-    fireEvent.click(screen.getAllByRole("button", { name: /Asediul din 1476/ })[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Detalii" }));
-    expect(screen.getByRole("button", { name: /Pornește scena/ })).toBeTruthy();
+  it("asks about a selected section only once", async () => {
+    render(<EpochExperience epoch={epoch} />);
+    fireEvent.click(screen.getByRole("button", { name: /Hai să vorbim/ }));
+    await waitFor(() => expect(answer).toHaveBeenCalledTimes(1));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Curtea lui Ștefan cel Mare/ }),
+    );
+    expect(answer).toHaveBeenCalledTimes(1);
+  });
+  it("does not expose robot controls in the demo", () => {
+    render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);
+    expect(screen.queryByRole("link", { name: /robot/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /robot/i })).toBeNull();
   });
 });
