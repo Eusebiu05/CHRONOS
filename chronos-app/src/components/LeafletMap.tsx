@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import type { Poi } from "@/lib/content";
 import "leaflet/dist/leaflet.css";
 
@@ -28,49 +27,21 @@ type LeafletMapProps = {
   onSelect(id: string): void;
 };
 
-function FitBounds({ puncte }: { puncte: Poi[] }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (puncte.length === 0) return;
-
-    // The map mounts inside a dynamic container; wait a frame so it has a size.
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-      if (puncte.length === 1) {
-        map.setView([puncte[0].lat, puncte[0].lon], 11);
-        return;
-      }
-      const lats = puncte.map((poi) => poi.lat);
-      const lons = puncte.map((poi) => poi.lon);
-      map.fitBounds(
-        [
-          [Math.min(...lats), Math.min(...lons)],
-          [Math.max(...lats), Math.max(...lons)],
-        ],
-        { padding: [64, 64], maxZoom: 11 },
-      );
-    }, 150);
-
-    return () => clearTimeout(timer);
-  }, [map, puncte]);
-
-  return null;
-}
-
 export function LeafletMap({ puncte, selectedId, onSelect }: LeafletMapProps) {
   return (
     <MapContainer
-      center={[47.66, 25.9]}
+      center={[47.68, 25.9]}
       zoom={9}
       scrollWheelZoom
       className="h-full w-full"
     >
       <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a>'
       />
-      <FitBounds puncte={puncte} />
+      <TileLayer
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+      />
       {puncte.map((poi) => (
         <Marker
           key={poi.id}

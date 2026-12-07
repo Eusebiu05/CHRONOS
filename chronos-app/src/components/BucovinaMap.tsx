@@ -28,8 +28,8 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
     <section aria-label="Hartă" className="relative h-full min-h-0 overflow-hidden">
       <LeafletMap puncte={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
 
-      <div className="absolute inset-x-0 top-0 z-[500] flex items-center gap-3 bg-ink/85 px-4 py-2 backdrop-blur-sm">
-        <label htmlFor="year" className="text-xs text-plaster/70">
+      <div className="absolute inset-x-0 top-0 z-[500] flex items-center gap-3 border-b border-plaster/10 bg-ink/85 px-5 py-2.5 backdrop-blur-sm">
+        <label htmlFor="year" className="text-[11px] tracking-[0.14em] text-plaster/45">
           anul
         </label>
         <input
@@ -43,13 +43,13 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           className="flex-1 accent-ochre"
         />
         <span className="w-12 text-right font-display text-base text-ochre">{year}</span>
-        <span className="text-xs text-plaster/50" aria-live="polite">
+        <span className="text-[11px] text-plaster/40" aria-live="polite">
           {visible.length} locuri
         </span>
       </div>
 
       {selected && section ? (
-        <article className="absolute inset-x-0 bottom-0 z-[500] border-t border-ochre/30 bg-ink/95 px-4 py-3 backdrop-blur-sm">
+        <article className="absolute inset-x-0 bottom-0 z-[500] border-t border-ochre/25 bg-ink/95 px-5 py-4 backdrop-blur-sm">
           <div className="flex gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -70,7 +70,7 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
           <button
             type="button"
             onClick={() => onAsk(`Spune-mi despre ${selected.titlu}.`)}
-            className="mt-3 min-h-11 w-full rounded-sm bg-ochre/15 text-sm text-ochre transition-colors hover:bg-ochre/25"
+            className="mt-3 min-h-11 w-full rounded-sm border border-ochre/40 text-sm text-ochre transition-colors hover:bg-ochre/10"
           >
             Întreabă despre {selected.titlu}
           </button>

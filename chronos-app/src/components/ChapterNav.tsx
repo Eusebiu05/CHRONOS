@@ -11,8 +11,8 @@ type ChapterNavProps = {
 
 export function ChapterNav({ chapters, activeId, onSelect }: ChapterNavProps) {
   return (
-    <nav aria-label="Capitole" className="border-b border-ochre/20">
-      <ol className="thin-scroll flex gap-1 overflow-x-auto px-3 py-2">
+    <nav aria-label="Capitole" className="border-b border-plaster/10">
+      <ol className="thin-scroll flex gap-6 overflow-x-auto px-5 py-3">
         {chapters.map((chapter) => {
           const active = chapter.id === activeId;
           return (
@@ -22,14 +22,16 @@ export function ChapterNav({ chapters, activeId, onSelect }: ChapterNavProps) {
                 onClick={() => onSelect(chapter.id)}
                 aria-current={active ? "true" : undefined}
                 className={cn(
-                  "min-h-11 rounded-sm px-3 py-1 text-left transition-colors",
+                  "group min-h-11 border-b text-left transition-colors",
                   active
-                    ? "bg-ochre/15 text-plaster"
-                    : "text-plaster/55 hover:bg-plaster/5 hover:text-plaster",
+                    ? "border-ochre text-plaster"
+                    : "border-transparent text-plaster/50 hover:border-plaster/25 hover:text-plaster",
                 )}
               >
-                <span className="block font-display text-xs text-ochre">{chapter.an}</span>
-                <span className="block text-sm">{chapter.titlu}</span>
+                <span className="block font-display text-[11px] tracking-[0.16em] text-ochre/80">
+                  {chapter.an}
+                </span>
+                <span className="block pb-1 text-sm">{chapter.titlu}</span>
               </button>
             </li>
           );

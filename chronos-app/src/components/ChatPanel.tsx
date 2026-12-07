@@ -37,18 +37,25 @@ export function ChatPanel({
   className,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
-  const [messages, setMessages] = useState<Message[]>(() => {
-    const opening = chapter.replici[0] ? [{ role: "bot" as const, text: chapter.replici[0] }] : [];
-    if (typeof window === "undefined") return opening;
+  const [messages, setMessages] = useState<Message[]>(() =>
+    chapter.replici[0] ? [{ role: "bot", text: chapter.replici[0] }] : [],
+  );
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
     try {
       const raw = window.localStorage.getItem(storageKey);
       const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed as Message[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a saved conversation after hydration
+        setMessages(parsed as Message[]);
+      }
     } catch {
       // ignore a broken stored conversation
     }
-    return opening;
-  });
+  }, [storageKey]);
   const [input, setInput] = useState("");
   const sentSeq = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -107,13 +114,13 @@ export function ChatPanel({
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-1 border-t border-ochre/15 px-3 py-2">
+      <div className="thin-scroll flex flex-wrap gap-1.5 border-t border-plaster/10 px-4 py-2.5">
         {chapter.sectiuni.map((section) => (
           <button
             key={section.titlu}
             type="button"
             onClick={() => void send(`Spune-mi despre ${section.titlu}.`)}
-            className="min-h-9 rounded-full border border-ochre/25 px-3 text-xs text-plaster/70 transition-colors hover:border-ochre hover:text-plaster"
+            className="min-h-8 rounded-full border border-plaster/12 px-3 text-[11px] text-plaster/55 transition-colors hover:border-ochre/60 hover:text-plaster"
           >
             {section.titlu}
           </button>

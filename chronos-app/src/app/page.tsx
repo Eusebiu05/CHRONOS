@@ -72,9 +72,9 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col bg-ink">
-      <header className="hidden shrink-0 items-center justify-between border-b border-ochre/20 px-6 py-3 md:flex">
-        <p className="font-display text-xl tracking-[0.18em] text-plaster">CHRONOS</p>
-        <nav aria-label="Vedere" className="flex gap-1">
+      <header className="hidden shrink-0 items-center justify-between border-b border-plaster/10 px-8 py-4 md:flex">
+        <p className="font-display text-lg tracking-[0.42em] text-plaster">CHRONOS</p>
+        <nav aria-label="Vedere" className="flex gap-6">
           {TABS.slice(0, 2).map(({ id, label }) => (
             <button
               key={id}
@@ -82,15 +82,17 @@ export default function Home() {
               onClick={() => setTab(id)}
               aria-pressed={tab === id}
               className={cn(
-                "min-h-9 rounded-sm px-3 text-sm transition-colors",
-                tab === id ? "bg-ochre/15 text-plaster" : "text-plaster/50 hover:text-plaster",
+                "min-h-9 border-b pb-1 text-[13px] transition-colors",
+                tab === id
+                  ? "border-ochre text-plaster"
+                  : "border-transparent text-plaster/45 hover:text-plaster",
               )}
             >
               {label}
             </button>
           ))}
         </nav>
-        <p className="text-sm text-plaster/50">
+        <p className="text-[11px] tracking-[0.16em] text-plaster/40">
           {epoch.titlu} · {epoch.perioada}
         </p>
       </header>
@@ -119,7 +121,7 @@ export default function Home() {
 
         <aside
           className={cn(
-            "flex min-h-0 flex-col border-ochre/20 md:border-l",
+            "flex min-h-0 flex-col border-plaster/10 md:border-l",
             (tab === "scena" || onMap) && "hidden md:flex",
           )}
         >
@@ -147,7 +149,7 @@ export default function Home() {
         </aside>
       </main>
 
-      <nav className="grid shrink-0 grid-cols-4 border-t border-ochre/20 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="grid shrink-0 grid-cols-4 border-t border-plaster/10 pb-[env(safe-area-inset-bottom)] md:hidden">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
@@ -155,11 +157,11 @@ export default function Home() {
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={cn(
-              "min-h-12 text-sm transition-colors",
-              tab === id ? "bg-ochre/15 text-plaster" : "text-plaster/55",
+              "min-h-12 text-[13px] transition-colors",
+              tab === id ? "text-plaster" : "text-plaster/45",
             )}
           >
-            {label}
+            <span className={cn("block pt-1", tab === id && "border-b border-ochre")}>{label}</span>
           </button>
         ))}
       </nav>
