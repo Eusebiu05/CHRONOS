@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+﻿import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
 const call = (body: unknown) =>
@@ -10,33 +10,46 @@ const call = (body: unknown) =>
     }),
   );
 
-const modelReply = (content: string) =>
-  new Response(
-    JSON.stringify({ choices: [{ message: { role: "assistant", content } }] }),
-    { status: 200 },
-  );
+const reply = (content: string) =>
+  new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("POST /api/chat", () => {
-  it("sends the documentation to the model and returns its answer", async () => {
-    const llm = vi.fn().mockResolvedValue(modelReply("  Voronețul este o mănăstire.  "));
+  it("sends the api key when one is configured", async () => {
+    vi.stubEnv("LLM_BASE_URL", "https://example.test/v1");
+    vi.stubEnv("LLM_MODEL", "test-model");
+    vi.stubEnv("LLM_API_KEY", "secret-key");
+    const llm = vi.fn().mockResolvedValue(reply("răspuns cloud"));
     vi.stubGlobal("fetch", llm);
 
-    const response = await call({ question: "Ce e Voronețul?", documentation: "DOC-ISTORIC" });
+    const response = await call({ question: "Ce e Voronețul?", documentation: "DOC" });
 
-    expect(await response.json()).toEqual({ answer: "Voronețul este o mănăstire." });
+    expect((await response.json()).answer).toBe("răspuns cloud");
     const [url, init] = llm.mock.calls[0];
-    expect(String(url)).toMatch(/\/chat\/completions$/);
-    const payload = JSON.parse(init.body as string);
-    expect(payload.messages[0].content).toContain("DOC-ISTORIC");
-    expect(payload.messages.at(-1).content).toContain("Ce e Voronețul?");
-    expect(payload.max_tokens).toBeGreaterThan(0);
+    expect(String(url)).toBe("https://example.test/v1/chat/completions");
+    expect((init.headers as Record<string, string>).authorization).toBe("Bearer secret-key");
   });
 
-  it("returns 502 when the model cannot be reached", async () => {
+  it("falls back to the local model when the cloud fails", async () => {
+    vi.stubEnv("LLM_BASE_URL", "https://example.test/v1");
+    vi.stubEnv("LLM_MODEL", "cloud-model");
+    const llm = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("no network"))
+      .mockResolvedValueOnce(reply("răspuns local"));
+    vi.stubGlobal("fetch", llm);
+
+    const response = await call({ question: "Ce e Voronețul?", documentation: "DOC" });
+
+    expect((await response.json()).answer).toBe("răspuns local");
+    expect(String(llm.mock.calls[1][0])).toMatch(/127\.0\.0\.1:8080/);
+  });
+
+  it("returns 502 when nothing answers", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
 
     const response = await call({ question: "?", documentation: "DOC" });

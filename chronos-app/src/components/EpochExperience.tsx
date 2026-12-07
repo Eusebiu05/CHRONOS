@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { BucovinaMap } from "@/components/BucovinaMap";
+import { ArViewer } from "@/components/ArViewer";
 import { ChatPanel } from "@/components/ChatPanel";
 import { Scene } from "@/components/Scene";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [arOpen, setArOpen] = useState(false);
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
   const [voiceOn, setVoiceOn] = useState(true);
 
@@ -96,6 +98,13 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
           </button>
           <button
             type="button"
+            onClick={() => setArOpen(true)}
+            className="min-h-10 rounded-full border border-plaster/15 px-4 text-xs text-plaster/70 transition-colors hover:border-ochre/60 hover:text-plaster"
+          >
+            AR
+          </button>
+          <button
+            type="button"
             onClick={() => setChatOpen((value) => !value)}
             aria-expanded={chatOpen}
             className={cn(
@@ -169,6 +178,8 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
           </div>
         </div>
       ) : null}
+
+      {arOpen ? <ArViewer onClose={() => setArOpen(false)} /> : null}
 
       {mapOpen ? (
         <div className="absolute inset-0 z-40 bg-ink">
