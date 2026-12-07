@@ -49,6 +49,20 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     [speak, voiceOn],
   );
 
+  const robotOnline = Boolean(process.env.NEXT_PUBLIC_ROBOT_WS);
+  const capIndex = chapters.findIndex((item) => item.id === chapter.id);
+
+  const speakSection = useCallback(
+    (cap: number, sec: number, text: string, hasActions: boolean) => {
+      if (hasActions) {
+        robot.send("speak", { id: `${epoch.id}/${cap}/${sec}` });
+        if (robotOnline) return;
+      }
+      speakIfOn(text);
+    },
+    [epoch.id, robot, robotOnline, speakIfOn],
+  );
+
   const chooseChapter = useCallback(
     (id: string) => {
       setChapterId(id);
@@ -95,7 +109,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
         setTimeout(() => {
           setSectionIndex(index);
           setAnnouncement((prev) => ({ text: item.text, seq: (prev?.seq ?? 0) + 1 }));
-          speakIfOn(item.text);
+          speakSection(capIndex, index, item.text, (item.actiuni ?? []).length > 0);
           (item.actiuni ?? []).forEach((action, actionIndex) => {
             timersRef.current.push(
               setTimeout(
@@ -111,7 +125,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     timersRef.current.push(
       setTimeout(() => setPlaying(false), chapter.sectiuni.length * STEP_MS),
     );
-  }, [chapter.sectiuni, robot, speakIfOn]);
+  }, [capIndex, chapter.sectiuni, robot, speakSection]);
 
   useEffect(() => {
     return () => {
@@ -131,8 +145,13 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     const poi = getPoiForSection(epoch, pick.chapter.id, pick.section.titlu);
     setFocusId(poi?.id ?? null);
     setAnnouncement((prev) => ({ text: pick.section.text, seq: (prev?.seq ?? 0) + 1 }));
-    speakIfOn(pick.section.text);
-  }, [epoch, speakIfOn]);
+    speakSection(
+      chapters.findIndex((item) => item.id === pick.chapter.id),
+      pick.chapter.sectiuni.indexOf(pick.section),
+      pick.section.text,
+      (pick.section.actiuni ?? []).length > 0,
+    );
+  }, [chapters, epoch, speakSection]);
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-ink">
