@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { AR_EPOCHS } from "./ar-data.js";
 import { buildDiorama, disposeDiorama } from "./models.js";
+import { RobotPanel } from "./robot-panel.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -81,6 +82,7 @@ const state = {
     controller: null,
     hitTestSupported: true,
   },
+  robot: null,
   camera: {
     stream: null,
     alpha: 0,
@@ -300,6 +302,27 @@ function applyLabels() {
   dom.labelsToggle.classList.toggle("is-active", state.labels);
 }
 
+function setEpoch(epoch) {
+  if (!AR_EPOCHS[epoch] || epoch === state.epoch) return;
+  loadEpoch(epoch);
+  state.robot?.travel();
+}
+
+function handleRobotIntent(intent) {
+  if (intent === "scene_dacia") {
+    setEpoch("dacia");
+    return;
+  }
+  if (intent === "scene_medieval") {
+    setEpoch("medieval");
+    return;
+  }
+  if (intent === "explain") {
+    const first = Object.keys(AR_EPOCHS[state.epoch].hotspots)[0];
+    if (first) showInfo(first);
+  }
+}
+
 function loadEpoch(epoch) {
   const data = AR_EPOCHS[epoch];
   if (!data) return;
@@ -370,6 +393,7 @@ function showInfo(id) {
   dom.infoSource.href = data.source.url;
   dom.infoCard.hidden = false;
   speak(data.fact);
+  if (state.placed) state.robot?.look();
 }
 
 function hideInfo() {
@@ -418,6 +442,7 @@ function onPointerUp(event) {
 // --------------------------------------------------------------------- modes
 
 function enterStartScreen() {
+  state.robot?.stop();
   if (state.xr.session) {
     state.pendingMode = "start";
     state.xr.session.end();
@@ -436,6 +461,7 @@ function enterStartScreen() {
 }
 
 function enterPreview() {
+  state.robot?.stop();
   if (state.xr.session) {
     state.pendingMode = "preview";
     state.xr.session.end();
@@ -539,6 +565,7 @@ async function startCamera() {
     if (state.result) applyScale();
     setupOrientation();
     setModeUI("camera");
+    window.setTimeout(() => state.robot?.look(), 1200);
     if (state.camera.permission === "granted") {
       toast("Mod cameră + giroscop: întoarce telefonul pentru a privi macheta din jur.");
     } else if (state.camera.permission === "denied") {
@@ -604,6 +631,7 @@ async function startXR() {
     scene.add(controller);
 
     setModeUI("xr");
+    window.setTimeout(() => state.robot?.look(), 1200);
     toast("Mișcă telefonul până apare inelul auriu pe o suprafață.");
   } catch (error) {
     console.warn("XR session failed", error);
@@ -632,6 +660,7 @@ function exitExperience() {
 }
 
 function onSessionEnd() {
+  state.robot?.stop();
   if (state.xr.controller) {
     scene.remove(state.xr.controller);
     state.xr.controller = null;
@@ -795,7 +824,7 @@ function render() {
 
 function bindUI() {
   dom.epochTabs.forEach((tab) => {
-    tab.addEventListener("click", () => loadEpoch(tab.dataset.epoch));
+    tab.addEventListener("click", () => setEpoch(tab.dataset.epoch));
   });
 
   dom.startAr.addEventListener("click", startXR);
@@ -979,6 +1008,12 @@ function updateCompatibility() {
 function init() {
   bindUI();
   updateCompatibility();
+  state.robot = new RobotPanel({
+    container: document.getElementById("robot-mount"),
+    base: new URLSearchParams(window.location.search).get("robot") || "/robot",
+    onIntent: handleRobotIntent,
+    onToast: (message) => toast(message),
+  });
   loadEpoch("dacia");
   state.mode = "start";
   state.placed = true;
@@ -1011,6 +1046,7 @@ window.CHRONOS_AR = {
     };
   },
   showHotspot(id) { showInfo(id); },
+  get robot() { return state.robot; },
   get rotation() { return modelRoot.rotation.y; },
   get camera() { return state.camera; },
 };

@@ -86,6 +86,32 @@ mat rămâne mai stabil.
 Butonul **Începe AR imersiv** apare doar când browserul suportă
 `immersive-ar` (Chrome + ARCore). Pe iPhone butonul este ascuns.
 
+## Robot fizic
+
+AR-ul poate controla robotul prin același server HTTPS. `serve_ar.py` servește
+pagina și proxy-ează `/robot/*` către ESP32, evitând mixed-content:
+
+```bash
+# offline: Mac + iPhone în AP-ul CHRONOS, ESP32 la 192.168.4.1
+python3 tools/serve_ar.py --https --port 8443 --robot-url http://192.168.4.1
+
+# online: ESP32 în WiFi-ul sălii, Mac + iPhone în aceeași rețea
+python3 tools/serve_ar.py --port 8123 --robot-url http://<ip-esp32-sta>
+cloudflared tunnel --url http://127.0.0.1:8123
+```
+
+În AR, butonul flotant **Robot** deschide D-pad-ul, STOP, comenzile vocale,
+gesturile „privește/călătorește” și telemetria (baterie, mod, C5).
+
+Fără hardware:
+
+```bash
+python3 tools/mock_robot.py --port 8090
+python3 tools/serve_ar.py --port 8123 --robot-url http://127.0.0.1:8090
+```
+
+Detalii de rețea, wiring, siguranță și demo: **`docs/ar-robot.md`**.
+
 ## Regenerare assets
 
 ### Cardul `.mind`

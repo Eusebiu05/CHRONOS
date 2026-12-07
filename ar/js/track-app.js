@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MindARThree } from "mindar-image-three";
 import { AR_EPOCHS } from "./ar-data.js";
 import { buildDiorama, disposeDiorama } from "./models.js";
+import { RobotPanel } from "./robot-panel.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -57,6 +58,7 @@ const state = {
   epoch: "dacia",
   found: false,
   started: false,
+  welcomed: false,
   labels: true,
   autoRotate: false,
   scale: 1.3,
@@ -74,6 +76,7 @@ let clock = null;
 let raycaster = null;
 let pointer = null;
 let pointerDown = null;
+let robot = null;
 
 const hemi = new THREE.HemisphereLight(0xfff1d8, 0x202a36, 1.45);
 const keyLight = new THREE.DirectionalLight(0xffe0b0, 2.35);
@@ -131,6 +134,27 @@ function applyLabels() {
   dom.labelsToggle.classList.toggle("is-active", state.labels);
 }
 
+function setEpoch(epoch) {
+  if (!AR_EPOCHS[epoch] || epoch === state.epoch) return;
+  loadEpoch(epoch);
+  robot?.travel();
+}
+
+function handleRobotIntent(intent) {
+  if (intent === "scene_dacia") {
+    setEpoch("dacia");
+    return;
+  }
+  if (intent === "scene_medieval") {
+    setEpoch("medieval");
+    return;
+  }
+  if (intent === "explain") {
+    const first = Object.keys(AR_EPOCHS[state.epoch].hotspots)[0];
+    if (first) showInfo(first);
+  }
+}
+
 function loadEpoch(epoch) {
   const data = AR_EPOCHS[epoch];
   if (!data || !modelRoot) return;
@@ -182,6 +206,7 @@ function showInfo(id) {
   dom.infoSource.href = data.source.url;
   dom.infoCard.hidden = false;
   speak(data.fact);
+  if (state.found) robot?.look();
 }
 
 function hideInfo() {
@@ -198,8 +223,13 @@ function updateHint(found) {
     dom.hintText.textContent = "Card detectat. Atinge punctele luminoase.";
     window.clearTimeout(toastTimer);
     dom.toast.classList.remove("is-visible");
+    if (!state.welcomed && state.started) {
+      state.welcomed = true;
+      window.setTimeout(() => robot?.look(), 900);
+    }
   } else {
     dom.hintText.textContent = "Îndreaptă camera spre cardul CHRONOS.";
+    if (state.started) robot?.stop();
   }
   if (modelRoot) modelRoot.visible = found;
 }
@@ -293,6 +323,7 @@ async function startAR() {
     await mindarThree.start();
 
     state.started = true;
+    state.welcomed = false;
     dom.bottomBar.hidden = false;
     dom.hint.hidden = false;
     dom.modePill.textContent = "caut cardul";
@@ -343,11 +374,13 @@ function cleanupAR() {
   }
   state.started = false;
   state.found = false;
+  state.welcomed = false;
   clock = null;
 }
 
 function exitAR() {
   hideInfo();
+  robot?.stop();
   cleanupAR();
   dom.bottomBar.hidden = true;
   dom.hint.hidden = true;
@@ -406,7 +439,7 @@ function bindUI() {
     dom.helpSheet.hidden = true;
   });
   dom.epochTabs.forEach((tab) => {
-    tab.addEventListener("click", () => loadEpoch(tab.dataset.epoch));
+    tab.addEventListener("click", () => setEpoch(tab.dataset.epoch));
   });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -459,6 +492,12 @@ function updateCompatibility() {
 function init() {
   bindUI();
   updateCompatibility();
+  robot = new RobotPanel({
+    container: document.getElementById("robot-mount"),
+    base: new URLSearchParams(window.location.search).get("robot") || "/robot",
+    onIntent: handleRobotIntent,
+    onToast: (message) => toast(message),
+  });
   dom.autorotateToggle.classList.toggle("is-active", state.autoRotate);
   dom.labelsToggle.classList.toggle("is-active", state.labels);
   dom.scaleLabel.textContent = `${Math.round(state.scale * 100)}%`;
@@ -476,4 +515,5 @@ window.CHRONOS_TRACK = {
   showHotspot(id) { showInfo(id); },
   targetFound() { updateHint(true); },
   targetLost() { updateHint(false); },
+  get robot() { return robot; },
 };

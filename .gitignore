@@ -8,3 +8,4 @@ ar/certs/
 ar/qr-local.png
 tools/node_modules/
 *.log
+__pycache__/
