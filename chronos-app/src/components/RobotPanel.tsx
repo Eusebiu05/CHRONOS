@@ -17,7 +17,6 @@ const DIRS = [
 
 export function RobotPanel({ robot, className }: RobotPanelProps) {
   const [speed, setSpeed] = useState(200);
-  const [phrase, setPhrase] = useState("");
   const [log, setLog] = useState<LogEntry[]>([]);
   const [open, setOpen] = useState(false);
   const logRef = useRef<HTMLPreElement>(null);
@@ -117,30 +116,6 @@ export function RobotPanel({ robot, className }: RobotPanelProps) {
               className="mt-1 block w-full accent-ochre"
             />
           </label>
-
-          <form
-            className="flex gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!phrase.trim()) return;
-              send("speak", { text: phrase.trim() });
-              setPhrase("");
-            }}
-          >
-            <input
-              value={phrase}
-              onChange={(event) => setPhrase(event.target.value)}
-              placeholder="Ce să spună robotul"
-              maxLength={200}
-              className="min-h-11 flex-1 rounded-sm border border-ochre/25 bg-plaster/5 px-3 text-sm text-plaster placeholder:text-plaster/35 focus:border-ochre focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="min-h-11 rounded-sm border border-ochre/40 px-3 text-sm text-plaster/80 hover:border-ochre hover:text-plaster"
-            >
-              Vorbește
-            </button>
-          </form>
         </div>
       </div>
 

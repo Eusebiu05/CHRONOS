@@ -58,3 +58,31 @@ export function getEpoch(id: string): Epoch {
 export function getChapters(epoch: Epoch): Chapter[] {
   return epoch.capitole;
 }
+
+export type EpochSummary = {
+  id: string;
+  titlu: string;
+  perioada: string;
+  capitole: number;
+  locuri: number;
+};
+
+export function getEpochList(): EpochSummary[] {
+  return Object.values(EPOCHS).map((epoch) => ({
+    id: epoch.id,
+    titlu: epoch.titlu,
+    perioada: epoch.perioada,
+    capitole: epoch.capitole.length,
+    locuri: epoch.puncte.length,
+  }));
+}
+
+export function getPoiForSection(
+  epoch: Epoch,
+  capitolId: string,
+  sectiune: string,
+): Poi | null {
+  return (
+    epoch.puncte.find((poi) => poi.capitolId === capitolId && poi.sectiune === sectiune) ?? null
+  );
+}
