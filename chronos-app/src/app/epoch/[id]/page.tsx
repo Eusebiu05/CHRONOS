@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { EpochExperience } from "@/components/EpochExperience";
 import { getEpoch, getEpochList } from "@/lib/content";
 
+// Pagina citeste params imediat; fara asta Next cere Suspense in jurul lor.
+export const instant = false;
+
 export function generateStaticParams() {
   return getEpochList().map((epoch) => ({ id: epoch.id }));
 }

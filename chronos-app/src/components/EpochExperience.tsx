@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
+import { ChronosMask } from "./ChronosMask";
 import { getPoiForSection, type Epoch } from "@/lib/content";
 import { createBridgeRobot } from "@/lib/robot/bridge";
 import { createMockRobot } from "@/lib/robot/mock";
@@ -181,7 +182,13 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         </section>
         <aside className="guide-panel">
           <div className="guide-heading">
-            <div className="guide-avatar">✦</div>
+            <div className="guide-avatar">
+              <ChronosMask
+                level={speech.levelRef}
+                speaking={speech.speaking}
+                title={chapter.titlu}
+              />
+            </div>
             <div>
               <h2>Ghidul tău CHRONOS</h2>
               <p>Descoperă povestea din spatele locului</p>
