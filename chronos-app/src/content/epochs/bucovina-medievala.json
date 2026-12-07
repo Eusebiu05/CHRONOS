@@ -2,6 +2,62 @@
   "id": "bucovina-medievala",
   "titlu": "Bucovina medievală",
   "perioada": "sec. XV–XVI",
+  "puncte": [
+    {
+      "id": "voronet",
+      "titlu": "Mănăstirea Voroneț",
+      "lat": 47.5178,
+      "lon": 25.8597,
+      "imagine": "/media/voronet-fresce.jpg",
+      "capitolId": "manastirile-pictate",
+      "sectiune": "Mănăstirea Voroneț"
+    },
+    {
+      "id": "humor",
+      "titlu": "Mănăstirea Humor",
+      "lat": 47.5894,
+      "lon": 25.9444,
+      "imagine": "/media/humor.jpg",
+      "capitolId": "manastirile-pictate",
+      "sectiune": "Mănăstirea Humor"
+    },
+    {
+      "id": "moldovita",
+      "titlu": "Mănăstirea Moldovița",
+      "lat": 47.6806,
+      "lon": 25.5419,
+      "imagine": "/media/moldovita.jpg",
+      "capitolId": "manastirile-pictate",
+      "sectiune": "Mănăstirea Moldovița"
+    },
+    {
+      "id": "sucevita",
+      "titlu": "Mănăstirea Sucevița",
+      "lat": 47.7786,
+      "lon": 25.7169,
+      "imagine": "/media/sucevita.jpg",
+      "capitolId": "manastirile-pictate",
+      "sectiune": "Mănăstirea Sucevița"
+    },
+    {
+      "id": "putna",
+      "titlu": "Mănăstirea Putna",
+      "lat": 47.8664,
+      "lon": 25.5981,
+      "imagine": "/media/putna.jpg",
+      "capitolId": "curtea-lui-stefan",
+      "sectiune": "Mănăstirea Putna"
+    },
+    {
+      "id": "cetatea-suceava",
+      "titlu": "Cetatea Suceava",
+      "lat": 47.6486,
+      "lon": 26.2622,
+      "imagine": "/media/suceava-cetate.jpg",
+      "capitolId": "curtea-lui-stefan",
+      "sectiune": "Cetățile Moldovei"
+    }
+  ],
   "capitole": [
     {
       "id": "manastirile-pictate",

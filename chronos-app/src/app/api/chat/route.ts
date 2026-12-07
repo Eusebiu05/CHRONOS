@@ -1,10 +1,4 @@
-const SYSTEM_PROMPT = `Ești CHRONOS, un companion robotic care explică patrimoniul cultural din Bucovina medievală.
-
-Reguli:
-- Răspunde exclusiv pe baza documentației primite. Nu inventa fapte, date, nume sau cifre.
-- Dacă răspunsul nu apare în documentație, spune scurt că nu ai această informație.
-- Răspunde în română, la persoana I, în cel mult trei propoziții clare.
-- Nu repeta întrebarea și nu adăuga introduceri de tipul „Conform documentației”.`;
+import { buildMessages } from "@/lib/prompt";
 
 export async function POST(request: Request) {
   let body: { question?: unknown; documentation?: unknown; personaj?: unknown };
@@ -30,10 +24,7 @@ export async function POST(request: Request) {
         model,
         stream: false,
         options: { temperature: 0.2 },
-        messages: [
-          { role: "system", content: `${SYSTEM_PROMPT}\n\nDocumentație:\n${documentation}` },
-          { role: "user", content: question },
-        ],
+        messages: buildMessages(question, documentation),
       }),
     });
 

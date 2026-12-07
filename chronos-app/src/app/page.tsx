@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { BucovinaMap } from "@/components/BucovinaMap";
 import { ChapterNav } from "@/components/ChapterNav";
 import { ChatPanel } from "@/components/ChatPanel";
 import { RobotPanel } from "@/components/RobotPanel";
@@ -10,7 +11,14 @@ import { getChapters, getEpoch } from "@/lib/content";
 import { createMockRobot } from "@/lib/robot/mock";
 import { useSpeech } from "@/lib/voice/useSpeech";
 
-type Tab = "scena" | "chat" | "robot";
+type Tab = "scena" | "harta" | "chat" | "robot";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "scena", label: "Scenă" },
+  { id: "harta", label: "Hartă" },
+  { id: "chat", label: "Conversație" },
+  { id: "robot", label: "Robot" },
+];
 
 export default function Home() {
   const epoch = useMemo(() => getEpoch("bucovina-medievala"), []);
@@ -21,6 +29,7 @@ export default function Home() {
   const [voiceOn, setVoiceOn] = useState(true);
 
   const chapter = chapters.find((item) => item.id === activeId) ?? chapters[0];
+  const onMap = tab === "harta";
 
   const robot = useMemo(() => createMockRobot(), []);
   const { supported, listening, speaking, error, start, stop, speak } = useSpeech({
@@ -33,6 +42,11 @@ export default function Home() {
     setTab("scena");
   }, []);
 
+  const handleAsk = useCallback((question: string) => {
+    setTranscript((prev) => ({ text: question, seq: (prev?.seq ?? 0) + 1 }));
+    setTab("chat");
+  }, []);
+
   const speakIfOn = useCallback(
     (text: string) => {
       if (voiceOn) speak(text);
@@ -42,8 +56,24 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col bg-ink">
-      <header className="hidden shrink-0 items-baseline justify-between border-b border-ochre/20 px-6 py-3 md:flex">
+      <header className="hidden shrink-0 items-center justify-between border-b border-ochre/20 px-6 py-3 md:flex">
         <p className="font-display text-xl tracking-[0.18em] text-plaster">CHRONOS</p>
+        <nav aria-label="Vedere" className="flex gap-1">
+          {TABS.slice(0, 2).map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={cn(
+                "min-h-9 rounded-sm px-3 text-sm transition-colors",
+                tab === id ? "bg-ochre/15 text-plaster" : "text-plaster/50 hover:text-plaster",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
         <p className="text-sm text-plaster/50">
           {epoch.titlu} · {epoch.perioada}
         </p>
@@ -53,22 +83,28 @@ export default function Home() {
         <div
           className={cn(
             "min-h-0 flex-col",
-            tab === "scena" ? "flex" : "hidden md:flex",
+            tab === "scena" || onMap ? "flex" : "hidden md:flex",
             "md:h-full",
           )}
         >
           <div className="min-h-0 flex-1">
-            <Scene chapter={chapter} speaking={speaking} />
+            {onMap ? (
+              <BucovinaMap epoch={epoch} onAsk={handleAsk} />
+            ) : (
+              <Scene chapter={chapter} speaking={speaking} />
+            )}
           </div>
-          <div className="shrink-0 md:hidden">
-            <ChapterNav chapters={chapters} activeId={chapter.id} onSelect={handleSelect} />
-          </div>
+          {!onMap ? (
+            <div className="shrink-0 md:hidden">
+              <ChapterNav chapters={chapters} activeId={chapter.id} onSelect={handleSelect} />
+            </div>
+          ) : null}
         </div>
 
         <aside
           className={cn(
             "flex min-h-0 flex-col border-ochre/20 md:border-l",
-            tab === "scena" && "hidden md:flex",
+            (tab === "scena" || onMap) && "hidden md:flex",
           )}
         >
           <div className="hidden md:block">
@@ -94,19 +130,19 @@ export default function Home() {
         </aside>
       </main>
 
-      <nav className="grid shrink-0 grid-cols-3 border-t border-ochre/20 pb-[env(safe-area-inset-bottom)] md:hidden">
-        {(["scena", "chat", "robot"] as const).map((item) => (
+      <nav className="grid shrink-0 grid-cols-4 border-t border-ochre/20 pb-[env(safe-area-inset-bottom)] md:hidden">
+        {TABS.map(({ id, label }) => (
           <button
-            key={item}
+            key={id}
             type="button"
-            onClick={() => setTab(item)}
-            aria-pressed={tab === item}
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
             className={cn(
               "min-h-12 text-sm transition-colors",
-              tab === item ? "bg-ochre/15 text-plaster" : "text-plaster/55",
+              tab === id ? "bg-ochre/15 text-plaster" : "text-plaster/55",
             )}
           >
-            {item === "scena" ? "Scenă" : item === "chat" ? "Conversație" : "Robot"}
+            {label}
           </button>
         ))}
       </nav>
