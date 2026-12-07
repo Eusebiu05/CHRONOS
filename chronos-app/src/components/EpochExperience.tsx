@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Local museum photography uses native image sizing. */
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
@@ -177,22 +176,20 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
   }
   function randomMoment() {
-    const c = epoch.capitole[Math.floor(Math.random() * epoch.capitole.length)];
-    chooseChapter(c.id, Math.floor(Math.random() * c.sectiuni.length));
+    // ramane in capitolul curent, ca sa nu iasa din povestea asediului
+    const next = Math.floor(Math.random() * chapter.sectiuni.length);
+    chooseChapter(chapterId, next);
     setView("story");
   }
   return (
     <main className="explorer">
       <header className="explorer-header">
-        <Link href="/" className="brand">
+        <span className="brand">
           <span className="brand-mark">C</span> CHRONOS
-        </Link>
-        <span className="explorer-breadcrumb">
-          Colecția Bucovina <span>/</span> {epoch.titlu}
         </span>
-        <Link className="back-link" href="/">
-          ← Toate epocile
-        </Link>
+        <span className="explorer-breadcrumb">
+          Asediul Sucevei <span>·</span> 1476
+        </span>
       </header>
       <div className="explorer-toolbar">
         <div>

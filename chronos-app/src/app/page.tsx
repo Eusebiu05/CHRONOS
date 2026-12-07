@@ -1,5 +1,6 @@
-import { TimeAtlas } from "@/components/TimeAtlas";
+import { redirect } from "next/navigation";
 
+// Site-ul este doar despre asediul Sucevei din 1476.
 export default function Home() {
-  return <TimeAtlas />;
+  redirect("/epoch/asediul-sucevei");
 }
