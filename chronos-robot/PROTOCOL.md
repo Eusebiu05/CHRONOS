@@ -35,6 +35,7 @@ ESP#2 ── ESP-NOW ──► ESP#1: { "name": "answer", "args": { "text": "...
 | `stop`     | `{}`                                        | oprește imediat |
 | `speak`    | `text`: string, max 200                     | ESP#1 trimite textul la difuzor |
 | `setSpeed` | `value`: 0-255                              | viteza implicită |
+| `beat`     | `index`: 0-255                              | momentul poveștii pentru modelul local; 255 = oprit |
 
 ## Evenimente (ESP#1 → browser)
 
@@ -49,3 +50,20 @@ ESP#2 ── ESP-NOW ──► ESP#1: { "name": "answer", "args": { "text": "...
 - `move` fără `ms` se tratează ca `ms: 400`.
 - Comenzile `move` înlocuiesc comanda anterioară; nu se pun în coadă.
 - `speak` nu blochează motoarele.
+
+## Model local (ESP32-C5)
+
+`beat` ajunge la C5 prin puntea serială. C5 alege mișcarea cu o rețea MLP
+int8 antrenată offline și trimite către puntea ESP32:
+
+```
+MOVE,<stanga>,<dreapta>\n   valori -100..100
+STOP\n
+PING\n                      puntea răspunde PONG sau ACK
+```
+
+C5 ↔ ESP32: 115200 8N1. ESP32 ↔ Uno: 9600 8N1, conversia o face puntea.
+Dacă nu vine `beat` timp de 12 s, C5 trimite `STOP`.
+
+Momentele (index): 0 drumul oștii, 1 Valea Albă, 2 zidurile, 3 tabăra,
+4 tunurile, 5 noaptea, 6 foametea, 7 cetatea rămâne.

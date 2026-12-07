@@ -27,6 +27,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   } | null>(null);
   const endResolver = useRef<(() => void) | null>(null);
   const autoRef = useRef(false);
+  const beatRef = useRef(0);
   const [transcript, setTranscript] = useState<{
     text: string;
     seq: number;
@@ -67,6 +68,16 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   });
   const { speak } = speech;
 
+  // Inima: reimprospateaza beat-ul cat timp povestea ruleaza, ca watchdog-ul
+  // de pe C5 sa nu opreasca robotul in timpul unei secțiuni lungi.
+  useEffect(() => {
+    if (!robotOnline) return;
+    const id = setInterval(() => {
+      if (autoRef.current) robot.send("beat", { index: beatRef.current });
+    }, 4000);
+    return () => clearInterval(id);
+  }, [robotOnline, robot]);
+
   // Vocea fiecarei secvente se pregateste din timp, ca pornirea sa fie instant.
   useEffect(() => {
     let cancelled = false;
@@ -89,27 +100,12 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       cancelled = true;
     };
   }, [chapter]);
-  const sayThroughRobot = useCallback(async (text: string) => {
-    try {
-      await fetch("/api/robot/say", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-    } catch {
-      // fara voce daca puntea seriala nu raspunde; textul ramane pe ecran
-    }
-  }, []);
-
   const onSpeak = useCallback(
     (text: string) => {
-      if (robotOnline) {
-        void sayThroughRobot(text);
-        return;
-      }
+      // ESP32-C5 nu are difuzor: vocea rămâne pe laptop, robotul doar se mișcă.
       if (voiceOn) speak(text);
     },
-    [robotOnline, sayThroughRobot, voiceOn, speak],
+    [voiceOn, speak],
   );
 
   const speakSection = useCallback(
@@ -124,19 +120,13 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   // Povestea curge singura: fiecare fragment isi schimba imaginea in fundal.
   const playFrom = useCallback(
     async (startIndex: number) => {
-      if (robotOnline) {
-        void sayThroughRobot(chapter.sectiuni.map((s) => s.text).join(" "));
-        const actions = chapter.sectiuni.flatMap((s) => s.actiuni ?? []);
-        actions.forEach((action, index) => {
-          setTimeout(() => robot.send(action.name, action.args), 1500 + index * 900);
-        });
-        return;
-      }
       autoRef.current = true;
       for (let i = startIndex; i < chapter.sectiuni.length; i += 1) {
         if (!autoRef.current) break;
         const current = chapter.sectiuni[i];
         setSectionIndex(i);
+        beatRef.current = i;
+        if (robotOnline) robot.send("beat", { index: i });
         setScene(null);
         const imagini = current.imagini ?? [];
         // doua imagini: prima jumatate de paragraf, apoi a doua
@@ -152,6 +142,8 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       }
       setLiveImage(null);
       autoRef.current = false;
+      beatRef.current = 255;
+      if (robotOnline) robot.send("beat", { index: 255 });
       // gata povestea: il pofteste la intrebari, ca sa nu ramana mut
       setAnnouncement({
         text: "Aici se termină povestea asediului. Dacă mai ai întrebări despre cetate, despre oștire sau despre Ștefan, întreabă-mă.",
@@ -161,7 +153,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
         "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
       );
     },
-    [chapter, robot, robotOnline, sayThroughRobot, speech, speakSection],
+    [chapter, robot, robotOnline, speech, speakSection],
   );
 
   const playSection = useCallback(async () => {
@@ -175,6 +167,8 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   function chooseChapter(id: string, index = 0) {
     speech.cancel();
     speech.stop();
+    beatRef.current = 255;
+    if (robotOnline) robot.send("beat", { index: 255 });
     setChapterId(id);
     setSectionIndex(index);
     setScene(null);
@@ -187,7 +181,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setView("story");
     setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
   }
-  function randomMoment() {
+  function startStory() {
     // porneste povestea de la capat
     speech.cancel();
     speech.stop();
@@ -201,9 +195,14 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   return (
     <main className="explorer">
       <header className="explorer-header">
-        <span className="brand">
+        <button
+          type="button"
+          className="brand"
+          onClick={startStory}
+          aria-label="Pornește povestea de la început"
+        >
           <span className="brand-mark">C</span> CHRONOS
-        </span>
+        </button>
         <span className="explorer-breadcrumb">
           Asediul Sucevei <span>·</span> 1476
         </span>
@@ -295,7 +294,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               pois={epoch.puncte}
               onScene={setScene}
               announcement={announcement}
-              onSurprise={randomMoment}
+              onSurprise={startStory}
               story={{ titlu: section.titlu, text: section.text }}
               className="min-h-0 flex-1"
             />

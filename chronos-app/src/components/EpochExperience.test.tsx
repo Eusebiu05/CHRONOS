@@ -10,13 +10,16 @@ import { getEpoch } from "@/lib/content";
 import { splitInTwo } from "@/lib/text";
 import { EpochExperience } from "./EpochExperience";
 
-const { client } = vi.hoisted(() => {
+const { client, calls } = vi.hoisted(() => {
+  const calls: { name: string; args: unknown }[] = [];
   const client = {
     lastCommand: null as unknown,
-    send: () => {},
+    send: (name: string, args: unknown) => {
+      calls.push({ name, args });
+    },
     onEvent: () => () => {},
   };
-  return { client };
+  return { client, calls };
 });
 
 vi.mock("@/lib/robot/mock", () => ({
@@ -43,6 +46,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.clearAllMocks();
+  calls.length = 0;
 });
 
 describe("EpochExperience", () => {
@@ -82,10 +86,10 @@ describe("EpochExperience", () => {
     expect(screen.queryByRole("button", { name: /robot/i })).toBeNull();
   });
 
-  it("trimite speak cu id-ul secțiunii către robot", async () => {
+  it("trimite beat-ul secțiunii către robotul local și nu trimite audio", async () => {
     const speak = vi.fn();
     Object.defineProperty(window, "speechSynthesis", {
-      value: { speak, cancel: vi.fn() },
+      value: { speak, cancel: vi.fn(), getVoices: () => [] },
       configurable: true,
     });
     vi.stubGlobal(
@@ -98,30 +102,24 @@ describe("EpochExperience", () => {
         constructor(public text: string) {}
       },
     );
-    const fetchMock = vi.fn().mockResolvedValue({
-      json: async () => ({ sent: true }),
-    });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false });
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("NEXT_PUBLIC_ROBOT_WS", "bridge");
 
     render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);
-    speak.mockClear();
     fireEvent.click(screen.getByRole("button", { name: /Ascultă povestea/ }));
 
     await vi.waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        "/api/robot/say",
-        expect.objectContaining({ method: "POST" }),
-      ),
+      expect(
+        calls.some(
+          (call) =>
+            call.name === "beat" &&
+            (call.args as { index: number }).index === 0,
+        ),
+      ).toBe(true),
     );
-    const robotCall = fetchMock.mock.calls.find(
-      ([url]) => url === "/api/robot/say",
-    ) as [string, { body: string }] | undefined;
-    const body = JSON.parse(robotCall?.[1].body ?? "{}") as { text: string };
-    const firstChapter = getEpoch("asediul-sucevei").capitole[0];
-    expect(body.text).toBe(
-      firstChapter.sectiuni.map((s) => s.text).join(" "),
-    );
-    expect(speak).not.toHaveBeenCalled();
+    expect(
+      fetchMock.mock.calls.some(([url]) => url === "/api/robot/say"),
+    ).toBe(false);
   });
 });

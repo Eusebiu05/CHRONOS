@@ -32,6 +32,10 @@ function commandLine(name: string, args: Record<string, unknown>): string {
     const deg = typeof args.deg === "number" ? args.deg : 0;
     return `spin ${deg}`;
   }
+  if (name === "beat") {
+    const index = typeof args.index === "number" ? args.index : 255;
+    return `beat ${index}`;
+  }
   if (name === "stop") return "stop";
   return "";
 }

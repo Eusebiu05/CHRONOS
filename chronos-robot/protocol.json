@@ -6,7 +6,8 @@
     "spin": { "args": { "deg": [-3600, 3600], "speed": [0, 255] } },
     "stop": { "args": {} },
     "speak": { "args": { "text": "string, max 200" } },
-    "setSpeed": { "args": { "value": [0, 255] } }
+    "setSpeed": { "args": { "value": [0, 255] } },
+    "beat": { "args": { "index": [0, 255] } }
   },
   "events": {
     "telemetry": { "args": { "distanceCm": "number", "state": "idle|moving|speaking" } },
