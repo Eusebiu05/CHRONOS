@@ -12,10 +12,10 @@ export function ArViewer({ onClose }: ArViewerProps) {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col bg-ink">
+    <div className="relative h-full min-h-0 flex flex-col bg-ink">
       <div className="flex items-center justify-between border-b border-plaster/10 px-4 py-2">
         <p className="font-display text-[11px] tracking-[0.24em] text-ochre">
-          mănăstirea în 3D
+          Arhitectură sacră · studiu 3D
         </p>
         <button
           type="button"
@@ -29,7 +29,7 @@ export function ArViewer({ onClose }: ArViewerProps) {
       <div className="relative min-h-0 flex-1">
         <ModelViewer
           src="/models/biserica.glb"
-          alt="Model 3D al unei biserici din Bucovina"
+          alt="Model ilustrativ 3D de biserică"
           ar
           ar-modes="webxr scene-viewer quick-look"
           ar-scale="auto"
@@ -43,7 +43,8 @@ export function ArViewer({ onClose }: ArViewerProps) {
       </div>
 
       <p className="border-t border-plaster/10 px-4 py-2 text-center text-[11px] text-plaster/40">
-        Pe telefon: apasă butonul AR și îndreaptă camera spre o suprafață plană.
+        Model ilustrativ, nu o reconstrucție istorică. Rotește prin tragere și
+        mărește cu scroll. AR disponibil pe dispozitive compatibile.
       </p>
     </div>
   );

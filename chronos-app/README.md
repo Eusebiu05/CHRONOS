@@ -75,3 +75,16 @@ Atribuirea e în `public/media/CREDITS.md`.
 
 `src/content/epochs/bucovina-medievala.json`. Capitolele au `needsReview: true`
 până când textele sunt verificate pe surse.
+
+## Demo web — interfață nouă
+
+Pagina de intrare prezintă cele trei epoci. Exploratorul oferă capitole, fragmente
+istorice cu fotografii, hartă cu filtru temporal, obiect 3D și ghid conversațional.
+Experiența principală nu inițializează și nu trimite comenzi către robot.
+Codul și pagina de diagnostic `/robot` sunt păstrate separat pentru lucru ulterior.
+
+Vocea este dezactivată implicit; lectura se pornește explicit. Recunoașterea vocală
+și vocile românești depind de browser. Chatul folosește modelul configurat dacă este
+disponibil și revine la extragerea din documentație după cel mult 8 secunde.
+Fotografiile și modelul 3D sunt locale; fundalul hărții necesită internet.
+Modelul 3D este ilustrativ, iar textele marcate `needsReview` necesită verificare editorială.

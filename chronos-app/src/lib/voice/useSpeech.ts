@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 type RecognitionResult = { transcript: string };
 
@@ -8,7 +14,9 @@ type RecognitionLike = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
-  onresult: ((event: { results: ArrayLike<ArrayLike<RecognitionResult>> }) => void) | null;
+  onresult:
+    | ((event: { results: ArrayLike<ArrayLike<RecognitionResult>> }) => void)
+    | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start(): void;
@@ -42,7 +50,11 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const supported = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
+  const supported = useSyncExternalStore(
+    noSubscribe,
+    getSupport,
+    getServerSupport,
+  );
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const onTranscriptRef = useRef(onTranscript);
 
@@ -106,5 +118,11 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  return { supported, listening, speaking, error, start, stop, speak };
+  const cancel = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window)
+      window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }, []);
+
+  return { supported, listening, speaking, error, start, stop, speak, cancel };
 }
