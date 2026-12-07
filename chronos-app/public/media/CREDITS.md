@@ -12,6 +12,9 @@ Imagini din Wikimedia Commons, cu licențe libere. Fișierele sunt copiate local
 | `putna.jpg` | [File:Manastirea Putna.JPG](https://commons.wikimedia.org/wiki/File:Manastirea_Putna.JPG) | Camyi | Public domain |
 | `suceava-cetate.jpg` | [File:Suceava fortress (by Pudelek).jpg](https://commons.wikimedia.org/wiki/File:Suceava_fortress_(by_Pudelek).jpg) | Pudelek | CC BY-SA 4.0 |
 | `stefan-cel-mare.jpg` | [File:014 - Stefan cel Mare.jpg](https://commons.wikimedia.org/wiki/File:014_-_Stefan_cel_Mare.jpg) | Nicolae Iorga | Public domain |
+| `cernauti.jpg` | [File:Town hall of Chernivtsi](https://commons.wikimedia.org/wiki/File:Town_hall_of_Chernivtsi._Y_f0c36ccb.jpg) | Януська Дірічук | CC BY-SA 3.0 |
+| `cernauti-universitate.jpg` | [File:Chernivtsi University main building.jpg](https://commons.wikimedia.org/wiki/File:Chernivtsi_University_main_building.jpg) | Artem Vynohradov | CC BY-SA 4.0 |
+| `vatra-dornei.jpg` | [File:Vatra Dornei 2.jpg](https://commons.wikimedia.org/wiki/File:Vatra_Dornei_2.jpg) | Feranza | CC BY-SA 4.0 |
 
 Licențele CC BY-SA cer atribuire și partajare în aceiași termeni pentru
 materialul derivat. Pentru demo, atribuirea din acest fișier este suficientă;

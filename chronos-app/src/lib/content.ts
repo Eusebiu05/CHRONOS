@@ -1,4 +1,5 @@
 import bucovina from "../content/epochs/bucovina-medievala.json";
+import habsburgica from "../content/epochs/bucovina-habsburgica.json";
 
 export type Section = { titlu: string; text: string };
 export type Source = { titlu: string; url: string };
@@ -43,11 +44,17 @@ const withDocumentation = (chapter: RawChapter): Chapter => ({
   documentatie: chapter.sectiuni.map((section) => section.text).join(" "),
 });
 
-const raw = bucovina as RawEpoch;
+const buildEpoch = (source: RawEpoch): Epoch => ({
+  ...source,
+  capitole: source.capitole.map(withDocumentation),
+});
 
-const EPOCHS: Record<string, Epoch> = {
-  [raw.id]: { ...raw, capitole: raw.capitole.map(withDocumentation) },
-};
+const EPOCHS: Record<string, Epoch> = Object.fromEntries(
+  [bucovina, habsburgica].map((source) => {
+    const epoch = buildEpoch(source as RawEpoch);
+    return [epoch.id, epoch];
+  }),
+);
 
 export function getEpoch(id: string): Epoch {
   const epoch = EPOCHS[id];

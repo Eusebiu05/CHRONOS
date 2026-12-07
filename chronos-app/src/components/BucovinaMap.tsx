@@ -13,7 +13,11 @@ const LeafletMap = dynamic(() => import("./LeafletMap").then((mod) => mod.Leafle
 type BucovinaMapProps = { epoch: Epoch; onAsk(question: string): void };
 
 export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
-  const [year, setYear] = useState(MAX_YEAR);
+  const years = useMemo(() => epoch.puncte.map((poi) => poi.an), [epoch.puncte]);
+  const minYear = years.length ? Math.min(...years) : MIN_YEAR;
+  const maxYear = years.length ? Math.max(...years) : MAX_YEAR;
+
+  const [year, setYear] = useState(maxYear);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const visible = useMemo(() => poisUpToYear(epoch.puncte, year), [epoch.puncte, year]);
@@ -35,8 +39,8 @@ export function BucovinaMap({ epoch, onAsk }: BucovinaMapProps) {
         <input
           id="year"
           type="range"
-          min={MIN_YEAR}
-          max={MAX_YEAR}
+          min={minYear}
+          max={maxYear}
           step={1}
           value={year}
           onChange={(event) => setYear(Number(event.target.value))}

@@ -1,6 +1,7 @@
 "use client";
 
 import L from "leaflet";
+import { useMemo } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import type { Poi } from "@/lib/content";
 import "leaflet/dist/leaflet.css";
@@ -28,13 +29,21 @@ type LeafletMapProps = {
 };
 
 export function LeafletMap({ puncte, selectedId, onSelect }: LeafletMapProps) {
+  const view = useMemo(() => {
+    if (puncte.length === 0) return { center: [47.68, 25.9] as [number, number], zoom: 8 };
+    const lats = puncte.map((poi) => poi.lat);
+    const lons = puncte.map((poi) => poi.lon);
+    const center: [number, number] = [
+      lats.reduce((sum, value) => sum + value, 0) / lats.length,
+      lons.reduce((sum, value) => sum + value, 0) / lons.length,
+    ];
+    const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+    const zoom = span > 3 ? 7 : span > 1.5 ? 8 : span > 0.6 ? 9 : 10;
+    return { center, zoom };
+  }, [puncte]);
+
   return (
-    <MapContainer
-      center={[47.68, 25.9]}
-      zoom={9}
-      scrollWheelZoom
-      className="h-full w-full"
-    >
+    <MapContainer center={view.center} zoom={view.zoom} scrollWheelZoom className="h-full w-full">
       <TileLayer
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
         attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a>'

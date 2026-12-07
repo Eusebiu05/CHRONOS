@@ -1,0 +1,171 @@
+{
+  "id": "bucovina-habsburgica",
+  "titlu": "Bucovina habsburgică",
+  "perioada": "1775–1918",
+  "puncte": [
+    {
+      "id": "cernauti",
+      "titlu": "Cernăuți",
+      "an": 1775,
+      "lat": 48.2921,
+      "lon": 25.9358,
+      "imagine": "/media/cernauti.jpg",
+      "capitolId": "cernauti-capitala",
+      "sectiune": "Cernăuți, capitala"
+    },
+    {
+      "id": "radauti",
+      "titlu": "Rădăuți",
+      "an": 1786,
+      "lat": 47.8506,
+      "lon": 25.9167,
+      "imagine": "/media/putna.jpg",
+      "capitolId": "anexarea",
+      "sectiune": "Orașele Bucovinei"
+    },
+    {
+      "id": "vatra-dornei",
+      "titlu": "Vatra Dornei",
+      "an": 1899,
+      "lat": 47.3464,
+      "lon": 25.3583,
+      "imagine": "/media/vatra-dornei.jpg",
+      "capitolId": "scoala-si-lume-noua",
+      "sectiune": "Vatra Dornei"
+    }
+  ],
+  "capitole": [
+    {
+      "id": "anexarea",
+      "titlu": "Anexarea din 1775",
+      "an": "1775–1849",
+      "media": {
+        "type": "image",
+        "src": "/media/cernauti.jpg",
+        "poster": ""
+      },
+      "personaj": {
+        "nume": "Funcționarul",
+        "rol": "scrib al administrației austriece",
+        "descriere": "Ține evidența granițelor și a dărilor"
+      },
+      "replici": [
+        "Bucovina intră într-o altă lume, cu hărți noi.",
+        "Granița a tăiat drumurile vechi ale Moldovei."
+      ],
+      "sectiuni": [
+        {
+          "titlu": "Anexarea Bucovinei",
+          "text": "În 1775, monarhia habsburgică a ocupat nordul Moldovei, iar teritoriul a primit numele de Bucovina. Ocuparea s-a făcut la cererea Porții Otomane, ca răsplată pentru medierea unui conflict. Granița nouă a despărțit sate și drumuri care ținuseră de aceeași stăpânire."
+        },
+        {
+          "titlu": "Administrația austriacă",
+          "text": "Între 1786 și 1849, Bucovina a fost administrată împreună cu Galiția, apoi a redevenit țară de coroană cu capitala la Cernăuți. Administrația a adus cartea funciară, recensămintele și școala de stat. Limba oficială a devenit germana, iar documentele s-au scris în formulare tipărite."
+        },
+        {
+          "titlu": "Orașele Bucovinei",
+          "text": "Suceava și Rădăuți au rămas centre vechi de comerț și de credință, cu târguri săptămânale. Odată cu administrația nouă au apărut primării, poștă și șosele pietruite. Orașele au început să crească mai repede după jumătatea secolului al XIX-lea."
+        }
+      ],
+      "surse": [
+        {
+          "titlu": "Wikipedia — Bucovina",
+          "url": "https://ro.wikipedia.org/wiki/Bucovina"
+        },
+        {
+          "titlu": "Wikipedia — Ducatul Bucovinei",
+          "url": "https://ro.wikipedia.org/wiki/Ducatul_Bucovinei"
+        }
+      ],
+      "needsReview": true
+    },
+    {
+      "id": "cernauti-capitala",
+      "titlu": "Cernăuți, capitala",
+      "an": "1849–1918",
+      "media": {
+        "type": "image",
+        "src": "/media/cernauti-universitate.jpg",
+        "poster": ""
+      },
+      "personaj": {
+        "nume": "Studenta",
+        "rol": "studentă la universitatea din oraș",
+        "descriere": "Descrie orașul în plină modernizare"
+      },
+      "replici": [
+        "Cernăuțiul se trezește cu tramvaie și universități.",
+        "Orașul adună limbi și obiceiuri din toată regiunea."
+      ],
+      "sectiuni": [
+        {
+          "titlu": "Cernăuți, capitala",
+          "text": "Cernăuți a devenit capitala Bucovinei și a crescut ca centru administrativ, comercial și cultural. S-au ridicat primăria, teatre, școli și sedii de bănci, iar bulevardul central a primit clădiri cu fațade ornate. În oraș conviețuiau români, ucraineni, germani, evrei și polonezi."
+        },
+        {
+          "titlu": "Universitatea din 1875",
+          "text": "Universitatea din Cernăuți a fost fondată în 1875, cu predare în germană, și a atras studenți din toată regiunea. Aici s-au format profesori, medici și funcționari, iar biblioteca și laboratoarele erau printre cele mai bune din estul monarhiei. Clădirea rezidenței mitropolitane, folosită de universitate, rămâne un simbol al orașului."
+        },
+        {
+          "titlu": "Calea ferată",
+          "text": "Calea ferată a legat Cernăuți de Lemberg în 1866 și, prin rețeaua austriacă, de Viena. Trenul a adus comerț, ziare și migrație, iar gară a devenit un loc de plecare pentru munca sezonieră. Odată cu trenul au apărut și primele întreprinderi mari din regiune."
+        }
+      ],
+      "surse": [
+        {
+          "titlu": "Wikipedia — Cernăuți",
+          "url": "https://ro.wikipedia.org/wiki/Cernăuți"
+        },
+        {
+          "titlu": "Wikipedia — Universitatea din Cernăuți",
+          "url": "https://ro.wikipedia.org/wiki/Universitatea_Națională_„Iuri_Fedkovici”_din_Cernăuți"
+        }
+      ],
+      "needsReview": true
+    },
+    {
+      "id": "scoala-si-lume-noua",
+      "titlu": "Școală, biserică, lume nouă",
+      "an": "1860–1918",
+      "media": {
+        "type": "image",
+        "src": "/media/vatra-dornei.jpg",
+        "poster": ""
+      },
+      "personaj": {
+        "nume": "Învățătorul",
+        "rol": "dascăl de sat",
+        "descriere": "Povestește despre școală și drumuri noi"
+      },
+      "replici": [
+        "Copiii învață să citească în limba lor.",
+        "Trenul și școala schimbă viața satului."
+      ],
+      "sectiuni": [
+        {
+          "titlu": "Școala în limba maternă",
+          "text": "În a doua jumătate a secolului al XIX-lea au apărut școli cu predare în română și în ucraineană, alături de cele germane. Alfabetizarea a crescut, iar învățătorii au devenit oameni de seamă ai satului. Societățile culturale au tipărit cărți și calendare pentru cititorii noi."
+        },
+        {
+          "titlu": "Vatra Dornei",
+          "text": "Vatra Dornei s-a dezvoltat ca stațiune balneară la sfârșitul secolului al XIX-lea, când s-au amenajat izvoarele minerale și hotelurile. Calea ferată a legat stațiunea de restul Bucovinei și a adus vizitatori din monarhie. Localitatea a rămas cunoscută pentru apele sale și pentru peisajul de munte."
+        },
+        {
+          "titlu": "1918 — unirea",
+          "text": "După Primul Război Mondial, la 28 noiembrie 1918, Congresul General al Bucovinei a votat unirea cu România. Decizia a încheiat administrația habsburgică și a adus regiunea în statul român. Urmele acestei perioade se văd și astăzi în arhitectura orașelor și în documentele familiale."
+        }
+      ],
+      "surse": [
+        {
+          "titlu": "Wikipedia — Vatra Dornei",
+          "url": "https://ro.wikipedia.org/wiki/Vatra_Dornei"
+        },
+        {
+          "titlu": "Wikipedia — Unirea Bucovinei cu România",
+          "url": "https://ro.wikipedia.org/wiki/Unirea_Bucovinei_cu_România"
+        }
+      ],
+      "needsReview": true
+    }
+  ]
+}

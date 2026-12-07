@@ -214,7 +214,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
           <button
             type="button"
             onClick={() => setMapOpen(false)}
-            className="absolute right-4 top-4 z-[600] min-h-10 rounded-full border border-plaster/20 bg-ink/80 px-4 text-xs text-plaster/80 backdrop-blur-sm hover:text-plaster"
+            className="absolute right-4 top-14 z-[600] min-h-10 rounded-full border border-plaster/20 bg-ink/80 px-4 text-xs text-plaster/80 backdrop-blur-sm hover:text-plaster"
           >
             Închide harta
           </button>

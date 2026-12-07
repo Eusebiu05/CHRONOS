@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getEpoch, getChapters } from "./content";
+import { getEpoch, getEpochList, getChapters } from "./content";
 
 describe("content", () => {
   it("loads the bucovina epoch", () => {
@@ -28,6 +28,28 @@ describe("content", () => {
       for (const source of chapter.surse) {
         expect(source.url).toMatch(/^https:\/\//);
         expect(source.titlu.length).toBeGreaterThan(3);
+      }
+    }
+  });
+
+  it("exposes both epochs with complete points", () => {
+    const list = getEpochList();
+    expect(list.map((epoch) => epoch.id).sort()).toEqual([
+      "bucovina-habsburgica",
+      "bucovina-medievala",
+    ]);
+
+    for (const summary of list) {
+      const epoch = getEpoch(summary.id);
+      expect(epoch.puncte.length).toBeGreaterThan(2);
+      for (const poi of epoch.puncte) {
+        const chapter = epoch.capitole.find((item) => item.id === poi.capitolId);
+        expect(chapter).toBeDefined();
+        expect(chapter?.sectiuni.some((section) => section.titlu === poi.sectiune)).toBe(true);
+      }
+      for (const chapter of epoch.capitole) {
+        expect(chapter.surse.length).toBeGreaterThan(0);
+        expect(chapter.documentatie.length).toBeGreaterThan(100);
       }
     }
   });
