@@ -13,6 +13,7 @@ constexpr uint8_t ZONA_MOARTA_PS2 = 18;
 constexpr uint8_t LIMITA_VITEZA_PROCENT = 30;
 constexpr uint16_t INTERVAL_REINCERCARE_PS2_MS = 1500;
 constexpr uint16_t INTERVAL_DEBUG_MS = 250;
+constexpr uint16_t TIMEOUT_SERIAL_WASD_MS = 300;
 constexpr uint16_t PAS_MAXIM_RAMPA_MS = 100;
 constexpr uint16_t ACCELERARE_PWM_PE_SECUNDA = 250;
 constexpr uint16_t DECELERARE_PWM_PE_SECUNDA = 400;

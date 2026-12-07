@@ -1,12 +1,14 @@
 #include "Configurare.h"
 #include "ControlMotoare.h"
 #include "ControllerPS2.h"
+#include "ControllerSerial.h"
 #include "Deplasare.h"
 #include "Siguranta.h"
 
 namespace {
 ControlMotoare controlMotoare;
 ControllerPS2 controller;
+ControllerSerial controllerSerial;
 Siguranta siguranta;
 uint32_t ultimaActualizareRampa = 0;
 uint32_t ultimaLinieDebug = 0;
@@ -53,6 +55,19 @@ void afiseazaDiagnostic(uint32_t acum, const CadruPS2& cadru,
   afiseazaMotor(2); afiseazaMotor(3);
   Serial.println();
 }
+
+void actualizeazaDiagnosticSerial(uint32_t acum, const CadruSerial& cadru) {
+  if (static_cast<uint32_t>(acum - ultimaLinieDebug) < INTERVAL_DEBUG_MS) {
+    return;
+  }
+  ultimaLinieDebug = acum;
+
+  Serial.print(F("CONTROL=WASD link="));
+  Serial.print(cadru.comandaPermisa ? F("OK") : F("OPRIT"));
+  if (cadru.timeoutNou) Serial.print(F(" timeout=300ms"));
+  for (uint8_t i = 0; i < 4; ++i) afiseazaMotor(i);
+  Serial.println();
+}
 }
 
 void setup() {
@@ -63,11 +78,35 @@ void setup() {
   controlMotoare.incepe();
   siguranta.incepe();
   controller.incepe(millis());
+  controllerSerial.incepe(millis());
   ultimaActualizareRampa = millis();
 }
 
 void loop() {
   const uint32_t acum = millis();
+  CadruSerial cadruSerial;
+  controllerSerial.actualizeaza(acum, cadruSerial);
+
+  if (cadruSerial.sursaNoua) {
+    siguranta.incepe();
+    controlMotoare.oprireImediata();
+    Serial.println(F("Control WASD activ; PS2 blocat pana la reset"));
+  }
+
+  if (cadruSerial.sursaActiva) {
+    if (cadruSerial.oprireImediata) controlMotoare.oprireImediata();
+
+    TinteMotoare tinte = {{0, 0, 0, 0}};
+    if (cadruSerial.comandaPermisa) amestecaMecanum(cadruSerial.comanda, tinte);
+    controlMotoare.seteazaTinte(tinte);
+    const uint16_t timp = static_cast<uint16_t>(
+        min(static_cast<uint32_t>(PAS_MAXIM_RAMPA_MS), acum - ultimaActualizareRampa));
+    controlMotoare.actualizeazaRampa(timp);
+    ultimaActualizareRampa = acum;
+    actualizeazaDiagnosticSerial(acum, cadruSerial);
+    return;
+  }
+
   CadruPS2 cadru;
   controller.actualizeaza(acum, cadru);
   afiseazaEvenimente(cadru);

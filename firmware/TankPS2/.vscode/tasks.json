@@ -1,0 +1,78 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Detecteaza Arduino Uno",
+      "type": "shell",
+      "command": "./scripts/mediu.sh detect",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "PlatformIO: Build UNO",
+      "type": "shell",
+      "command": "pio run -e uno",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "PlatformIO: Upload UNO",
+      "type": "shell",
+      "command": "pio run -e uno -t upload",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "PlatformIO: Serial Monitor UNO",
+      "type": "shell",
+      "command": "pio device monitor -e uno",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Controller WASD: instaleaza dependinte",
+      "type": "shell",
+      "command": "./scripts/instaleaza_controller.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Controller WASD: porneste",
+      "type": "shell",
+      "command": "./.venv/bin/python ControllerWASD.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Compileaza TankPS2 UNO",
+      "type": "shell",
+      "command": "./scripts/mediu.sh build",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Upload UNO dupa identificare read-only",
+      "type": "shell",
+      "command": "./scripts/mediu.sh upload",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Monitor serial UNO",
+      "type": "shell",
+      "command": "./scripts/mediu.sh monitor",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "clear": true }
+    }
+  ]
+}
