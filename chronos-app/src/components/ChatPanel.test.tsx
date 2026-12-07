@@ -40,6 +40,20 @@ describe("ChatPanel", () => {
     expect(onToggleVoice).toHaveBeenCalled();
   });
 
+  it("tells the page which question was asked", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    const onAnswer = vi.fn();
+    render(
+      <ChatPanel chapter={chapter} onSpeak={() => {}} stt={stt} transcript={null} onAnswer={onAnswer} />,
+    );
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Spune-mi despre Mănăstirea Humor." } });
+    fireEvent.click(screen.getByRole("button", { name: "Trimite" }));
+
+    await waitFor(() => expect(onAnswer).toHaveBeenCalledWith("Spune-mi despre Mănăstirea Humor."));
+    vi.unstubAllGlobals();
+  });
+
   it("keeps the conversation for the chapter", async () => {
     localStorage.clear();
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));

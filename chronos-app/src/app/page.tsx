@@ -53,7 +53,7 @@ export default function Home() {
   const handleAnswer = useCallback(
     (text: string) => {
       const poi = findMentionedPoi(text, epoch.puncte);
-      if (poi) setFocusId(poi.id);
+      setFocusId(poi?.id ?? null);
     },
     [epoch.puncte],
   );

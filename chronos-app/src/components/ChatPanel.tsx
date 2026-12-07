@@ -61,7 +61,7 @@ export function ChatPanel({
       setMessages((prev) => [...prev, { role: "user", text }]);
       const reply = await answer(text, chapter);
       setMessages((prev) => [...prev, { role: "bot", text: reply }]);
-      onAnswer?.(`${text} ${reply}`);
+      onAnswer?.(text);
       onSpeak(reply);
     },
     [chapter, onSpeak, onAnswer],
