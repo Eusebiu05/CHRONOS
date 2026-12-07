@@ -28,8 +28,8 @@ export function ArViewer({ onClose }: ArViewerProps) {
 
       <div className="relative min-h-0 flex-1">
         <ModelViewer
-          src="/models/manastire.glb"
-          alt="Model 3D al unei mănăstiri din Bucovina"
+          src="/models/biserica.glb"
+          alt="Model 3D al unei biserici din Bucovina"
           ar
           ar-modes="webxr scene-viewer quick-look"
           ar-scale="auto"

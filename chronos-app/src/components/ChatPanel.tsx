@@ -23,6 +23,7 @@ type ChatPanelProps = {
   voiceOn?: boolean;
   onToggleVoice?: () => void;
   onAnswer?: (text: string) => void;
+  announcement?: { text: string; seq: number } | null;
   className?: string;
 };
 
@@ -34,6 +35,7 @@ export function ChatPanel({
   voiceOn = true,
   onToggleVoice,
   onAnswer,
+  announcement,
   className,
 }: ChatPanelProps) {
   const storageKey = `chronos:chat:${chapter.id}`;
@@ -79,6 +81,14 @@ export function ChatPanel({
     sentSeq.current = transcript.seq;
     void send(transcript.text);
   }, [transcript, send]);
+
+  const announcedSeq = useRef(0);
+
+  useEffect(() => {
+    if (!announcement || announcement.seq === announcedSeq.current) return;
+    announcedSeq.current = announcement.seq;
+    setMessages((prev) => [...prev, { role: "bot", text: announcement.text }]);
+  }, [announcement]);
 
   useEffect(() => {
     try {

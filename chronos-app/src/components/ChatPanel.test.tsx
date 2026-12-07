@@ -54,6 +54,20 @@ describe("ChatPanel", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows a spoken announcement inside the conversation", async () => {
+    render(
+      <ChatPanel
+        chapter={chapter}
+        onSpeak={() => {}}
+        stt={stt}
+        transcript={null}
+        announcement={{ text: "Mănăstirea Humor a fost ridicată în 1530.", seq: 1 }}
+      />,
+    );
+
+    expect(await screen.findByText("Mănăstirea Humor a fost ridicată în 1530.")).toBeTruthy();
+  });
+
   it("keeps the conversation for the chapter", async () => {
     localStorage.clear();
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));

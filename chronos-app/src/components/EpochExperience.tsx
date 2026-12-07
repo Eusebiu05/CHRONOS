@@ -21,6 +21,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
   const [mapOpen, setMapOpen] = useState(false);
   const [arOpen, setArOpen] = useState(false);
   const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
+  const [announcement, setAnnouncement] = useState<{ text: string; seq: number } | null>(null);
   const [voiceOn, setVoiceOn] = useState(true);
 
   const chapter = chapters.find((item) => item.id === chapterId) ?? chapters[0];
@@ -37,10 +38,19 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     [speak, voiceOn],
   );
 
-  const chooseChapter = useCallback((id: string) => {
-    setChapterId(id);
-    setFocusId(null);
-  }, []);
+  const chooseChapter = useCallback(
+    (id: string) => {
+      setChapterId(id);
+      setFocusId(null);
+      const item = chapters.find((chapterItem) => chapterItem.id === id);
+      const opening = item?.replici[0];
+      if (opening) {
+        setAnnouncement((prev) => ({ text: opening, seq: (prev?.seq ?? 0) + 1 }));
+        speakIfOn(opening);
+      }
+    },
+    [chapters, speakIfOn],
+  );
 
   const handleAnswer = useCallback(
     (text: string) => {
@@ -64,6 +74,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
     setChapterId(pick.chapter.id);
     const poi = getPoiForSection(epoch, pick.chapter.id, pick.section.titlu);
     setFocusId(poi?.id ?? null);
+    setAnnouncement((prev) => ({ text: pick.section.text, seq: (prev?.seq ?? 0) + 1 }));
     speakIfOn(pick.section.text);
   }, [epoch, speakIfOn]);
 
@@ -230,6 +241,7 @@ export function EpochExperience({ epoch }: EpochExperienceProps) {
           onSpeak={speakIfOn}
           transcript={transcript}
           onAnswer={handleAnswer}
+          announcement={announcement}
           stt={{ supported: supported.stt, listening, error, start, stop }}
           voiceOn={voiceOn}
           onToggleVoice={() => setVoiceOn((value) => !value)}
