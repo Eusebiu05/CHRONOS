@@ -549,14 +549,6 @@ button:disabled {
     linear-gradient(0deg, #071211ed, transparent 80%),
     linear-gradient(180deg, #07121170, transparent 25%);
 }
-.location-badge {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: #f1efdf;
-}
 .surprise-button {
   position: absolute;
   top: 14px;

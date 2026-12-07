@@ -7,7 +7,7 @@ import { BucovinaMap } from "./BucovinaMap";
 import { ArViewer } from "./ArViewer";
 import { ChatPanel } from "./ChatPanel";
 import { ChronosMask } from "./ChronosMask";
-import { getPoiForSection, type Epoch, type Poi } from "@/lib/content";
+import { getPoiForSection, type Epoch, type Poi, type SectionImage } from "@/lib/content";
 import { createBridgeRobot } from "@/lib/robot/bridge";
 import { createMockRobot } from "@/lib/robot/mock";
 import { useSpeech } from "@/lib/voice/useSpeech";
@@ -18,6 +18,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   const [view, setView] = useState<"story" | "map" | "3d">("story");
   const [voiceOn] = useState(true);
   const [answerPoi, setAnswerPoi] = useState<Poi | null>(null);
+  const [liveImage, setLiveImage] = useState<SectionImage | null>(null);
   const endResolver = useRef<(() => void) | null>(null);
   const autoRef = useRef(false);
   const [transcript, setTranscript] = useState<{
@@ -33,8 +34,21 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     epoch.capitole.find((c) => c.id === chapterId) ?? epoch.capitole[0];
   const section = chapter.sectiuni[sectionIndex];
   const poi = getPoiForSection(epoch, chapter.id, section.titlu);
-  // fotografia din spatele lui Chronos: locul din ultimul raspuns, altfel locul fragmentului
-  const stagePoi = answerPoi ?? poi;
+  const sectionImage = section.imagini?.[0];
+  // imaginea urmeaza ce explica Chronos: locul din ultimul raspuns, apoi fragmentul
+  const stageImage =
+    answerPoi?.imagine ??
+    liveImage?.src ??
+    sectionImage?.src ??
+    poi?.imagine ??
+    chapter.media.src;
+  const stageTitle =
+    answerPoi?.titlu ??
+    liveImage?.titlu ??
+    sectionImage?.titlu ??
+    poi?.titlu ??
+    chapter.titlu;
+  const stageYear = answerPoi?.an ?? section.imagineAn ?? poi?.an ?? chapter.an;
   const speech = useSpeech({
     onTranscript: (text) => {
       setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
@@ -96,10 +110,21 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     autoRef.current = true;
     for (let i = sectionIndex; i < chapter.sectiuni.length; i += 1) {
       if (!autoRef.current) break;
+      const current = chapter.sectiuni[i];
       setSectionIndex(i);
       setAnswerPoi(null);
-      await speakSection(chapter.sectiuni[i].text);
+      const imagini = current.imagini ?? [];
+      // doua imagini: prima jumatate de paragraf, apoi a doua
+      const [first, second] = imagini.length > 1 ? splitInTwo(current.text) : [current.text, ""];
+      setLiveImage(imagini[0] ?? null);
+      await speakSection(first);
+      if (!autoRef.current) break;
+      if (second) {
+        setLiveImage(imagini[1] ?? imagini[0] ?? null);
+        await speakSection(second);
+      }
     }
+    setLiveImage(null);
     autoRef.current = false;
   }, [
     chapter,
@@ -116,6 +141,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setChapterId(id);
     setSectionIndex(index);
     setAnswerPoi(null);
+    setLiveImage(null);
     setTranscript(null);
   }
   function ask(text: string, targetChapterId?: string) {
@@ -172,32 +198,18 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
           {view === "story" ? (
             <div className="story-art">
               <img
-                key={stagePoi?.imagine ?? chapter.media.src}
+                key={stageImage}
                 className="art-image"
-                src={stagePoi?.imagine ?? chapter.media.src}
-                alt={stagePoi?.titlu ?? chapter.titlu}
+                src={stageImage}
+                alt={stageTitle}
               />
               <div className="story-shade" />
-              <span className="location-badge">
-                ◎ BUCOVINA · {stagePoi?.an ?? chapter.an}
-              </span>
-              <div className="art-caption">
-                <strong>{stagePoi?.titlu ?? chapter.titlu}</strong>
-                <span>{section.titlu}</span>
-              </div>
               <button className="surprise-button" onClick={randomMoment}>
                 ↝ Surprinde-mă
               </button>
               <div className="story-caption">
-                <p className="eyebrow">
-                  CAPITOLUL{" "}
-                  {String(epoch.capitole.indexOf(chapter) + 1).padStart(2, "0")}{" "}
-                  / {String(epoch.capitole.length).padStart(2, "0")}
-                </p>
-                <h1>{chapter.titlu}</h1>
-                <p>
-                  {chapter.personaj.rol} · {chapter.personaj.nume}
-                </p>
+                <h1>{stageTitle}</h1>
+                <p>{stageYear}</p>
               </div>
               <div className="chronos-stage">
                 <span className="chronos-hint">
@@ -245,6 +257,7 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
               voiceOn={voiceOn}
               pois={epoch.puncte}
               onPoi={setAnswerPoi}
+              story={{ titlu: section.titlu, text: section.text }}
               className="min-h-0 flex-1"
             />
           </div>
@@ -259,4 +272,18 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
       </footer>
     </main>
   );
+}
+
+// Doua imagini pentru un fragment: textul se taie la mijloc, pe marginea de propozitie.
+export function splitInTwo(text: string): [string, string] {
+  const sentences = text.split(/(?<=\.)\s+/).filter(Boolean);
+  if (sentences.length < 2) return [text, ""];
+  const half = text.length / 2;
+  let first = "";
+  for (const sentence of sentences) {
+    if (first && first.length + sentence.length > half) break;
+    first = first ? `${first} ${sentence}` : sentence;
+  }
+  const rest = text.slice(first.length).trim();
+  return rest ? [first, rest] : [text, ""];
 }

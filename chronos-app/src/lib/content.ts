@@ -4,7 +4,15 @@ import asediul from "../content/epochs/asediul-sucevei.json";
 import type { CommandName } from "./robot/protocol";
 
 export type SectionAction = { name: CommandName; args: Record<string, unknown> };
-export type Section = { titlu: string; text: string; actiuni?: SectionAction[] };
+export type SectionImage = { src: string; titlu: string };
+export type Section = {
+  titlu: string;
+  text: string;
+  actiuni?: SectionAction[];
+  /** Imaginile care se alterneaza cat timp fragmentul este rostit. */
+  imagini?: SectionImage[];
+  imagineAn?: number;
+};
 export type Source = { titlu: string; url: string };
 
 export type Poi = {

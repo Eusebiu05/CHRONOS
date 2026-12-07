@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEpoch } from "@/lib/content";
-import { EpochExperience } from "./EpochExperience";
+import { EpochExperience, splitInTwo } from "./EpochExperience";
 
 const { client } = vi.hoisted(() => {
   const client = {
@@ -47,9 +47,12 @@ afterEach(() => {
 describe("EpochExperience", () => {
   it("opens directly into the first story without a blocking chooser", () => {
     render(<EpochExperience epoch={epoch} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      epoch.capitole[0].titlu,
-    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBeTruthy();
+    expect(
+      screen.getByText(
+        new RegExp(`Povestea · ${epoch.capitole[0].sectiuni[0].titlu}`),
+      ),
+    ).toBeTruthy();
     expect(screen.queryByText(/alege un capitol/i)).toBeNull();
   });
   it("keeps the story accessible from the scene controls", () => {
@@ -58,6 +61,19 @@ describe("EpochExperience", () => {
       screen.getByRole("button", { name: /Ascultă povestea acestui fragment/ }),
     ).toBeTruthy();
     expect(screen.getByRole("textbox")).toBeTruthy();
+  });
+
+  it("splits a paragraph in two near the sentence boundary", () => {
+    const [first, second] = splitInTwo(
+      "Prima propoziție este aici. A doua propoziție urmează. A treia încheie textul.",
+    );
+    expect(first.endsWith(".")).toBe(true);
+    expect(first.length).toBeGreaterThan(10);
+    expect(second.startsWith("A ")).toBe(true);
+    expect(`${first} ${second}`).toBe(
+      "Prima propoziție este aici. A doua propoziție urmează. A treia încheie textul.",
+    );
+    expect(splitInTwo("O singură propoziție.")[1]).toBe("");
   });
   it("does not expose robot controls in the demo", () => {
     render(<EpochExperience epoch={getEpoch("asediul-sucevei")} />);

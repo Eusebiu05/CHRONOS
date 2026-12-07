@@ -11,7 +11,7 @@
       "lon": 26.2622,
       "imagine": "/media/suceava-cetate.jpg",
       "capitolId": "asediul",
-      "sectiune": "Asediul"
+      "sectiune": "Tunurile"
     },
     {
       "id": "valea-alba",
@@ -56,35 +56,88 @@
       "sectiuni": [
         {
           "titlu": "Vestea de la Valea Albă",
-          "text": "În iulie 1476, oastea otomană condusă de Mehmed al II-lea a intrat în Moldova. La Valea Albă, lângă Războieni, Ștefan cel Mare a fost învins, dar și-a retras oamenii în ordine. Domnul a trimis soli în cetăți și a cerut fiecărui sat să-și ascundă grânele.",
-          "actiuni": [{ "name": "spin", "args": { "deg": -180, "speed": 120 } }]
+          "text": "În iulie 1476, oastea lui Mehmed al II-lea a intrat în Moldova. La Valea Albă, Ștefan a fost învins și și-a retras oamenii în ordine. Solii au plecat călare spre cetăți, iar satelor li s-a cerut să-și ascundă grânele.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-mesager-1.jpg",
+              "titlu": "Valea Albă"
+            }
+          ]
         },
         {
           "titlu": "Zidurile cetății",
-          "text": "Cetatea de la Suceava stătea pe un pisc de deal, cu ziduri groase și turnuri de colț. Poarta era apărată de un pod care putea fi ridicat, iar înăuntru erau fântâni și hambare. Zidarii lui Ștefan înălțaseră metereze noi, ca să poată trage de sus.",
-          "actiuni": [{ "name": "move", "args": { "dir": "fwd", "speed": 110, "ms": 700 } }]
-        },
-        {
-          "titlu": "Ostașii mei",
-          "text": "Apărarea nu stătea doar în ziduri. Oamenii mei cunoșteau potecile și loveau convoaiele pe timp de noapte. Au ars podurile și au otrăvit fântânile din afara cetății, ca să nu aibă oastea lor apă. Comandantul ținea rânduiala cu steaguri și cu soli călare.",
-          "actiuni": [
-            { "name": "spin", "args": { "deg": 90, "speed": 140 } },
-            { "name": "move", "args": { "dir": "fwd", "speed": 150, "ms": 500 } },
-            { "name": "stop", "args": {} }
+          "text": "Cetatea de la Suceava stătea pe un pisc de deal, cu ziduri groase și turnuri de colț. Podul se putea ridica, iar înăuntru erau fântâni și hambare. Zidarii ridicaseră metereze noi, ca să poată trage de sus.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-poarta-2.jpg",
+              "titlu": "Cetatea Sucevei"
+            }
           ]
         },
         {
-          "titlu": "Asediul",
-          "text": "Oastea otomană a încercuit cetatea și a tras cu tunurile, fără să spargă zidul. Foametea și boala au intrat în tabără mai repede decât în cetate. La sfârșitul verii, oastea s-a retras, iar Ștefan a putut să-și adune din nou țara.",
-          "actiuni": [
-            { "name": "move", "args": { "dir": "back", "speed": 120, "ms": 700 } },
-            { "name": "stop", "args": {} }
+          "titlu": "Oastea lor",
+          "text": "Mehmed al II-lea și-a așezat tabăra sub ziduri. Corturile, steagurile și tunurile au umplut câmpia, iar cetatea privea de sus, fără să se deschidă.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-mars-1.jpg",
+              "titlu": "Drumurile Moldovei"
+            },
+            {
+              "src": "/media/flow/asediu-tabara-1.jpg",
+              "titlu": "Cetatea Sucevei"
+            }
           ]
         },
         {
-          "titlu": "După asediu",
-          "text": "Cetatea a rămas în picioare, iar Ștefan a refăcut zidurile și a mulțumit oamenilor care au ținut-o. În anii următori a ridicat biserici și a întărit cetățile Moldovei. Povestea asediului s-a păstrat în cronici și în amintirea orașului.",
-          "actiuni": [{ "name": "spin", "args": { "deg": 360, "speed": 100 } }]
+          "titlu": "Tunurile",
+          "text": "Tunurile au bătut zidul zile în șir, dar piatra a ținut. Apărătorii s-au adăpostit după metereze și au răspuns de sus. Cetatea nu a fost spartă.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-tunuri-1.jpg",
+              "titlu": "Cetatea Sucevei"
+            },
+            {
+              "src": "/media/flow/asediu-tunuri-2.jpg",
+              "titlu": "Cetatea Sucevei"
+            }
+          ]
+        },
+        {
+          "titlu": "Noaptea lor",
+          "text": "Apărarea nu stătea doar în ziduri. Oamenii lui Ștefan cunoșteau potecile, au ars podurile, au otrăvit fântânile din afară și au lovit convoaiele pe timp de noapte.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-noapte-1.jpg",
+              "titlu": "Drumurile din jurul cetății"
+            }
+          ]
+        },
+        {
+          "titlu": "Foametea și boala",
+          "text": "Foametea și boala au intrat în tabără mai repede decât în cetate. La sfârșitul verii, oastea s-a retras, iar Ștefan a putut să-și adune din nou țara.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/flow/asediu-retragere-2.jpg",
+              "titlu": "Cetatea Sucevei"
+            }
+          ]
+        },
+        {
+          "titlu": "Cetatea rămâne",
+          "text": "Cetatea a rămas în picioare. Ștefan a refăcut zidurile și a mulțumit oamenilor care au ținut-o. Astăzi, ruina conservată păstrează urmele asediului.",
+          "imagineAn": 1476,
+          "imagini": [
+            {
+              "src": "/media/suceava-cetate.jpg",
+              "titlu": "Cetatea de Scaun a Sucevei"
+            }
+          ]
         }
       ],
       "surse": [
@@ -125,12 +178,29 @@
         {
           "titlu": "După asediu",
           "text": "După retragerea oastei otomane, Ștefan a refăcut rânduiala țării și a pedepsit pe cei care se înțeleseseră cu dușmanul. A dăruit mănăstirilor și a întărit cetățile, ca să nu mai fie luat prin surprindere. Cronicile au păstrat numele celor căzuți la Valea Albă.",
-          "actiuni": [{ "name": "spin", "args": { "deg": 180, "speed": 90 } }]
+          "actiuni": [
+            {
+              "name": "spin",
+              "args": {
+                "deg": 180,
+                "speed": 90
+              }
+            }
+          ]
         },
         {
           "titlu": "Cetatea azi",
           "text": "Astăzi, Cetatea de Scaun a Sucevei este ruină conservată, cu ziduri și turnuri vizibile de sus. Vizitatorii urcă pe pisc și văd șanțul de apărare și urmele încăperilor. Locul se leagă de poveștile domnilor Moldovei și de școala de apărare a cetăților medievale.",
-          "actiuni": [{ "name": "move", "args": { "dir": "fwd", "speed": 90, "ms": 600 } }]
+          "actiuni": [
+            {
+              "name": "move",
+              "args": {
+                "dir": "fwd",
+                "speed": 90,
+                "ms": 600
+              }
+            }
+          ]
         }
       ],
       "surse": [
