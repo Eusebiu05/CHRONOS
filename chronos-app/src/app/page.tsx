@@ -1,69 +1,104 @@
-import Image from "next/image";
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { ChapterNav } from "@/components/ChapterNav";
+import { ChatPanel } from "@/components/ChatPanel";
+import { RobotPanel } from "@/components/RobotPanel";
+import { Scene } from "@/components/Scene";
+import { cn } from "@/lib/cn";
+import { getChapters, getEpoch } from "@/lib/content";
+import { createMockRobot } from "@/lib/robot/mock";
+import { useSpeech } from "@/lib/voice/useSpeech";
+
+type Tab = "scena" | "chat" | "robot";
 
 export default function Home() {
+  const epoch = useMemo(() => getEpoch("bucovina-medievala"), []);
+  const chapters = useMemo(() => getChapters(epoch), [epoch]);
+  const [activeId, setActiveId] = useState(chapters[0].id);
+  const [tab, setTab] = useState<Tab>("scena");
+  const [transcript, setTranscript] = useState<{ text: string; seq: number } | null>(null);
+
+  const chapter = chapters.find((item) => item.id === activeId) ?? chapters[0];
+
+  const robot = useMemo(() => createMockRobot(), []);
+  const { supported, listening, speaking, error, start, stop, speak } = useSpeech({
+    onTranscript: (text) => setTranscript((prev) => ({ text, seq: (prev?.seq ?? 0) + 1 })),
+  });
+
+  const handleSelect = useCallback((id: string) => {
+    setActiveId(id);
+    setTab("scena");
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex h-dvh flex-col bg-ink">
+      <header className="hidden shrink-0 items-baseline justify-between border-b border-ochre/20 px-6 py-3 md:flex">
+        <p className="font-display text-xl tracking-[0.18em] text-plaster">CHRONOS</p>
+        <p className="text-sm text-plaster/50">
+          {epoch.titlu} · {epoch.perioada}
+        </p>
+      </header>
+
+      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1.45fr_1fr] md:grid-rows-[minmax(0,1fr)]">
+        <div
+          className={cn(
+            "min-h-0 flex-col",
+            tab === "scena" ? "flex" : "hidden md:flex",
+            "md:h-full",
+          )}
+        >
+          <div className="min-h-0 flex-1">
+            <Scene chapter={chapter} speaking={speaking} />
+          </div>
+          <div className="shrink-0 md:hidden">
+            <ChapterNav chapters={chapters} activeId={chapter.id} onSelect={handleSelect} />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        <aside
+          className={cn(
+            "flex min-h-0 flex-col border-ochre/20 md:border-l",
+            tab === "scena" && "hidden md:flex",
+          )}
+        >
+          <div className="hidden md:block">
+            <ChapterNav chapters={chapters} activeId={chapter.id} onSelect={handleSelect} />
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ChatPanel
+              key={chapter.id}
+              chapter={chapter}
+              onSpeak={speak}
+              transcript={transcript}
+              stt={{ supported: supported.stt, listening, error, start, stop }}
+              className={cn("min-h-0 flex-1", tab === "chat" ? "flex" : "hidden md:flex")}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <RobotPanel
+              robot={robot}
+              className={cn("shrink-0", tab === "robot" ? "block" : "hidden md:block")}
+            />
+          </div>
+        </aside>
       </main>
+
+      <nav className="grid shrink-0 grid-cols-3 border-t border-ochre/20 md:hidden">
+        {(["scena", "chat", "robot"] as const).map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => setTab(item)}
+            aria-pressed={tab === item}
+            className={cn(
+              "min-h-12 text-sm transition-colors",
+              tab === item ? "bg-ochre/15 text-plaster" : "text-plaster/55",
+            )}
+          >
+            {item === "scena" ? "Scenă" : item === "chat" ? "Conversație" : "Robot"}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

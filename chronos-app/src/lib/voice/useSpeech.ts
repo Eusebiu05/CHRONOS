@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type RecognitionResult = { transcript: string };
 
@@ -28,19 +28,29 @@ const getRecognition = (): RecognitionCtor | null => {
 
 type UseSpeechOptions = { onTranscript?: (text: string) => void };
 
+const noSubscribe = () => () => {};
+let cachedSupport: { stt: boolean; tts: boolean } | null = null;
+const getSupport = () =>
+  (cachedSupport ??= {
+    stt: Boolean(getRecognition()),
+    tts: typeof window !== "undefined" && "speechSynthesis" in window,
+  });
+const SERVER_SUPPORT = { stt: false, tts: false };
+const getServerSupport = () => SERVER_SUPPORT;
+
 export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [supported, setSupported] = useState({ stt: false, tts: false });
+  const supported = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const onTranscriptRef = useRef(onTranscript);
-  onTranscriptRef.current = onTranscript;
 
   useEffect(() => {
-    setSupported({
-      stt: Boolean(getRecognition()),
-      tts: typeof window !== "undefined" && "speechSynthesis" in window,
-    });
+    onTranscriptRef.current = onTranscript;
+  }, [onTranscript]);
+
+  useEffect(() => {
     return () => {
       recognitionRef.current?.stop();
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -90,8 +100,11 @@ export function useSpeech({ onTranscript }: UseSpeechOptions = {}) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "ro-RO";
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  return { supported, listening, error, start, stop, speak };
+  return { supported, listening, speaking, error, start, stop, speak };
 }
