@@ -141,11 +141,13 @@ export function ChatPanel({
   }, [transcript, send]);
 
   const announcedSeq = useRef(0);
+  const [notices, setNotices] = useState<Message[]>([]);
 
   useEffect(() => {
     if (!announcement || announcement.seq === announcedSeq.current) return;
     announcedSeq.current = announcement.seq;
-    setMessages((prev) => [...prev, { role: "bot", text: announcement.text }]);
+    // anunturile nu se salveaza in istoric: apar doar in sesiunea curenta
+    setNotices((prev) => [...prev, { role: "bot", text: announcement.text }]);
   }, [announcement]);
 
   useEffect(() => {
@@ -192,6 +194,17 @@ export function ChatPanel({
               {message.role === "user" ? "Tu" : chapter.personaj.nume}
             </span>
             {message.text}
+          </div>
+        ))}
+        {notices.map((notice, index) => (
+          <div
+            key={`notice-${index}`}
+            className="max-w-[92%] border-l-2 border-ochre py-1 pl-3 text-[0.95rem] leading-relaxed text-plaster/85"
+          >
+            <span className="mb-1 block text-xs text-plaster/45">
+              {chapter.personaj.nume}
+            </span>
+            {notice.text}
           </div>
         ))}
         {pending && (

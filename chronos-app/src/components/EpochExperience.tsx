@@ -122,56 +122,56 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
   );
 
   // Povestea curge singura: fiecare fragment isi schimba imaginea in fundal.
+  const playFrom = useCallback(
+    async (startIndex: number) => {
+      if (robotOnline) {
+        void sayThroughRobot(chapter.sectiuni.map((s) => s.text).join(" "));
+        const actions = chapter.sectiuni.flatMap((s) => s.actiuni ?? []);
+        actions.forEach((action, index) => {
+          setTimeout(() => robot.send(action.name, action.args), 1500 + index * 900);
+        });
+        return;
+      }
+      autoRef.current = true;
+      for (let i = startIndex; i < chapter.sectiuni.length; i += 1) {
+        if (!autoRef.current) break;
+        const current = chapter.sectiuni[i];
+        setSectionIndex(i);
+        setScene(null);
+        const imagini = current.imagini ?? [];
+        // doua imagini: prima jumatate de paragraf, apoi a doua
+        const [first, second] =
+          imagini.length > 1 ? splitInTwo(current.text) : [current.text, ""];
+        setLiveImage(imagini[0] ?? null);
+        await speakSection(first);
+        if (!autoRef.current) break;
+        if (second) {
+          setLiveImage(imagini[1] ?? imagini[0] ?? null);
+          await speakSection(second);
+        }
+      }
+      setLiveImage(null);
+      autoRef.current = false;
+      // gata povestea: il pofteste la intrebari, ca sa nu ramana mut
+      setAnnouncement({
+        text: "Aici se termină povestea asediului. Dacă mai ai întrebări despre cetate, despre oștire sau despre Ștefan, întreabă-mă.",
+        seq: Date.now(),
+      });
+      void speech.speak(
+        "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
+      );
+    },
+    [chapter, robot, robotOnline, sayThroughRobot, speech, speakSection],
+  );
+
   const playSection = useCallback(async () => {
     if (autoRef.current || speech.speaking) {
       autoRef.current = false;
       speech.cancel();
       return;
     }
-    if (robotOnline) {
-      void sayThroughRobot(chapter.sectiuni.map((s) => s.text).join(" "));
-      const actions = chapter.sectiuni.flatMap((s) => s.actiuni ?? []);
-      actions.forEach((action, index) => {
-        setTimeout(() => robot.send(action.name, action.args), 1500 + index * 900);
-      });
-      return;
-    }
-    autoRef.current = true;
-    for (let i = sectionIndex; i < chapter.sectiuni.length; i += 1) {
-      if (!autoRef.current) break;
-      const current = chapter.sectiuni[i];
-      setSectionIndex(i);
-      setScene(null);
-      const imagini = current.imagini ?? [];
-      // doua imagini: prima jumatate de paragraf, apoi a doua
-      const [first, second] = imagini.length > 1 ? splitInTwo(current.text) : [current.text, ""];
-      setLiveImage(imagini[0] ?? null);
-      await speakSection(first);
-      if (!autoRef.current) break;
-      if (second) {
-        setLiveImage(imagini[1] ?? imagini[0] ?? null);
-        await speakSection(second);
-      }
-    }
-    setLiveImage(null);
-    autoRef.current = false;
-    // gata povestea: il pofteste la intrebari, ca sa nu ramana mut
-    setAnnouncement({
-      text: "Aici se termină povestea asediului. Dacă mai ai întrebări despre cetate, despre oștire sau despre Ștefan, întreabă-mă.",
-      seq: Date.now(),
-    });
-    void speech.speak(
-      "Aici se termină povestea asediului. Dacă mai ai întrebări, întreabă-mă.",
-    );
-  }, [
-    chapter,
-    robot,
-    robotOnline,
-    sayThroughRobot,
-    sectionIndex,
-    speech,
-    speakSection,
-  ]);
+    await playFrom(sectionIndex);
+  }, [playFrom, sectionIndex, speech]);
   function chooseChapter(id: string, index = 0) {
     speech.cancel();
     speech.stop();
@@ -188,10 +188,17 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
   }
   function randomMoment() {
-    // ramane in capitolul curent, ca sa nu iasa din povestea asediului
+    // alege un fragment si porneste povestea de acolo
+    speech.cancel();
+    speech.stop();
+    autoRef.current = false;
     const next = Math.floor(Math.random() * chapter.sectiuni.length);
-    chooseChapter(chapterId, next);
+    setChapterId(chapterId);
+    setSectionIndex(next);
+    setScene(null);
+    setLiveImage(null);
     setView("story");
+    void playFrom(next);
   }
   return (
     <main className="explorer">
