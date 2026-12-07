@@ -188,17 +188,15 @@ export function EpochExperience({ epoch }: { epoch: Epoch }) {
     setTranscript((p) => ({ text, seq: (p?.seq ?? 0) + 1 }));
   }
   function randomMoment() {
-    // alege un fragment si porneste povestea de acolo
+    // porneste povestea de la capat
     speech.cancel();
     speech.stop();
     autoRef.current = false;
-    const next = Math.floor(Math.random() * chapter.sectiuni.length);
-    setChapterId(chapterId);
-    setSectionIndex(next);
+    setSectionIndex(0);
     setScene(null);
     setLiveImage(null);
     setView("story");
-    void playFrom(next);
+    void playFrom(0);
   }
   return (
     <main className="explorer">
