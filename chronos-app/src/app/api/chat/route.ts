@@ -1,7 +1,10 @@
 import { buildMessages } from "@/lib/prompt";
 
+const baseUrl = (process.env.LLM_BASE_URL ?? "http://127.0.0.1:8080/v1").replace(/\/+$/, "");
+const model = process.env.LLM_MODEL ?? "qwen2.5-1.5b-instruct-q4_k_m";
+
 export async function POST(request: Request) {
-  let body: { question?: unknown; documentation?: unknown; personaj?: unknown };
+  let body: { question?: unknown; documentation?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -12,26 +15,25 @@ export async function POST(request: Request) {
   const documentation = typeof body.documentation === "string" ? body.documentation : "";
   if (!question) return Response.json({ error: "missing question" }, { status: 400 });
 
-  const baseUrl = process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434";
-  const model = process.env.OLLAMA_MODEL ?? "qwen2.5:7b";
-
   try {
-    const response = await fetch(`${baseUrl}/api/chat`, {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(60000),
       body: JSON.stringify({
         model,
-        stream: false,
-        options: { temperature: 0.2 },
+        temperature: 0.2,
+        max_tokens: 220,
         messages: buildMessages(question, documentation),
       }),
     });
 
-    if (!response.ok) throw new Error(`ollama ${response.status}`);
+    if (!response.ok) throw new Error(`llm ${response.status}`);
 
-    const data = (await response.json()) as { message?: { content?: string } };
-    const answer = data.message?.content?.trim() ?? "";
+    const data = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const answer = data.choices?.[0]?.message?.content?.trim() ?? "";
     if (!answer) throw new Error("empty answer");
 
     return Response.json({ answer });

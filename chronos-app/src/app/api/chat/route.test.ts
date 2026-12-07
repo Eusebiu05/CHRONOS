@@ -10,26 +10,30 @@ const call = (body: unknown) =>
     }),
   );
 
+const modelReply = (content: string) =>
+  new Response(
+    JSON.stringify({ choices: [{ message: { role: "assistant", content } }] }),
+    { status: 200 },
+  );
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe("POST /api/chat", () => {
   it("sends the documentation to the model and returns its answer", async () => {
-    const ollama = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ message: { content: "  Voronețul este o mănăstire.  " } }), {
-        status: 200,
-      }),
-    );
-    vi.stubGlobal("fetch", ollama);
+    const llm = vi.fn().mockResolvedValue(modelReply("  Voronețul este o mănăstire.  "));
+    vi.stubGlobal("fetch", llm);
 
     const response = await call({ question: "Ce e Voronețul?", documentation: "DOC-ISTORIC" });
 
     expect(await response.json()).toEqual({ answer: "Voronețul este o mănăstire." });
-    const [, init] = ollama.mock.calls[0];
+    const [url, init] = llm.mock.calls[0];
+    expect(String(url)).toMatch(/\/chat\/completions$/);
     const payload = JSON.parse(init.body as string);
     expect(payload.messages[0].content).toContain("DOC-ISTORIC");
     expect(payload.messages.at(-1).content).toContain("Ce e Voronețul?");
+    expect(payload.max_tokens).toBeGreaterThan(0);
   });
 
   it("returns 502 when the model cannot be reached", async () => {
