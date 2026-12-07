@@ -3,7 +3,9 @@
 Contractul dintre aplicația web și robot. Sursa de adevăr: `protocol.json`.
 Firmware-ul citește acest document și nu modifică numele sau unitățile.
 
-## Flux
+## Flux inițial (istoric)
+
+Diagrama de mai jos descrie proiectarea inițială. Implementarea UART curentă este documentată în [firmware/README.md](firmware/README.md): laptop → C5 → ESP32 punte → Uno/Nano.
 
 ```
 telefon / laptop (browser)
@@ -67,3 +69,7 @@ Dacă nu vine `beat` timp de 12 s, C5 trimite `STOP`.
 
 Momentele (index): 0 drumul oștii, 1 Valea Albă, 2 zidurile, 3 tabăra,
 4 tunurile, 5 noaptea, 6 foametea, 7 cetatea rămâne.
+
+## Controlerul Uno/Nano
+
+Firmware-ul `firmware/uno` primește aceleași linii MOVE/STOP/PING la 9600 baud, cu LF sau CRLF. Răspunde ACK/PONG/ERR. Limita locală de mișcare este 1500 ms de la ultimul MOVE; PING nu o prelungește. Configurația implicită dezactivează ieșirile de motor până la confirmarea shield-ului. Detalii și pini propuși: [ghid firmware](firmware/README.md).
