@@ -19,8 +19,6 @@ final class NarrationController: NSObject, AVSpeechSynthesizerDelegate {
     override init() {
         super.init()
         synthesizer.delegate = self
-        observeAudioSession()
-        configureAudio()
     }
 
     deinit {
@@ -77,6 +75,7 @@ final class NarrationController: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func observeAudioSession() {
+        guard audioObservers.isEmpty else { return }
         let center = NotificationCenter.default
         audioObservers.append(center.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -112,6 +111,7 @@ final class NarrationController: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func configureAudio() {
+        observeAudioSession()
         let audio = AVAudioSession.sharedInstance()
         try? audio.setCategory(.playback, mode: .spokenAudio, options: [.allowBluetoothA2DP, .duckOthers])
         try? audio.setActive(true, options: .notifyOthersOnDeactivation)

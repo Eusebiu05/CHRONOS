@@ -7,7 +7,7 @@ struct ExperienceView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var introTitleSize: CGFloat = 42
     @ScaledMetric(relativeTo: .title2) private var chapterTitleSize: CGFloat = 23
     @State private var store = ExperienceStore()
-    @State private var narrator = NarrationController()
+    @State private var narrator: NarrationController?
     @State private var robot = RobotLink()
     @State private var showRobotSheet = false
     @State private var showStorySheet = false
@@ -19,7 +19,8 @@ struct ExperienceView: View {
             switch store.stage {
             case .introduction:
                 introduction
-                    .transition(reduceMotion ? .identity : .opacity.combined(with: .scale(scale: 0.985)))
+                    .transition(.identity)
+                    .zIndex(1)
             case .augmentedReality:
                 immersiveExperience(isAR: true)
                     .transition(reduceMotion ? .identity : .opacity)
@@ -86,7 +87,7 @@ struct ExperienceView: View {
                 Task {
                     await store.begin()
                     if store.stage == .spatialModel, let act = store.currentAct {
-                        narrator.speak(act)
+                        speak(act)
                     }
                 }
             } label: {
@@ -114,7 +115,7 @@ struct ExperienceView: View {
             Button {
                 guard let act = store.currentAct else { return }
                 store.useSpatialModel()
-                narrator.speak(act)
+                speak(act)
             } label: {
                 Label("Explorează cetatea în 3D", systemImage: "view.3d")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
@@ -153,7 +154,7 @@ struct ExperienceView: View {
                     store.reportPlacement(planeReady: ready, worldPlaced: placed)
                     if startsStory, let act = store.currentAct {
                         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-                        narrator.speak(act)
+                        speak(act)
                     }
                 },
                 onSceneTransform: { scale, rotation in store.transformScene(scaleMultiplier: scale, rotationDelta: rotation) },
@@ -162,7 +163,7 @@ struct ExperienceView: View {
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
                         store.selectAct(index)
                     }
-                    if let act = store.currentAct { narrator.speak(act) }
+                    if let act = store.currentAct { speak(act) }
                 }
             )
             .ignoresSafeArea()
@@ -246,7 +247,7 @@ struct ExperienceView: View {
                 Button {
                     guard let act = store.currentAct else { return }
                     store.useSpatialModel()
-                    narrator.speak(act)
+                    speak(act)
                 } label: {
                     Label("3D", systemImage: "view.3d")
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -292,7 +293,7 @@ struct ExperienceView: View {
                     } else {
                         Task {
                             await store.begin()
-                            if store.stage == .spatialModel, let act = store.currentAct { narrator.speak(act) }
+                            if store.stage == .spatialModel, let act = store.currentAct { speak(act) }
                         }
                     }
                 } label: {
@@ -400,12 +401,12 @@ struct ExperienceView: View {
 
             HStack(spacing: 9) {
                 Button {
-                    switch narrator.playback {
-                    case .idle: narrator.speak(act)
-                    case .speaking, .paused: narrator.pauseOrResume()
+                    switch narrationPlayback {
+                    case .idle: speak(act)
+                    case .speaking, .paused: narrator?.pauseOrResume()
                     }
                 } label: {
-                    Label(primaryNarrationTitle, systemImage: narrator.playback == .speaking ? "pause.fill" : "play.fill")
+                    Label(primaryNarrationTitle, systemImage: narrationPlayback == .speaking ? "pause.fill" : "play.fill")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.chronosNight)
                         .padding(.horizontal, 15)
@@ -416,9 +417,9 @@ struct ExperienceView: View {
                 .disabled(isAR && !store.worldPlaced)
                 .accessibilityHint("Redă sau pune pe pauză narațiunea pe ieșirea audio selectată de iPhone.")
 
-                if narrator.playback != .idle {
+                if narrationPlayback != .idle {
                     Button {
-                        narrator.stop()
+                        narrator?.stop()
                     } label: {
                         Image(systemName: "stop.fill")
                             .font(.system(size: 11, weight: .bold))
@@ -495,12 +496,12 @@ struct ExperienceView: View {
         HStack(spacing: 0) {
             ForEach(store.story.acts) { act in
                 Button {
-                    narrator.stop()
+                    narrator?.stop()
                     UISelectionFeedbackGenerator().selectionChanged()
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
                         store.selectAct(act.id)
                     }
-                    narrator.speak(act)
+                    speak(act)
                 } label: {
                     VStack(spacing: 5) {
                         HStack(spacing: 0) {
@@ -531,11 +532,26 @@ struct ExperienceView: View {
     }
 
     private var primaryNarrationTitle: String {
-        switch narrator.playback {
+        switch narrationPlayback {
         case .idle: "Ascultă"
         case .speaking: "Pauză"
         case .paused: "Continuă"
         }
+    }
+
+    private var narrationPlayback: NarrationController.Playback {
+        narrator?.playback ?? .idle
+    }
+
+    private func speak(_ act: StoryAct) {
+        let controller: NarrationController
+        if let narrator {
+            controller = narrator
+        } else {
+            controller = NarrationController()
+            narrator = controller
+        }
+        controller.speak(act)
     }
 }
 
