@@ -19,6 +19,9 @@ export default function RobotPage() {
         </div>
 
         <h1 className="mt-8 font-display text-3xl font-light text-plaster">Mișcare robot</h1>
+        <Link href="/robot/ai" className="mt-3 inline-flex min-h-11 items-center border-b border-ochre/35 text-sm text-ochre hover:border-ochre">
+          Control AI prin USB Serial →
+        </Link>
         <p className="mt-1 text-xs text-plaster/45">
           {robot.kind === "simulator"
             ? "Simulator local: comenzile nu ajung la motoare și nu produc telemetrie fizică."
