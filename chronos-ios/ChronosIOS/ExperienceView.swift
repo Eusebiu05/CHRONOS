@@ -3,13 +3,15 @@ import SwiftUI
 import UIKit
 
 struct ExperienceView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var introTitleSize: CGFloat = 42
+    @ScaledMetric(relativeTo: .title2) private var chapterTitleSize: CGFloat = 23
     @State private var store = ExperienceStore()
     @State private var narrator = NarrationController()
     @State private var robot = RobotLink()
     @State private var showRobotSheet = false
     @State private var showStorySheet = false
     @State private var robotEndpoint = UserDefaults.standard.string(forKey: "chronos.robot.endpoint") ?? ""
-    @State private var resetToken = 0
 
     var body: some View {
         ZStack {
@@ -17,12 +19,16 @@ struct ExperienceView: View {
             switch store.stage {
             case .introduction:
                 introduction
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .scale(scale: 0.985)))
             case .augmentedReality:
                 immersiveExperience(isAR: true)
+                    .transition(reduceMotion ? .identity : .opacity)
             case .spatialModel:
                 immersiveExperience(isAR: false)
+                    .transition(reduceMotion ? .identity : .opacity)
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.55), value: store.stage)
         .preferredColorScheme(.dark)
         .statusBarHidden(store.stage != .introduction)
         .sheet(isPresented: $showRobotSheet) {
@@ -56,7 +62,7 @@ struct ExperienceView: View {
                 .padding(.top, 36)
 
             Text("Asediul Cetății\nde Scaun")
-                .font(.system(size: 42, weight: .regular, design: .serif))
+                .font(.system(size: introTitleSize, weight: .regular, design: .serif))
                 .lineSpacing(1)
                 .foregroundStyle(Color.chronosIvory)
                 .fixedSize(horizontal: false, vertical: true)
@@ -79,13 +85,21 @@ struct ExperienceView: View {
             Button {
                 Task {
                     await store.begin()
-                    if let act = store.currentAct { narrator.speak(act.narration) }
+                    if store.stage == .spatialModel, let act = store.currentAct {
+                        narrator.speak(act)
+                    }
                 }
             } label: {
                 HStack {
-                    Text("Începe experiența")
-                    Spacer()
-                    Image(systemName: "arrow.right")
+                    if store.isStarting {
+                        ProgressView().tint(Color.chronosNight)
+                        Text("Pregătesc experiența")
+                        Spacer()
+                    } else {
+                        Text("Începe experiența")
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                    }
                 }
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.chronosNight)
@@ -94,22 +108,23 @@ struct ExperienceView: View {
                 .background(Color.chronosGold, in: Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(store.story.acts.isEmpty)
+            .disabled(store.story.acts.isEmpty || store.isStarting)
             .accessibilityHint("Deschide camera AR dacă este disponibilă, altfel scena 3D interactivă.")
 
-            HStack(spacing: 14) {
-                Label("4 acte", systemImage: "timeline.selection")
-                Circle().fill(Color.chronosIvory.opacity(0.28)).frame(width: 3, height: 3)
-                Label("AR sau scenă 3D", systemImage: "view.3d")
-                Circle().fill(Color.chronosIvory.opacity(0.28)).frame(width: 3, height: 3)
-                Label("Voce română", systemImage: "waveform")
+            Button {
+                guard let act = store.currentAct else { return }
+                store.useSpatialModel()
+                narrator.speak(act)
+            } label: {
+                Label("Explorează cetatea în 3D", systemImage: "view.3d")
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.chronosIvory.opacity(0.82))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 34)
+                    .contentShape(Rectangle())
             }
-            .font(.system(size: 10, weight: .medium, design: .rounded))
-            .foregroundStyle(Color.chronosIvory.opacity(0.55))
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.top, 18)
-            .padding(.bottom, 16)
+            .buttonStyle(.plain)
+
         }
         .padding(.horizontal, 28)
         .frame(maxWidth: 580)
@@ -131,23 +146,40 @@ struct ExperienceView: View {
                 act: store.currentAct,
                 sceneScale: store.sceneScale,
                 sceneRotation: store.sceneRotation,
-                manualPlacementRequested: store.manualPlacementRequested,
-                resetToken: resetToken,
+                animationsEnabled: !reduceMotion,
                 onTracking: { state, position in store.reportTracking(state, position: position) },
+                onPlacement: { ready, placed in
+                    let startsStory = placed && !store.worldPlaced && isAR
+                    store.reportPlacement(planeReady: ready, worldPlaced: placed)
+                    if startsStory, let act = store.currentAct {
+                        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                        narrator.speak(act)
+                    }
+                },
+                onSceneTransform: { scale, rotation in store.transformScene(scaleMultiplier: scale, rotationDelta: rotation) },
                 onProximity: { index in
                     guard index > store.actIndex else { return }
-                    store.selectAct(index)
-                    if let act = store.currentAct { narrator.speak(act.narration) }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
+                        store.selectAct(index)
+                    }
+                    if let act = store.currentAct { narrator.speak(act) }
                 }
             )
             .ignoresSafeArea()
-            .gesture(
+            .id(isAR ? "ar" : "preview")
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 18)
                     .onEnded { value in
                         guard !isAR else { return }
                         store.rotateScene(by: Float(value.translation.width / 180))
                     }
             )
+
+            if isAR && !store.worldPlaced {
+                placementReticle
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
 
             VStack(spacing: 0) {
                 topBar(isAR: isAR)
@@ -170,6 +202,33 @@ struct ExperienceView: View {
         }
     }
 
+    private var placementReticle: some View {
+        VStack(spacing: 10) {
+            Spacer(minLength: 0)
+            ZStack {
+                Circle()
+                    .strokeBorder((store.planeReady ? Color.green : Color.chronosGold).opacity(0.9), lineWidth: 1.5)
+                    .frame(width: 48, height: 48)
+                Circle()
+                    .fill(store.planeReady ? Color.green : Color.chronosGold)
+                    .frame(width: 5, height: 5)
+                Image(systemName: "plus")
+                    .font(.system(size: 12, weight: .light))
+                    .foregroundStyle(Color.chronosIvory.opacity(0.9))
+            }
+            .shadow(color: .black.opacity(0.6), radius: 5)
+            Text(store.planeReady ? "Atinge pentru a amplasa cetatea" : "Mișcă ușor telefonul pentru a găsi o suprafață")
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(Color.chronosIvory)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 8)
+                .chronosGlass(Capsule())
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.easeInOut(duration: 0.18), value: store.planeReady)
+    }
+
     private func topBar(isAR: Bool) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 3) {
@@ -183,10 +242,25 @@ struct ExperienceView: View {
                     .foregroundStyle(Color.chronosIvory.opacity(0.68))
             }
             Spacer()
+            if isAR {
+                Button {
+                    guard let act = store.currentAct else { return }
+                    store.useSpatialModel()
+                    narrator.speak(act)
+                } label: {
+                    Label("3D", systemImage: "view.3d")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .padding(.horizontal, 12)
+                        .frame(height: 40)
+                        .chronosGlass(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Continuă experiența în scena 3D fără cameră")
+            }
             Button {
                 showRobotSheet = true
             } label: {
-                Label(robot.isConnected ? "Boxă conectată" : "Robot", systemImage: robot.isConnected ? "speaker.wave.2" : "point.3.connected.trianglepath.dotted")
+                Label(robot.isConnected ? "Boxă activă" : "Boxă", systemImage: robot.isConnected ? "speaker.wave.2.fill" : "speaker.wave.2")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .labelStyle(.titleAndIcon)
                     .padding(.horizontal, 13)
@@ -218,7 +292,7 @@ struct ExperienceView: View {
                     } else {
                         Task {
                             await store.begin()
-                            if let act = store.currentAct { narrator.speak(act.narration) }
+                            if store.stage == .spatialModel, let act = store.currentAct { narrator.speak(act) }
                         }
                     }
                 } label: {
@@ -238,14 +312,16 @@ struct ExperienceView: View {
         if isAR {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(store.tracking == .tracked ? Color.green : store.tracking == .lost ? Color.orange : Color.chronosGold)
+                    .fill(statusColor)
                     .frame(width: 6, height: 6)
                 Text(trackingTitle)
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                 Spacer(minLength: 10)
-                Text(capabilityTitle)
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.chronosIvory.opacity(0.65))
+                if store.capabilities.lidarMesh {
+                    Label("LiDAR", systemImage: "viewfinder")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.chronosIvory.opacity(0.64))
+                }
             }
             .foregroundStyle(Color.chronosIvory)
             .padding(.horizontal, 13)
@@ -267,93 +343,77 @@ struct ExperienceView: View {
     }
 
     private var trackingTitle: String {
-        switch store.tracking {
-        case .waiting: "Pornește camera"
-        case .searching: store.manualPlacementRequested ? "Atinge podeaua pentru calibrare" : "Caută markerul de 120 mm pe robot"
-        case .tracked: "Robot urmărit prin marker"
-        case .lost: "Marker pierdut · scena rămâne ancorată"
-        case .manual: "Origine calibrată manual"
-        case .unavailable: "Urmărire indisponibilă"
+        guard store.worldPlaced else {
+            return store.planeReady ? "Suprafață găsită · atinge pentru amplasare" : "Caut suprafața potrivită"
+        }
+        return switch store.tracking {
+        case .waiting: "Camera se pregătește"
+        case .searching: "Cetatea ancorată · străjerul veghează"
+        case .tracked: "Străjerul a ajuns la robot"
+        case .lost: "Străjerul veghează din cetate"
+        case .manual: "Străjerul veghează din cetate"
+        case .unavailable: "Străjerul veghează din cetate"
         }
     }
 
-    private var capabilityTitle: String {
-        var features: [String] = []
-        if store.capabilities.lidarMesh { features.append("LiDAR și mesh") }
-        if store.capabilities.sceneDepth { features.append("profunzime") }
-        if store.capabilities.personDepth { features.append("occluzie persoane") }
-        return features.isEmpty ? "Fără LiDAR · estimare plan" : features.joined(separator: " · ")
+    private var statusColor: Color {
+        if !store.worldPlaced { return store.planeReady ? .green : .chronosGold }
+        if store.tracking == .tracked { return .green }
+        return store.tracking == .lost ? .orange : .chronosGold
     }
 
     private func experienceControls(act: StoryAct, isAR: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 13) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
                 Text("ACT \(act.id + 1) / 4")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
-                    .tracking(1.8)
+                    .tracking(1.6)
                     .foregroundStyle(Color.chronosGold)
                 Text(act.chapterDate)
                     .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.chronosIvory.opacity(0.62))
+                    .foregroundStyle(Color.chronosIvory.opacity(0.58))
                 Spacer()
                 Button {
                     showStorySheet = true
                 } label: {
-                    Image(systemName: "text.alignleft")
-                        .font(.system(size: 14, weight: .medium))
-                        .frame(width: 34, height: 34)
-                        .chronosGlass(Circle())
+                    Label("Poveste", systemImage: "text.alignleft")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .padding(.horizontal, 11)
+                        .frame(height: 34)
+                        .chronosGlass(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Citește textul integral și sursele actului")
+                .disabled(isAR && !store.worldPlaced)
+                .accessibilityLabel("Citește povestea și sursele actului")
             }
 
             Text(act.title)
-                .font(.system(size: 27, weight: .regular, design: .serif))
+                .font(.system(size: chapterTitleSize, weight: .regular, design: .serif))
                 .foregroundStyle(Color.chronosIvory)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-
-            if act.id == 1 {
-                Label("Fă un pas înapoi, dacă spațiul este liber.", systemImage: "figure.walk")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.chronosGold)
-            }
-
-            HStack(spacing: 6) {
-                Image(systemName: act.id == 0 ? "waveform" : "person.crop.circle")
-                Text(act.voiceTitle)
-                Text("·")
-                Text(act.needsReview ? "conținutul CHRONOS necesită revizie istorică" : "surse CHRONOS")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .font(.system(size: 9, weight: .medium, design: .rounded))
-            .foregroundStyle(Color.chronosIvory.opacity(0.58))
-
-            Text("Cetatea este o scenă procedurală stilizată, nu o reconstrucție arheologică exactă.")
-                .font(.system(size: 9, weight: .regular, design: .rounded))
-                .foregroundStyle(Color.chronosIvory.opacity(0.48))
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
+                .contentTransition(.opacity)
 
             actTimeline
+                .disabled(isAR && !store.worldPlaced)
+                .opacity(isAR && !store.worldPlaced ? 0.55 : 1)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 9) {
                 Button {
                     switch narrator.playback {
-                    case .idle: narrator.speak(act.narration)
+                    case .idle: narrator.speak(act)
                     case .speaking, .paused: narrator.pauseOrResume()
                     }
                 } label: {
                     Label(primaryNarrationTitle, systemImage: narrator.playback == .speaking ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.chronosNight)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 48)
+                        .padding(.horizontal, 15)
+                        .frame(height: 40)
                         .background(Color.chronosGold, in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .disabled(isAR && !store.worldPlaced)
                 .accessibilityHint("Redă sau pune pe pauză narațiunea pe ieșirea audio selectată de iPhone.")
 
                 if narrator.playback != .idle {
@@ -361,12 +421,12 @@ struct ExperienceView: View {
                         narrator.stop()
                     } label: {
                         Image(systemName: "stop.fill")
-                            .font(.system(size: 13, weight: .bold))
-                            .frame(width: 48, height: 48)
+                            .font(.system(size: 11, weight: .bold))
+                            .frame(width: 40, height: 40)
                             .chronosGlass(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Oprește imediat narațiunea telefonului")
+                    .accessibilityLabel("Oprește narațiunea")
                 }
 
                 if robot.isConnected {
@@ -374,76 +434,58 @@ struct ExperienceView: View {
                         robot.speak(act.narration)
                     } label: {
                         Image(systemName: "speaker.wave.2.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .frame(width: 48, height: 48)
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 40, height: 40)
                             .chronosGlass(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Trimite textul actului la boxa robotului")
+                    .accessibilityLabel("Redă actul la boxa robotului")
+                }
+
+                Spacer(minLength: 0)
+                if isAR {
+                    HStack(spacing: 2) {
+                        Image(systemName: "hand.pinch")
+                            .font(.system(size: 10, weight: .medium))
+                        Text("\(store.sceneScale, specifier: "%.1f")×")
+                            .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                            .contentTransition(.numericText())
+                    }
+                    .foregroundStyle(Color.chronosIvory.opacity(0.7))
+                    .accessibilityLabel("Scena la scara \(store.sceneScale, specifier: "%.1f") ori; ciupește pentru a redimensiona și rotește cu două degete")
                 }
             }
 
-            if isAR && store.tracking != .tracked && store.tracking != .manual {
-                HStack(spacing: 8) {
-                    Button {
-                        store.requestManualPlacement()
-                    } label: {
-                        Label("Calibrează manual", systemImage: "scope")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                    }
-                    .buttonStyle(.plain)
-
-                    Spacer()
-
-                    Button {
-                        store.stage = .spatialModel
-                        narrator.stop()
-                    } label: {
-                        Text("Continuă în 3D")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .foregroundStyle(Color.chronosIvory.opacity(0.76))
-            }
-
-            if isAR {
-                HStack(spacing: 9) {
+            if isAR && store.worldPlaced {
+                HStack(spacing: 7) {
+                    Button("−") { store.adjustScene(by: -0.1) }
+                        .accessibilityLabel("Micșorează scena")
                     Text("SCENĂ")
                         .font(.system(size: 8, weight: .bold, design: .rounded))
                         .tracking(1.2)
-                        .foregroundStyle(Color.chronosIvory.opacity(0.55))
-                    Button("−") { store.adjustScene(by: -0.1) }
-                        .accessibilityLabel("Micșorează scena")
-                    Text("\(store.sceneScale, specifier: "%.1f")×")
-                        .monospacedDigit()
-                        .frame(minWidth: 36)
-                        .accessibilityLabel("Scara scenei")
+                        .foregroundStyle(Color.chronosIvory.opacity(0.5))
                     Button("+") { store.adjustScene(by: 0.1) }
                         .accessibilityLabel("Mărește scena")
                     Spacer()
-                    Button {
-                        store.resetScene()
-                        resetToken += 1
-                    } label: {
-                        Label("Recalibrează", systemImage: "arrow.counterclockwise")
-                    }
-                    .accessibilityHint("Caută din nou markerul robotului sau permite plasarea manuală.")
+                    Text("Ciupire · rotire cu două degete")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.chronosIvory.opacity(0.52))
                 }
                 .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundStyle(Color.chronosIvory.opacity(0.85))
+                .foregroundStyle(Color.chronosIvory.opacity(0.82))
                 .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
-        .padding(.horizontal, 17)
-        .padding(.top, 14)
-        .padding(.bottom, 13)
+        .padding(.horizontal, 15)
+        .padding(.top, 12)
+        .padding(.bottom, 11)
         .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(Color.chronosIvory.opacity(0.10), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(Color.chronosIvory.opacity(0.1), lineWidth: 1)
                 }
         }
         .padding(.bottom, 4)
@@ -454,8 +496,11 @@ struct ExperienceView: View {
             ForEach(store.story.acts) { act in
                 Button {
                     narrator.stop()
-                    store.selectAct(act.id)
-                    narrator.speak(act.narration)
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
+                        store.selectAct(act.id)
+                    }
+                    narrator.speak(act)
                 } label: {
                     VStack(spacing: 5) {
                         HStack(spacing: 0) {
@@ -472,6 +517,7 @@ struct ExperienceView: View {
                         Text(String(format: "%02d", act.id + 1))
                             .font(.system(size: 9, weight: store.actIndex == act.id ? .bold : .medium, design: .rounded))
                             .foregroundStyle(store.actIndex == act.id ? Color.chronosGold : Color.chronosIvory.opacity(0.56))
+                            .contentTransition(.numericText())
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -479,13 +525,14 @@ struct ExperienceView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Actul \(act.id + 1): \(act.title)")
                 .accessibilityAddTraits(store.actIndex == act.id ? .isSelected : [])
+                .animation(.spring(response: 0.38, dampingFraction: 0.82), value: store.actIndex)
             }
         }
     }
 
     private var primaryNarrationTitle: String {
         switch narrator.playback {
-        case .idle: "Ascultă pe \(narrator.outputName)"
+        case .idle: "Ascultă"
         case .speaking: "Pauză"
         case .paused: "Continuă"
         }

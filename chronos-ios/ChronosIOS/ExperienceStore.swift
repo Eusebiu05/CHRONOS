@@ -31,11 +31,13 @@ final class ExperienceStore {
     var actIndex = 0
     var tracking: RobotTracking = .waiting
     var capabilities = SpatialCapabilities()
-    var manualPlacementRequested = false
+    var planeReady = false
+    var worldPlaced = false
     var sceneScale: Float = 1
     var sceneRotation: Float = 0
     var trackingPosition: SIMD3<Float>?
     var cameraPermissionDenied = false
+    var isStarting = false
 
     init() {
         story = StoryContent.load()
@@ -47,6 +49,9 @@ final class ExperienceStore {
     }
 
     func begin() async {
+        guard !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
         cameraPermissionDenied = false
         capabilities.imageTracking = ARWorldTrackingConfiguration.isSupported
         capabilities.lidarMesh = ARWorldTrackingConfiguration.supportsSceneReconstruction(.meshWithClassification)
@@ -74,11 +79,21 @@ final class ExperienceStore {
         if permitted {
             stage = .augmentedReality
             tracking = .searching
+            planeReady = false
+            worldPlaced = false
         } else {
-            cameraPermissionDenied = authorization == .denied || authorization == .restricted
+            let currentAuthorization = AVCameraAuthorization.current
+            cameraPermissionDenied = currentAuthorization == .denied || currentAuthorization == .restricted
             stage = .spatialModel
             tracking = .unavailable
         }
+    }
+
+    func useSpatialModel() {
+        stage = .spatialModel
+        tracking = .unavailable
+        planeReady = false
+        worldPlaced = true
     }
 
     func selectAct(_ index: Int) {
@@ -97,34 +112,38 @@ final class ExperienceStore {
     func reportTracking(_ state: RobotTracking, position: SIMD3<Float>? = nil) {
         tracking = state
         trackingPosition = position
-        if state == .manual { manualPlacementRequested = false }
     }
 
-    func requestManualPlacement() {
-        manualPlacementRequested = true
-        tracking = .searching
+    func reportPlacement(planeReady: Bool, worldPlaced: Bool) {
+        self.planeReady = planeReady
+        self.worldPlaced = worldPlaced
     }
 
-    func finishManualPlacement() {
-        manualPlacementRequested = false
-        tracking = .manual
+    func transformScene(scaleMultiplier: Float, rotationDelta: Float) {
+        guard scaleMultiplier.isFinite, scaleMultiplier > 0, rotationDelta.isFinite else { return }
+        let nextScale = sceneScale * scaleMultiplier
+        guard nextScale.isFinite else { return }
+        sceneScale = min(max(nextScale, 0.45), 1.8)
+        sceneRotation = normalizedRotation(sceneRotation + rotationDelta)
     }
 
     func adjustScene(by delta: Float) {
-        sceneScale = min(max(sceneScale + delta, 0.65), 1.45)
+        guard delta.isFinite else { return }
+        let nextScale = sceneScale + delta
+        guard nextScale.isFinite else { return }
+        sceneScale = min(max(nextScale, 0.45), 1.8)
     }
 
     func rotateScene(by delta: Float) {
-        sceneRotation += delta
+        guard delta.isFinite else { return }
+        sceneRotation = normalizedRotation(sceneRotation + delta)
     }
 
-    func resetScene() {
-        manualPlacementRequested = false
-        trackingPosition = nil
-        sceneScale = 1
-        sceneRotation = 0
-        tracking = stage == .augmentedReality ? .searching : .unavailable
+    private func normalizedRotation(_ radians: Float) -> Float {
+        guard radians.isFinite else { return sceneRotation }
+        return radians.truncatingRemainder(dividingBy: 2 * .pi)
     }
+
 }
 
 import AVFoundation

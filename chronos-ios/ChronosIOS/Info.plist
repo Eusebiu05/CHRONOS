@@ -19,7 +19,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera urmărește markerul de pe robot și așază cetatea virtuală în hol.</string>
+	<string>Camera detectează suprafețe pentru amplasarea cetății și urmărește opțional markerul robotului.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Opțional, CHRONOS se conectează la puntea robotului pentru a trimite narațiunea la boxă.</string>
 	<key>NSAppTransportSecurity</key>
