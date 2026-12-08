@@ -1,0 +1,149 @@
+{
+  "id": "asediul-sucevei",
+  "titlu": "Asediul Sucevei",
+  "perioada": "vara 1476",
+  "puncte": [
+    {
+      "id": "cetatea-suceava",
+      "titlu": "Cetatea Sucevei",
+      "an": 1476,
+      "lat": 47.6486,
+      "lon": 26.2622,
+      "imagine": "/media/suceava-cetate.jpg",
+      "capitolId": "asediul",
+      "sectiune": "Asediul"
+    },
+    {
+      "id": "valea-alba",
+      "titlu": "Valea Albă",
+      "an": 1476,
+      "lat": 47.0453,
+      "lon": 26.7219,
+      "imagine": "/media/stefan-cel-mare.jpg",
+      "capitolId": "asediul",
+      "sectiune": "Vestea de la Valea Albă"
+    },
+    {
+      "id": "putna-asediu",
+      "titlu": "Mănăstirea Putna",
+      "an": 1476,
+      "lat": 47.8664,
+      "lon": 25.5981,
+      "imagine": "/media/putna.jpg",
+      "capitolId": "dupa-asediu",
+      "sectiune": "După asediu"
+    }
+  ],
+  "capitole": [
+    {
+      "id": "asediul",
+      "titlu": "Asediul din 1476",
+      "an": "iulie–august 1476",
+      "media": {
+        "type": "image",
+        "src": "/media/suceava-cetate.jpg",
+        "poster": ""
+      },
+      "personaj": {
+        "nume": "Comandantul",
+        "rol": "ostaș al lui Ștefan cel Mare",
+        "descriere": "Povestește asediul din curtea cetății"
+      },
+      "replici": [
+        "Stai aproape, oastea lor vine dinspre sud.",
+        "Cetatea nu cade dintr-o singură lovitură."
+      ],
+      "sectiuni": [
+        {
+          "titlu": "Vestea de la Valea Albă",
+          "text": "În iulie 1476, oastea otomană condusă de Mehmed al II-lea a intrat în Moldova. La Valea Albă, lângă Războieni, Ștefan cel Mare a fost învins, dar și-a retras oamenii în ordine. Domnul a trimis soli în cetăți și a cerut fiecărui sat să-și ascundă grânele.",
+          "actiuni": [{ "name": "spin", "args": { "deg": -180, "speed": 120 } }]
+        },
+        {
+          "titlu": "Zidurile cetății",
+          "text": "Cetatea de la Suceava stătea pe un pisc de deal, cu ziduri groase și turnuri de colț. Poarta era apărată de un pod care putea fi ridicat, iar înăuntru erau fântâni și hambare. Zidarii lui Ștefan înălțaseră metereze noi, ca să poată trage de sus.",
+          "actiuni": [{ "name": "move", "args": { "dir": "fwd", "speed": 110, "ms": 700 } }]
+        },
+        {
+          "titlu": "Ostașii mei",
+          "text": "Apărarea nu stătea doar în ziduri. Oamenii mei cunoșteau potecile și loveau convoaiele pe timp de noapte. Au ars podurile și au otrăvit fântânile din afara cetății, ca să nu aibă oastea lor apă. Comandantul ținea rânduiala cu steaguri și cu soli călare.",
+          "actiuni": [
+            { "name": "spin", "args": { "deg": 90, "speed": 140 } },
+            { "name": "move", "args": { "dir": "fwd", "speed": 150, "ms": 500 } },
+            { "name": "stop", "args": {} }
+          ]
+        },
+        {
+          "titlu": "Asediul",
+          "text": "Oastea otomană a încercuit cetatea și a tras cu tunurile, fără să spargă zidul. Foametea și boala au intrat în tabără mai repede decât în cetate. La sfârșitul verii, oastea s-a retras, iar Ștefan a putut să-și adune din nou țara.",
+          "actiuni": [
+            { "name": "move", "args": { "dir": "back", "speed": 120, "ms": 700 } },
+            { "name": "stop", "args": {} }
+          ]
+        },
+        {
+          "titlu": "După asediu",
+          "text": "Cetatea a rămas în picioare, iar Ștefan a refăcut zidurile și a mulțumit oamenilor care au ținut-o. În anii următori a ridicat biserici și a întărit cetățile Moldovei. Povestea asediului s-a păstrat în cronici și în amintirea orașului.",
+          "actiuni": [{ "name": "spin", "args": { "deg": 360, "speed": 100 } }]
+        }
+      ],
+      "surse": [
+        {
+          "titlu": "Wikipedia — Bătălia de la Valea Albă",
+          "url": "https://ro.wikipedia.org/wiki/Bătălia_de_la_Valea_Albă"
+        },
+        {
+          "titlu": "Wikipedia — Cetatea de Scaun a Sucevei",
+          "url": "https://ro.wikipedia.org/wiki/Cetatea_de_Scaun_a_Sucevei"
+        },
+        {
+          "titlu": "Wikipedia — Ștefan cel Mare",
+          "url": "https://ro.wikipedia.org/wiki/Ștefan_cel_Mare"
+        }
+      ],
+      "needsReview": true
+    },
+    {
+      "id": "dupa-asediu",
+      "titlu": "Cetatea după asediu",
+      "an": "1476–1504",
+      "media": {
+        "type": "image",
+        "src": "/media/putna.jpg",
+        "poster": ""
+      },
+      "personaj": {
+        "nume": "Cronicarul",
+        "rol": "călugăr care scrie letopisețul",
+        "descriere": "Așază asediul în cronică"
+      },
+      "replici": [
+        "Scriu ca să rămână, nu ca să laud.",
+        "Cetatea se apără cu oameni, nu doar cu piatră."
+      ],
+      "sectiuni": [
+        {
+          "titlu": "După asediu",
+          "text": "După retragerea oastei otomane, Ștefan a refăcut rânduiala țării și a pedepsit pe cei care se înțeleseseră cu dușmanul. A dăruit mănăstirilor și a întărit cetățile, ca să nu mai fie luat prin surprindere. Cronicile au păstrat numele celor căzuți la Valea Albă.",
+          "actiuni": [{ "name": "spin", "args": { "deg": 180, "speed": 90 } }]
+        },
+        {
+          "titlu": "Cetatea azi",
+          "text": "Astăzi, Cetatea de Scaun a Sucevei este ruină conservată, cu ziduri și turnuri vizibile de sus. Vizitatorii urcă pe pisc și văd șanțul de apărare și urmele încăperilor. Locul se leagă de poveștile domnilor Moldovei și de școala de apărare a cetăților medievale.",
+          "actiuni": [{ "name": "move", "args": { "dir": "fwd", "speed": 90, "ms": 600 } }]
+        }
+      ],
+      "surse": [
+        {
+          "titlu": "Wikipedia — Cetatea de Scaun a Sucevei",
+          "url": "https://ro.wikipedia.org/wiki/Cetatea_de_Scaun_a_Sucevei"
+        },
+        {
+          "titlu": "Wikipedia — Mănăstirea Putna",
+          "url": "https://ro.wikipedia.org/wiki/Mănăstirea_Putna"
+        }
+      ],
+      "needsReview": true
+    }
+  ]
+}

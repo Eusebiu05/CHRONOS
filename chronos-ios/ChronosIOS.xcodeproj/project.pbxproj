@@ -1,0 +1,253 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C00000000000000000000001 /* ChronosIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001 /* ChronosIOSApp.swift */; };
+		C00000000000000000000002 /* ExperienceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* ExperienceView.swift */; };
+		C00000000000000000000003 /* ExperienceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000003 /* ExperienceStore.swift */; };
+		C00000000000000000000004 /* StoryContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* StoryContent.swift */; };
+		C00000000000000000000005 /* NarrationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* NarrationController.swift */; };
+		C00000000000000000000006 /* RobotLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000006 /* RobotLink.swift */; };
+		C00000000000000000000007 /* SiegeWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* SiegeWorld.swift */; };
+		C00000000000000000000008 /* asediul-sucevei.json in Resources */ = {isa = PBXBuildFile; fileRef = D00000000000000000000001 /* asediul-sucevei.json */; };
+		C00000000000000000000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D00000000000000000000002 /* Assets.xcassets */; };
+		C00000000000000000000010 /* ChronosARView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000008 /* ChronosARView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000012 /* CHRONOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CHRONOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000001 /* ChronosIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChronosIOSApp.swift; sourceTree = "<group>"; };
+		B00000000000000000000002 /* ExperienceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperienceView.swift; sourceTree = "<group>"; };
+		B00000000000000000000003 /* ExperienceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperienceStore.swift; sourceTree = "<group>"; };
+		B00000000000000000000004 /* StoryContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryContent.swift; sourceTree = "<group>"; };
+		B00000000000000000000005 /* NarrationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NarrationController.swift; sourceTree = "<group>"; };
+		B00000000000000000000006 /* RobotLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RobotLink.swift; sourceTree = "<group>"; };
+		B00000000000000000000007 /* SiegeWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiegeWorld.swift; sourceTree = "<group>"; };
+		B00000000000000000000008 /* ChronosARView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChronosARView.swift; sourceTree = "<group>"; };
+		D00000000000000000000001 /* asediul-sucevei.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "asediul-sucevei.json"; sourceTree = "<group>"; };
+		D00000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000004 /* ChronosIOS */,
+				A00000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000012 /* CHRONOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000004 /* ChronosIOS */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000001 /* ChronosIOSApp.swift */,
+				B00000000000000000000002 /* ExperienceView.swift */,
+				B00000000000000000000003 /* ExperienceStore.swift */,
+				B00000000000000000000004 /* StoryContent.swift */,
+				B00000000000000000000005 /* NarrationController.swift */,
+				B00000000000000000000006 /* RobotLink.swift */,
+				B00000000000000000000007 /* SiegeWorld.swift */,
+				B00000000000000000000008 /* ChronosARView.swift */,
+				F00000000000000000000002 /* Resources */,
+			);
+			path = ChronosIOS;
+			sourceTree = "<group>";
+		};
+		F00000000000000000000002 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D00000000000000000000001 /* asediul-sucevei.json */,
+				D00000000000000000000002 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000008 /* CHRONOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000014 /* Build configuration list for PBXNativeTarget "CHRONOS" */;
+			buildPhases = (
+				A00000000000000000000009 /* Sources */,
+				A00000000000000000000010 /* Frameworks */,
+				A00000000000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CHRONOS;
+			productName = CHRONOS;
+			productReference = A00000000000000000000012 /* CHRONOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A00000000000000000000008 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = A00000000000000000000013 /* Build configuration list for PBXProject "ChronosIOS" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A00000000000000000000002;
+			productRefGroup = A00000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A00000000000000000000008 /* CHRONOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C00000000000000000000008 /* asediul-sucevei.json in Resources */,
+				C00000000000000000000009 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C00000000000000000000001 /* ChronosIOSApp.swift in Sources */,
+				C00000000000000000000002 /* ExperienceView.swift in Sources */,
+				C00000000000000000000003 /* ExperienceStore.swift in Sources */,
+				C00000000000000000000004 /* StoryContent.swift in Sources */,
+				C00000000000000000000005 /* NarrationController.swift in Sources */,
+				C00000000000000000000006 /* RobotLink.swift in Sources */,
+				C00000000000000000000007 /* SiegeWorld.swift in Sources */,
+				C00000000000000000000010 /* ChronosARView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A00000000000000000000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A00000000000000000000017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = XJ842VPUHD;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ChronosIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ro.chronos.experience;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000000018 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = XJ842VPUHD;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ChronosIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ro.chronos.experience;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000013 /* Build configuration list for PBXProject "ChronosIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000015 /* Debug */,
+				A00000000000000000000016 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000014 /* Build configuration list for PBXNativeTarget "CHRONOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000017 /* Debug */,
+				A00000000000000000000018 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000001 /* Project object */;
+}
